@@ -8,6 +8,7 @@ import "./styles/paper-valley.css";
 import "./styles/deep-reef.css";
 import "./styles/little-cosmos.css";
 import "./styles/lantern-alley.css";
+import "./styles/gion-street.css";
 
 const hanken = localFont({
   src: "./fonts/hanken-grotesk.woff2",
@@ -43,6 +44,9 @@ const righteous = localFont({ src: "./fonts/righteous.woff2", weight: "400", var
 
 const caveat = localFont({ src: "./fonts/caveat-brush.woff2", weight: "400", variable: "--font-caveat", preload: false });
 
+
+const zen = localFont({ src: "./fonts/zen-antique.woff2", weight: "400", variable: "--font-zen", preload: false });
+
 export const metadata: Metadata = {
   title: { default: APP_NAME, template: `%s | ${APP_NAME}` },
   description: "Your day, habits, goals and books in one calm place.",
@@ -54,7 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${hanken.variable} ${young.variable} ${jersey.variable} ${fredoka.variable} ${baloo.variable} ${righteous.variable} ${caveat.variable} antialiased`}
+      className={`${hanken.variable} ${young.variable} ${jersey.variable} ${fredoka.variable} ${baloo.variable} ${righteous.variable} ${caveat.variable} ${zen.variable} antialiased`}
       suppressHydrationWarning
     >
       <head>

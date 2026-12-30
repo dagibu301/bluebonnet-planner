@@ -158,6 +158,35 @@ const en: Partial<Record<ArtStyle, StyleWords>> = {
       flower: "Shop",
     },
   },
+  gionStreet: {
+    species: {
+      bluebonnet: "Carp streamers",
+      paintbrush: "Daruma",
+      sunflower: "Lucky cat",
+      coneflower: "Wisteria",
+      primrose: "Cherry tree",
+      pricklyPear: "Wishing bamboo",
+    },
+    home: {
+      bloom: (done, total) => (done === total ? "Everything’s fulfilled" : `${done} of ${total} fulfilled`),
+      garden: "Your little wonders today",
+      first: "Make your first wish",
+      firstText: "It takes shape on the street above and comes true when you do it.",
+    },
+    welcome: {
+      seeds: "Pick your first little wonders",
+      seedsText: "Each habit brings something to the street when you do it. You can change them later.",
+      start: (n) => (n === 0 ? "Start" : `Wish for ${n} and start`),
+    },
+    habits: {
+      plant: "Add a habit",
+      plantShort: "Add",
+      empty: "The street is quiet",
+      emptyText: "Each habit is a small wonder from Japan. It takes shape with your progress through the day and comes true when you finish.",
+      fullDays: (n) => `${days(n)} with everything fulfilled`,
+      flower: "Little wonder",
+    },
+  },
 };
 
 const es: Partial<Record<ArtStyle, StyleWords>> = {
@@ -304,6 +333,35 @@ const es: Partial<Record<ArtStyle, StyleWords>> = {
       emptyText: "Cada hábito es una tiendita. Se prepara con lo que avanzas en el día y abre al completarlo.",
       fullDays: (n) => `${dias(n)} con toda la calle abierta`,
       flower: "Tienda",
+    },
+  },
+  gionStreet: {
+    species: {
+      bluebonnet: "Carpas al viento",
+      paintbrush: "Daruma",
+      sunflower: "Gato de la suerte",
+      coneflower: "Glicinia",
+      primrose: "Cerezo",
+      pricklyPear: "Bambú de deseos",
+    },
+    home: {
+      bloom: (done, total) => (done === total ? "Todo cumplido" : `${done} de ${total} cumplidos`),
+      garden: "Tus pequeñas maravillas hoy",
+      first: "Pide tu primer deseo",
+      firstText: "Toma forma en la calle de arriba y se hace realidad cuando lo cumples.",
+    },
+    welcome: {
+      seeds: "Elige tus primeras maravillas",
+      seedsText: "Cada hábito trae algo a la calle cuando lo cumples. Luego puedes cambiarlos.",
+      start: (n) => (n === 0 ? "Empezar" : `Pedir ${n} y empezar`),
+    },
+    habits: {
+      plant: "Agregar un hábito",
+      plantShort: "Agregar",
+      empty: "La calle está en calma",
+      emptyText: "Cada hábito es una pequeña maravilla de Japón. Toma forma con lo que avanzas en el día y se hace realidad al completarlo.",
+      fullDays: (n) => `${dias(n)} con todo cumplido`,
+      flower: "Pequeña maravilla",
     },
   },
 };

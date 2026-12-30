@@ -1,0 +1,126 @@
+/* Gion Street: an old Kyoto street as a woodblock print, with a season for each time of day and seal-red accents. */
+[data-art="gionStreet"] {
+  --title-font: var(--font-zen);
+  --bluebonnet: #5b97ec;
+  --bluebonnet-petal: #b5d0f8;
+  --paintbrush: #f56a55;
+  --paintbrush-petal: #ffb9ab;
+  --sunflower: #ffc040;
+  --sunflower-petal: #ffe09c;
+  --coneflower: #9d80ea;
+  --coneflower-petal: #d0c1f8;
+  --primrose: #ff94bb;
+  --primrose-petal: #ffc9dd;
+  --prickly-pear: #55bd7f;
+  --prickly-pear-petal: #b2e5c5;
+  --round-card: 8px;
+  --round-field: 6px;
+  --round-niche: 6px;
+  --radius-lg: 5px;
+  --radius-xl: 6px;
+  --radius-2xl: 8px;
+  --plant-shadow: 0 0 0 transparent;
+  --light: brightness(1);
+  .grass-edge {
+    --edge: url("/art/gion-street/edge.svg");
+  }
+  .font-display {
+    letter-spacing: 0;
+  }
+  /* The key line of the print. */
+  .card {
+    border-width: 1.5px;
+  }
+  /* Petals. */
+  .petals i {
+    width: 12px;
+    height: 8px;
+    border-radius: 80% 10% 80% 30%;
+  }
+}
+/* The sky is already plain behind the title, except on short screens. */
+@media (min-width: 40rem) and (min-height: 780px) {
+  [data-art="gionStreet"] .sky-veil {
+    display: none;
+  }
+}
+/* On phones the rooftops come up to the date. */
+@media (width < 40rem) {
+  [data-art="gionStreet"] .sky-veil {
+    opacity: 0.85;
+    mask: none;
+  }
+}
+/* The other pages look higher up, so their title is on the sky and not on the roofs. */
+[data-art="gionStreet"] .frame {
+  --rise: -4.9vw;
+}
+@media (min-width: 40rem) {
+  [data-art="gionStreet"] .frame {
+    --plant: clamp(132px, var(--scene) * 0.38 - 80px, 350px);
+  }
+}
+[data-art="gionStreet"][data-scene="sunrise"] {
+  --page: #fbf0f2;
+  --surface: #fffdfc;
+  --sunken: #fbf5f6;
+  --ink: #2b2f6b;
+  --ink-soft: #5f5c8c;
+  --line: #e0c9d8;
+  --accent: #c4344a;
+  --on-accent: #ffffff;
+  --sky-ink: #23265c;
+  --shelf: #e6cbd8;
+  .sky-veil {
+    --veil: #dfbfe4;
+  }
+}
+[data-art="gionStreet"][data-scene="day"] {
+  --page: #e9f3f6;
+  --surface: #fffefb;
+  --sunken: #f3f8f9;
+  --ink: #14285c;
+  --ink-soft: #475a84;
+  --line: #bfd2dd;
+  --accent: #c2362c;
+  --on-accent: #ffffff;
+  --sky-ink: #0f2150;
+  --shelf: #bcd3de;
+  .sky-veil {
+    --veil: #86cbee;
+  }
+}
+[data-art="gionStreet"][data-scene="sunset"] {
+  --page: #3a2150;
+  --surface: #4b2e62;
+  --sunken: #422758;
+  --ink: #fff0df;
+  --ink-soft: #e2c4d0;
+  --line: #74507f;
+  --accent: #ff8a5c;
+  --on-accent: #331238;
+  --sky-ink: #ffffff;
+  --shelf: #7a4a74;
+  --sky-shadow: 0 1px 10px rgb(50 16 80 / 0.6);
+  --light: brightness(0.98);
+  .sky-veil {
+    --veil: #9a4a88;
+  }
+}
+[data-art="gionStreet"][data-scene="night"] {
+  --page: #122354;
+  --surface: #1d3169;
+  --sunken: #182a5e;
+  --ink: #f1f5ff;
+  --ink-soft: #b5c4e6;
+  --line: #3a5190;
+  --accent: #ff8f7e;
+  --on-accent: #2a1030;
+  --sky-ink: #fbfcff;
+  --shelf: #3a5494;
+  --sky-shadow: 0 1px 10px rgb(8 14 50 / 0.65);
+  --light: brightness(0.92);
+  .sky-veil {
+    --veil: #1e3478;
+  }
+}
