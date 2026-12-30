@@ -71,6 +71,35 @@ const en: Partial<Record<ArtStyle, StyleWords>> = {
       flower: "Figure",
     },
   },
+  deepReef: {
+    species: {
+      bluebonnet: "Jellyfish",
+      paintbrush: "Red coral",
+      sunflower: "Anemone",
+      coneflower: "Sponge",
+      primrose: "Pearl shell",
+      pricklyPear: "Seaweed",
+    },
+    home: {
+      bloom: (done, total) => (done === total ? "The whole reef is alive" : `${done} of ${total} alive`),
+      garden: "Your reef today",
+      first: "Settle your first habit",
+      firstText: "It grows on the reef above and draws in the fish when you do it.",
+    },
+    welcome: {
+      seeds: "Pick your first creatures",
+      seedsText: "Each habit brings new life to the reef when you do it. You can change them later.",
+      start: (n) => (n === 0 ? "Start" : `Settle ${n} and start`),
+    },
+    habits: {
+      plant: "Settle a habit",
+      plantShort: "Settle",
+      empty: "The reef is quiet",
+      emptyText: "Each habit is a sea creature. It grows with your progress through the day and comes alive when you finish.",
+      fullDays: (n) => `${days(n)} with the whole reef alive`,
+      flower: "Creature",
+    },
+  },
 };
 
 const es: Partial<Record<ArtStyle, StyleWords>> = {
@@ -130,6 +159,35 @@ const es: Partial<Record<ArtStyle, StyleWords>> = {
       emptyText: "Cada hábito es una figura de origami. Toma forma con lo que avanzas en el día y se despliega al completarlo.",
       fullDays: (n) => `${dias(n)} con todo desplegado`,
       flower: "Figura",
+    },
+  },
+  deepReef: {
+    species: {
+      bluebonnet: "Medusa",
+      paintbrush: "Coral rojo",
+      sunflower: "Anémona",
+      coneflower: "Esponja",
+      primrose: "Concha con perla",
+      pricklyPear: "Alga",
+    },
+    home: {
+      bloom: (done, total) => (done === total ? "Todo el arrecife vive" : `${done} de ${total} con vida`),
+      garden: "Tu arrecife hoy",
+      first: "Lleva tu primer hábito al arrecife",
+      firstText: "Crece en el arrecife de arriba y atrae peces cuando lo cumples.",
+    },
+    welcome: {
+      seeds: "Elige tus primeras criaturas",
+      seedsText: "Cada hábito trae vida al arrecife cuando lo cumples. Luego puedes cambiarlos.",
+      start: (n) => (n === 0 ? "Empezar" : `Llevar ${n} y empezar`),
+    },
+    habits: {
+      plant: "Sumar un hábito",
+      plantShort: "Sumar",
+      empty: "El arrecife está en calma",
+      emptyText: "Cada hábito es una criatura del mar. Crece con lo que avanzas en el día y cobra vida al completarlo.",
+      fullDays: (n) => `${dias(n)} con todo el arrecife vivo`,
+      flower: "Criatura",
     },
   },
 };

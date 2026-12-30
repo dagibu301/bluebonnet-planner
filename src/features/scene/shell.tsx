@@ -5,16 +5,17 @@ import {
   Bot,
   CalendarDays,
   Clock,
+  Fish,
   Flower2,
   House,
   Moon,
   NotebookPen,
   Origami,
   Settings,
+  Signpost,
   Sun,
   Sunrise,
   Sunset,
-  Signpost,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -48,7 +49,7 @@ const SCENE_ICONS: Record<Scene, typeof Sun> = {
 };
 
 /** Habits are flowers in the meadows; the other styles have their own icon. */
-const HABIT_ICONS: Partial<Record<ArtStyle, typeof Sun>> = { gridCity: Bot, paperValley: Origami };
+const HABIT_ICONS: Partial<Record<ArtStyle, typeof Sun>> = { gridCity: Bot, paperValley: Origami, deepReef: Fish };
 const linkIcon = (link: (typeof LINKS)[number], style: ArtStyle) =>
   (link.key === "habits" && HABIT_ICONS[style]) || link.icon;
 

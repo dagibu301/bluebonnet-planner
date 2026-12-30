@@ -17,6 +17,7 @@ export const ART: Record<ArtStyle, Art> = {
   gridCity: { folder: "grid-city", widths: [2400, 3600], framing: "17% 100%" },
   // Same here: further right, the sun or the moon would be behind it.
   paperValley: { folder: "paper-valley", widths: [1600, 2400, 3200], framing: "23% 100%" },
+  deepReef: { folder: "deep-reef", widths: [1600, 2400, 3200], framing: "27% 100%" },
 };
 
 export const framingFor = (style: ArtStyle, scene: Scene) => {
