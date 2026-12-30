@@ -53,7 +53,7 @@ export const es: Messages = {
   art: {
     softLight: { name: "Luz suave", text: "Formas limpias, cielos con brillo y colores tranquilos." },
     paintedMeadow: { name: "Pradera pintada", text: "Hojas con textura y trazos de pincel, llena de detalle." },
-    gridCity: { name: "Grid City", text: "Una ciudad gris en pixel art. Tus hábitos son máquinas que la encienden de azul." },
+    gridCity: { name: "Grid City", text: "Una ciudad soleada en pixel art. Tus hábitos son máquinas que la encienden." },
     expand: (name) => `Ver ${name} en grande`,
     alt: (name, scene) => `${name}, ${scene.toLowerCase()}`,
     use: "Usar este estilo",

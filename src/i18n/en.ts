@@ -51,7 +51,7 @@ export const en = {
   art: {
     softLight: { name: "Soft light", text: "Clean shapes, glowing skies and calm colors." },
     paintedMeadow: { name: "Painted meadow", text: "Textured leaves and brushwork, full of detail." },
-    gridCity: { name: "Grid City", text: "A gray pixel-art city. Your habits are machines that light it up in blue." },
+    gridCity: { name: "Grid City", text: "A sunny pixel-art city. Your habits are machines that light it up." },
     expand: (name: string) => `See ${name} larger`,
     alt: (name: string, scene: string) => `${name}, ${scene.toLowerCase()}`,
     use: "Use this style",
