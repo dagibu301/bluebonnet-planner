@@ -54,6 +54,7 @@ export const en = {
     gridCity: { name: "Grid City", text: "A sunny pixel-art city. Your habits are machines that light it up." },
     paperValley: { name: "Paper Valley", text: "Layers of cut paper. Your habits are origami figures that unfold." },
     deepReef: { name: "Deep Reef", text: "Light through the water. Your habits are creatures that bring the reef to life." },
+    littleCosmos: { name: "Little Cosmos", text: "A vintage space poster. Your habits are planets that grow out of stardust." },
     expand: (name: string) => `See ${name} larger`,
     alt: (name: string, scene: string) => `${name}, ${scene.toLowerCase()}`,
     use: "Use this style",

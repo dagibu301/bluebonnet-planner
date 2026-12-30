@@ -100,6 +100,35 @@ const en: Partial<Record<ArtStyle, StyleWords>> = {
       flower: "Creature",
     },
   },
+  littleCosmos: {
+    species: {
+      bluebonnet: "Ocean world",
+      paintbrush: "Volcano world",
+      sunflower: "Little sun",
+      coneflower: "Ringed planet",
+      primrose: "Candy planet",
+      pricklyPear: "Garden planet",
+    },
+    home: {
+      bloom: (done, total) => (done === total ? "Everything’s in orbit" : `${done} of ${total} in orbit`),
+      garden: "Your planets today",
+      first: "Launch your first habit",
+      firstText: "It grows from stardust above and lights up its constellation when you do it.",
+    },
+    welcome: {
+      seeds: "Pick your first planets",
+      seedsText: "Each habit lights up a constellation when you do it. You can change them later.",
+      start: (n) => (n === 0 ? "Start" : `Launch ${n} and start`),
+    },
+    habits: {
+      plant: "Launch a habit",
+      plantShort: "Launch",
+      empty: "This corner of space is empty",
+      emptyText: "Each habit is a planet. It grows with your progress through the day and settles into orbit when you finish.",
+      fullDays: (n) => `${days(n)} with everything in orbit`,
+      flower: "Planet",
+    },
+  },
 };
 
 const es: Partial<Record<ArtStyle, StyleWords>> = {
@@ -188,6 +217,35 @@ const es: Partial<Record<ArtStyle, StyleWords>> = {
       emptyText: "Cada hábito es una criatura del mar. Crece con lo que avanzas en el día y cobra vida al completarlo.",
       fullDays: (n) => `${dias(n)} con todo el arrecife vivo`,
       flower: "Criatura",
+    },
+  },
+  littleCosmos: {
+    species: {
+      bluebonnet: "Mundo océano",
+      paintbrush: "Mundo volcán",
+      sunflower: "Pequeño sol",
+      coneflower: "Planeta con anillos",
+      primrose: "Planeta de caramelo",
+      pricklyPear: "Planeta jardín",
+    },
+    home: {
+      bloom: (done, total) => (done === total ? "Todo está en órbita" : `${done} de ${total} en órbita`),
+      garden: "Tus planetas hoy",
+      first: "Lanza tu primer hábito",
+      firstText: "Nace del polvo de estrellas y enciende su constelación cuando lo cumples.",
+    },
+    welcome: {
+      seeds: "Elige tus primeros planetas",
+      seedsText: "Cada hábito enciende una constelación cuando lo cumples. Luego puedes cambiarlos.",
+      start: (n) => (n === 0 ? "Empezar" : `Lanzar ${n} y empezar`),
+    },
+    habits: {
+      plant: "Lanzar un hábito",
+      plantShort: "Lanzar",
+      empty: "Este rincón del espacio está vacío",
+      emptyText: "Cada hábito es un planeta. Crece con lo que avanzas en el día y entra en órbita al completarlo.",
+      fullDays: (n) => `${dias(n)} con todo en órbita`,
+      flower: "Planeta",
     },
   },
 };

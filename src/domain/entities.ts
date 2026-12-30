@@ -134,7 +134,7 @@ export const SCENES = ["sunrise", "day", "sunset", "night"] as const;
 export type Scene = (typeof SCENES)[number];
 
 /** How the scenery and plants are drawn. The first one is the default. */
-export const ART_STYLES = ["softLight", "paintedMeadow", "gridCity", "paperValley", "deepReef"] as const;
+export const ART_STYLES = ["softLight", "paintedMeadow", "gridCity", "paperValley", "deepReef", "littleCosmos"] as const;
 export type ArtStyle = (typeof ART_STYLES)[number];
 
 export const LANGUAGES = ["en", "es"] as const;

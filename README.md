@@ -104,6 +104,7 @@ Styles are chosen in Settings. In some of them habits aren't plants. Each folder
 | Grid City | `grid-city` | machines |
 | Paper Valley | `paper-valley` | origami figures |
 | Deep Reef | `deep-reef` | sea creatures |
+| Little Cosmos | `little-cosmos` | planets |
 
 - `<scene>-<width>.webp`: the scenery without flowers at sunrise, day, sunset and night.
 - `bloom/<scene>-<species>-<width>.webp`: each species' flowers, transparent. They open over the scenery when a habit is done.

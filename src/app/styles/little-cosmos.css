@@ -1,0 +1,116 @@
+/* Little Cosmos: a space-travel poster in flat inks and printed dots. */
+[data-art="littleCosmos"] {
+  --title-font: var(--font-righteous);
+  --bluebonnet: #5f93ff;
+  --bluebonnet-petal: #b4ccff;
+  --paintbrush: #ff7462;
+  --paintbrush-petal: #ffb5a8;
+  --sunflower: #ffc43a;
+  --sunflower-petal: #ffe29a;
+  --coneflower: #a585f8;
+  --coneflower-petal: #d4c4ff;
+  --primrose: #ff8fbd;
+  --primrose-petal: #ffc8de;
+  --prickly-pear: #5bcb76;
+  --prickly-pear-petal: #b4ecc0;
+  --round-card: 16px;
+  --round-field: 10px;
+  --plant-shadow: 0 0 0 transparent;
+  --light: brightness(1);
+  .grass-edge {
+    --edge: url("/art/little-cosmos/edge.svg");
+  }
+  .font-display {
+    letter-spacing: 0.005em;
+  }
+  /* Twinkling stars. */
+  .firefly {
+    width: 12px;
+    height: 12px;
+    border-radius: 0;
+    background: #fff3dc;
+    box-shadow: none;
+    clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+  }
+  .petals i {
+    width: 13px;
+    height: 13px;
+    border-radius: 0;
+    clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  }
+}
+/* The sky is already plain behind the title, except on short screens. */
+@media (min-height: 780px) {
+  [data-art="littleCosmos"] .sky-veil {
+    display: none;
+  }
+}
+@media (min-width: 40rem) {
+  [data-art="littleCosmos"] .frame {
+    --plant: clamp(132px, var(--scene) * 0.4 - 80px, 380px);
+  }
+}
+[data-art="littleCosmos"][data-scene="day"] {
+  --page: #ece9fd;
+  --surface: #fffeff;
+  --sunken: #f4f1fd;
+  --ink: #251f63;
+  --ink-soft: #5b5490;
+  --line: #d8d1f4;
+  --accent: #5a43c8;
+  --on-accent: #ffffff;
+  --sky-ink: #141a56;
+  --shelf: #cdc4f2;
+  .sky-veil {
+    --veil: #6eb0f7;
+  }
+}
+[data-art="littleCosmos"][data-scene="sunrise"] {
+  --page: #fbeef4;
+  --surface: #fffdff;
+  --sunken: #fbf3f8;
+  --ink: #3c2160;
+  --ink-soft: #6e548e;
+  --line: #ecd3e4;
+  --accent: #8a3fae;
+  --on-accent: #ffffff;
+  --sky-ink: #2c1a5c;
+  --shelf: #e4c4e2;
+  .sky-veil {
+    --veil: #c3a2f0;
+  }
+}
+[data-art="littleCosmos"][data-scene="sunset"] {
+  --page: #28165a;
+  --surface: #39246f;
+  --sunken: #301c64;
+  --ink: #fff3e0;
+  --ink-soft: #d6c0e4;
+  --line: #58408e;
+  --accent: #ffc04e;
+  --on-accent: #38164a;
+  --sky-ink: #ffffff;
+  --shelf: #6d4a9c;
+  --sky-shadow: 0 1px 10px rgb(40 14 80 / 0.6);
+  --light: brightness(0.99);
+  .sky-veil {
+    --veil: #6e3494;
+  }
+}
+[data-art="littleCosmos"][data-scene="night"] {
+  --page: #12124a;
+  --surface: #1f2063;
+  --sunken: #181858;
+  --ink: #f0f1ff;
+  --ink-soft: #b4b8e6;
+  --line: #383a8a;
+  --accent: #ffd45e;
+  --on-accent: #1c1a52;
+  --sky-ink: #fafaff;
+  --shelf: #40429a;
+  --sky-shadow: 0 1px 10px rgb(8 8 50 / 0.7);
+  --light: brightness(0.96);
+  .sky-veil {
+    --veil: #1e2070;
+  }
+}
