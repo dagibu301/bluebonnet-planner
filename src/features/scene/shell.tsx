@@ -52,7 +52,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const home = pathname === "/";
   const today = toDateKey(now);
   const { active, index } = useHabits();
-  const blooms = bloomsFor(todaysGarden(active, today), index, today);
+  const blooms = bloomsFor(todaysGarden(active, today), index, today, settings.weekStart);
 
   // Va en <html> para que también cambien el fondo de la página y los diálogos.
   useLayoutEffect(() => {

@@ -25,6 +25,8 @@ export const habitSchema = z.object({
   unit: z.string(),
   /** Días en que toca: 0 = domingo … 6 = sábado. */
   days: z.array(z.number().int().min(0).max(6)).min(1),
+  /** Meta semanal ("3 veces por semana", el día que sea). Con esto, `days` no cuenta. */
+  perWeek: z.number().int().min(1).max(7).nullable().default(null),
   archived: z.boolean(),
   order: z.number(),
   createdOn: dateKeySchema,
@@ -42,6 +44,22 @@ export type HabitLog = z.infer<typeof habitLogSchema>;
 export const COLORS = ["indigo", "coral", "ambar", "malva", "verde", "rio"] as const;
 export type Color = (typeof COLORS)[number];
 
+export const REPEATS = ["day", "week", "month", "year"] as const;
+/** Regla de una tarea que se repite. Se guarda una sola tarea; las repeticiones se calculan. */
+export const repeatSchema = z.object({
+  every: z.enum(REPEATS),
+  interval: z.number().int().min(1),
+  /** Solo si es por semana: 0 = domingo … 6 = sábado. */
+  days: z.array(z.number().int().min(0).max(6)),
+  /** Último día posible, incluido. */
+  until: dateKeySchema.nullable(),
+  /** Días quitados o movidos por separado. */
+  skip: z.array(dateKeySchema),
+  /** Días ya hechos. */
+  done: z.array(dateKeySchema),
+});
+export type Repeat = z.infer<typeof repeatSchema>;
+
 /**
  * Todo lo que puede ir en el calendario.
  * - Sin fecha: está "por agendar".
@@ -57,6 +75,8 @@ export const calendarItemSchema = z.object({
   color: z.enum(COLORS),
   done: z.boolean(),
   notes: z.string(),
+  /** Si se repite, `date` es el primer día y lo hecho se anota en la regla. */
+  repeat: repeatSchema.nullable().default(null),
 });
 export type CalendarItem = z.infer<typeof calendarItemSchema>;
 
@@ -125,6 +145,8 @@ export const settingsSchema = z.object({
   scene: z.enum(["auto", ...SCENES]),
   weekStart: z.union([z.literal(0), z.literal(1)]),
   calendarView: z.enum(CALENDAR_VIEWS),
+  /** Calendarios de Google que se muestran; null = los que están visibles en Google. */
+  googleCalendars: z.array(z.string()).nullable(),
   onboarded: z.boolean(),
 });
 export type Settings = z.infer<typeof settingsSchema>;
@@ -135,5 +157,6 @@ export const DEFAULT_SETTINGS: Settings = {
   scene: "auto",
   weekStart: 1,
   calendarView: "mes",
+  googleCalendars: null,
   onboarded: false,
 };

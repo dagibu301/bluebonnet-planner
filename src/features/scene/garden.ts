@@ -1,5 +1,5 @@
 import type { LogIndex } from "@/domain/habits";
-import { isDone, isDue } from "@/domain/habits";
+import { inBloom, isDue } from "@/domain/habits";
 import type { DateKey, Habit, Species } from "@/domain/entities";
 
 /** Cuántas plantas caben en el jardín del inicio. */
@@ -16,10 +16,10 @@ export interface Bloom {
 }
 
 /** Cada especie tiene su parte del campo. Florece cuando se cumple alguno de sus hábitos. */
-export function bloomsFor(garden: Habit[], index: LogIndex, today: DateKey): Bloom[] {
+export function bloomsFor(garden: Habit[], index: LogIndex, today: DateKey, weekStart: 0 | 1): Bloom[] {
   const blooms = new Map<Species, Bloom>();
   garden.forEach((habit, i) => {
-    const open = isDone(habit, index, today);
+    const open = inBloom(habit, index, today, weekStart);
     const known = blooms.get(habit.species);
     if (!known || (open && !known.open)) {
       blooms.set(habit.species, { species: habit.species, from: (i + 0.5) / garden.length, open });

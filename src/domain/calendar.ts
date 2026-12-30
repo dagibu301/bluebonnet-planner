@@ -3,9 +3,9 @@ import type { CalendarItem, DateKey } from "./entities";
 export const SNAP = 15;
 export const DAY_MINUTES = 1440;
 
-export type ScheduledItem = CalendarItem & { date: DateKey; start: number };
+export type ScheduledItem<T extends CalendarItem = CalendarItem> = T & { date: DateKey; start: number };
 
-export const isTimed = (item: CalendarItem): item is ScheduledItem =>
+export const isTimed = <T extends CalendarItem>(item: T): item is ScheduledItem<T> =>
   item.date !== null && item.start !== null;
 
 export const snap = (minutes: number) => Math.round(minutes / SNAP) * SNAP;
@@ -21,17 +21,17 @@ export function byTime(a: CalendarItem, b: CalendarItem): number {
   return (a.start ?? -1) - (b.start ?? -1) || a.title.localeCompare(b.title);
 }
 
-export interface Placed {
-  item: ScheduledItem;
+export interface Placed<T extends CalendarItem = CalendarItem> {
+  item: ScheduledItem<T>;
   lane: number;
   lanes: number;
 }
 
 /** Reparte en columnas los bloques que se cruzan en un mismo día. */
-export function placeDay(items: readonly ScheduledItem[]): Placed[] {
+export function placeDay<T extends CalendarItem>(items: readonly ScheduledItem<T>[]): Placed<T>[] {
   const sorted = [...items].sort((a, b) => a.start - b.start || b.duration - a.duration);
-  const placed: Placed[] = [];
-  let cluster: Placed[] = [];
+  const placed: Placed<T>[] = [];
+  let cluster: Placed<T>[] = [];
   let laneEnds: number[] = [];
   let clusterEnd = -1;
 

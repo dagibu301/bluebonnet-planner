@@ -5,7 +5,7 @@ import { useI18n } from "@/application/use-i18n";
 import { cx } from "@/components/ui";
 import { addDays, weekOf } from "@/domain/dates";
 import type { DateKey, Habit } from "@/domain/entities";
-import { countOn, isDone, isDue, progressOn, streak, type LogIndex } from "@/domain/habits";
+import { countOn, growth, isDone, isDue, streak, weekProgress, type LogIndex } from "@/domain/habits";
 import { Plant, SPECIES_INFO } from "@/features/scene/plant";
 
 interface Props {
@@ -21,7 +21,8 @@ export function HabitPacket({ habit, index, today, weekStart, onCount }: Props) 
   const { t, f } = useI18n();
   const count = countOn(index, habit.id, today);
   const done = count >= habit.target;
-  const days = streak(habit, index, today);
+  const grown = growth(habit, index, today, weekStart);
+  const week = weekProgress(habit, index, today, weekStart);
   const { color } = SPECIES_INFO[habit.species];
   const single = habit.target === 1;
 
@@ -29,15 +30,15 @@ export function HabitPacket({ habit, index, today, weekStart, onCount }: Props) 
     <article className="card flex gap-3 p-2.5 sm:flex-col sm:gap-0">
       <div
         className="flex w-16 shrink-0 items-end justify-center overflow-hidden rounded-t-full rounded-b-[10px] transition-colors duration-500 sm:h-32 sm:w-auto sm:rounded-t-[64px] short:h-22 short:rounded-t-[44px]"
-        style={{ background: `color-mix(in oklab, ${color} ${done ? 62 : 22}%, var(--surface))` }}
+        style={{ background: `color-mix(in oklab, ${color} ${grown >= 1 ? 62 : 22}%, var(--surface))` }}
       >
-        <Plant species={habit.species} progress={progressOn(habit, index, today)} className="h-20 max-w-none sm:h-28 short:h-20" />
+        <Plant species={habit.species} progress={grown} className="h-20 max-w-none sm:h-28 short:h-20" />
       </div>
       <div className="flex min-w-0 flex-1 items-center gap-3 sm:flex-col sm:items-stretch sm:px-1.5 sm:pt-3 sm:pb-1.5 short:gap-2.5 short:pt-2.5">
         <div className="flex min-w-0 flex-1 flex-col">
           <h3 className="leading-snug font-semibold text-balance">{habit.name}</h3>
           <p className="text-sm text-soft">
-            {t.habits.streakDays(days)}
+            {week ? t.habits.thisWeek(week.done, week.target) : t.habits.streakDays(streak(habit, index, today, weekStart))}
           </p>
           <ul className="mt-auto flex gap-1 pt-3 short:pt-2.5" aria-label={t.habits.week}>
           {weekOf(today, weekStart).map((day) => {
@@ -112,7 +113,10 @@ export function HabitPacket({ habit, index, today, weekStart, onCount }: Props) 
 export function consistency(habits: Habit[], index: LogIndex, end: DateKey, total: number) {
   return Array.from({ length: total }, (_, i) => {
     const date = addDays(end, i - total + 1);
-    const due = habits.filter((h) => isDue(h, date) && h.createdOn <= date);
+    // Una semanal cuenta los días que se hizo; descansar no baja el color.
+    const due = habits.filter(
+      (h) => h.createdOn <= date && (h.perWeek === null ? isDue(h, date) : isDone(h, index, date)),
+    );
     const done = due.filter((h) => isDone(h, index, date)).length;
     return { date, due: due.length, done };
   });

@@ -64,7 +64,7 @@ export function MonthGrid({
                   item={item}
                   time
                   ghost={drag?.item.id === item.id}
-                  onPointerDown={(e) => begin(e, item, "move")}
+                  onPointerDown={(e) => !item.external && begin(e, item, "move")}
                   onClick={click(() => onOpen(item))}
                 />
               ))}

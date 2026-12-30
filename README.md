@@ -33,6 +33,8 @@ src/
     repositories.ts   <- el único lugar que elige
     local-storage/    Lo que se usa hoy
     memory/           Para pruebas o una demo
+    external-calendar.ts  <- de dónde vienen los eventos de afuera
+    google-calendar/  Google: client.ts en el navegador, server/ en el servidor
   features/        Pantallas: home, calendar, habits, goals, books, notes, settings, scene
   components/      Botones, diálogos y avisos
   i18n/            Textos en inglés (en.ts) y español (es.ts)
@@ -53,6 +55,33 @@ Para llevar los datos actuales: descarga una copia en Settings antes del cambio 
 
 Si algún día cambia la forma de los datos guardados, sube `SCHEMA_VERSION` y agrega el paso en
 `src/infrastructure/local-storage/envelope.ts`.
+
+## Google Calendar
+
+Quien usa la app solo ve el botón **Connect Google Calendar**. Para que funcione, el dueño registra la
+app en Google **una sola vez**:
+
+1. Entra a https://console.cloud.google.com con la cuenta de Google cuyo calendario quieres ver y crea un proyecto.
+2. En **APIs & Services > Library**, busca **Google Calendar API** y actívala.
+3. En **Google Auth Platform**, configura la app con el tipo de usuario **External** y después pulsa
+   **Publish app**. En modo Testing la conexión vence cada 7 días. No elijas **Personal**: solo deja
+   entrar a la cuenta que creó el proyecto y no se puede cambiar después.
+4. En **Clients**, crea uno de tipo **Web application** y agrega esta dirección en **Authorized redirect URIs**:
+   `http://localhost:3000/api/google/callback`
+   Al publicar la app, agrega también la del sitio: `https://TU-SITIO/api/google/callback`
+5. Copia el Client ID y el Client secret en `.env.local` (la plantilla es `.env.example`) y reinicia `npm run dev`.
+
+En el sitio publicado, los mismos dos valores van en las variables de entorno del servicio (Netlify,
+Vercel…), nunca en el código.
+
+Al conectar, Google avisa que la app no está verificada; se puede continuar. Sin verificación el tope
+es de 100 usuarios. Para abrirla a cualquiera hay que pedir la verificación de Google.
+
+- La app pide permiso solo de lectura.
+- El permiso se guarda cifrado en una cookie que solo lee el servidor. No hay base de datos.
+- Si cambias el Client secret, hay que conectar de nuevo.
+- Los eventos no se guardan en el navegador ni en la copia de seguridad.
+- Con la app a la vista, se actualiza cada 2 minutos (`SYNC_EVERY` en `src/application/external-calendar-store.ts`).
 
 ## Textos y nombre
 

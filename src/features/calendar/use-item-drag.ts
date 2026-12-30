@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
 import { clampDuration, clampStart, DAY_MINUTES } from "@/domain/calendar";
-import type { CalendarItem } from "@/domain/entities";
+import type { CalendarEntry } from "@/domain/repeat";
 
 /**
  * Arrastre sobre el calendario. Las zonas se marcan en el HTML:
@@ -12,10 +12,10 @@ import type { CalendarItem } from "@/domain/entities";
  *   data-drop="tray"              vuelve a "por agendar"
  */
 export interface DragState {
-  item: CalendarItem;
+  item: CalendarEntry;
   mode: "move" | "resize";
   /** Cómo quedaría si se suelta ahora. */
-  preview: CalendarItem;
+  preview: CalendarEntry;
   over: "grid" | "allday" | "month" | "tray" | null;
   x: number;
   y: number;
@@ -28,7 +28,7 @@ const EDGE = 48;
 
 export function useItemDrag(
   scroller: RefObject<HTMLElement | null>,
-  onDrop: (item: CalendarItem) => void,
+  onDrop: (item: CalendarEntry) => void,
 ) {
   const [drag, setDrag] = useState<DragState | null>(null);
   const suppressClick = useRef(false);
@@ -40,7 +40,7 @@ export function useItemDrag(
   useEffect(() => () => cleanup.current?.(), []);
 
   const begin = useCallback(
-    (event: PointerEvent<HTMLElement>, item: CalendarItem, mode: DragState["mode"]) => {
+    (event: PointerEvent<HTMLElement>, item: CalendarEntry, mode: DragState["mode"]) => {
       if (event.button !== 0 || cleanup.current) return;
       if (mode === "resize") event.stopPropagation();
       const touch = event.pointerType !== "mouse";

@@ -3,7 +3,9 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { useBooksData, useCalendarData, useNotesData, useSettings } from "@/application/planner-provider";
+import { useBooksData, useNotesData, useSettings } from "@/application/planner-provider";
+import { useExternalEntries } from "@/application/external-calendar";
+import { useCalendar } from "@/application/use-calendar";
 import { useHabits } from "@/application/use-habits";
 import { useI18n } from "@/application/use-i18n";
 import { useNow } from "@/application/use-now";
@@ -13,9 +15,10 @@ import { Button, cx, Empty, Meter, Segmented } from "@/components/ui";
 import { moveBookmark } from "@/domain/books";
 import { byTime } from "@/domain/calendar";
 import { partOfDay, toDateKey } from "@/domain/dates";
-import type { CalendarItem } from "@/domain/entities";
-import { isDone, isDue } from "@/domain/habits";
+import { countsToday, inBloom, isDue } from "@/domain/habits";
+import type { CalendarEntry } from "@/domain/repeat";
 import { ReadingCard } from "@/features/books/reading-card";
+import { ExternalEventDialog } from "@/features/calendar/external-event";
 import { ItemEditor, newItem } from "@/features/calendar/item-editor";
 import { useGoals } from "@/features/goals/goals-page";
 import { HabitEditor } from "@/features/habits/habit-editor";
@@ -35,7 +38,10 @@ export function Home() {
   const [planting, setPlanting] = useState(false);
 
   const due = habits.active.filter((h) => isDue(h, today));
-  const done = due.filter((h) => isDone(h, habits.index, today)).length;
+  const { weekStart } = settings;
+  // Descansar de un hábito semanal no resta: solo cuentan los que hoy hacen falta.
+  const counted = due.filter((h) => countsToday(h, habits.index, today, weekStart));
+  const done = counted.filter((h) => inBloom(h, habits.index, today, weekStart)).length;
   const greeting = t.greeting[partOfDay(now.getHours())];
 
   return (
@@ -49,12 +55,12 @@ export function Home() {
             </h1>
             <p className="sky-text mt-3 text-lg short:mt-2 font-semibold">
               <span className="block first-letter:uppercase sm:mr-5 sm:inline-block">{f.longDate(today)}</span>{" "}
-              {due.length > 0 && t.home.bloom(done, due.length)}
+              {counted.length > 0 && t.home.bloom(done, counted.length)}
             </p>
           </div>
           <SceneSwitch />
         </div>
-        <Garden habits={todaysGarden(habits.active, today)} index={habits.index} today={today} onCount={habits.setCount} />
+        <Garden habits={todaysGarden(habits.active, today)} index={habits.index} today={today} weekStart={weekStart} onCount={habits.setCount} />
       </section>
 
       <section aria-label={t.home.habits} className="relative mt-5">
@@ -129,10 +135,9 @@ function Heading({ children, href, link }: { children: ReactNode; href: string; 
 
 function Agenda({ today, nowMinutes }: { today: string; nowMinutes: number }) {
   const { t, f } = useI18n();
-  const calendar = useCalendarData();
-  const toast = useToast();
-  const [editing, setEditing] = useState<{ item: CalendarItem; isNew: boolean } | null>(null);
-  const items = calendar.items.filter((i) => i.date === today).sort(byTime);
+  const calendar = useCalendar();
+  const [editing, setEditing] = useState<{ item: CalendarEntry; isNew: boolean } | null>(null);
+  const items = [...calendar.between(today, today), ...useExternalEntries(today, today)].sort(byTime);
   return (
     <section className="min-w-0">
       <Heading href="/calendar" link={t.home.seeCalendar}>
@@ -144,13 +149,17 @@ function Agenda({ today, nowMinutes }: { today: string; nowMinutes: number }) {
           const past = item.start !== null && item.start + item.duration <= nowMinutes;
           return (
             <div key={item.id} className="flex items-center gap-3 py-1.5">
-              <input
-                type="checkbox"
-                aria-label={t.home.done(item.title)}
-                checked={item.done}
-                onChange={() => calendar.update(item.id, (i) => ({ ...i, done: !i.done }))}
-                className="size-5 shrink-0 accent-(--accent)"
-              />
+              {item.external ? (
+                <span className="size-5 shrink-0" title={t.google.from(item.external.calendar.name)} />
+              ) : (
+                <input
+                  type="checkbox"
+                  aria-label={t.home.done(item.title)}
+                  checked={item.done}
+                  onChange={() => calendar.setDone(item, !item.done)}
+                  className="size-5 shrink-0 accent-(--accent)"
+                />
+              )}
               <button
                 type="button"
                 onClick={() => setEditing({ item, isNew: false })}
@@ -159,9 +168,10 @@ function Agenda({ today, nowMinutes }: { today: string; nowMinutes: number }) {
                 <span className={cx("w-[5.6rem] shrink-0", past && "text-soft")}>
                   {item.start === null ? t.home.allDay : f.time(item.start)}
                 </span>
-                <span className="h-6 w-1.5 shrink-0 rounded-full" style={{ background: COLOR_VALUES[item.color] }} />
+                <span className="h-6 w-1.5 shrink-0 rounded-full" style={{ background: item.external?.calendar.color ?? COLOR_VALUES[item.color] }} />
                 <span className={cx("min-w-0 font-semibold break-words", item.done && "text-soft line-through")}>
-                  {item.title}
+                  {item.title || t.google.busy}
+                  {item.external && <span className="block text-sm font-normal text-soft">{t.google.from(item.external.calendar.name)}</span>}
                 </span>
               </button>
             </div>
@@ -180,24 +190,12 @@ function Agenda({ today, nowMinutes }: { today: string; nowMinutes: number }) {
           <Plus size={20} aria-hidden /> {t.home.addToday}
         </button>
       </div>
-      {editing && (
-        <ItemEditor
-          item={editing.item}
-          isNew={editing.isNew}
-          today={today}
-          onSave={calendar.save}
-          onDelete={
-            editing.isNew
-              ? undefined
-              : () => {
-                  const { item } = editing;
-                  calendar.remove(item.id);
-                  toast(t.calendar.deleted, { label: t.common.undo, run: () => calendar.save(item) });
-                }
-          }
-          onClose={() => setEditing(null)}
-        />
-      )}
+      {editing &&
+        (editing.item.external ? (
+          <ExternalEventDialog entry={editing.item} onClose={() => setEditing(null)} />
+        ) : (
+          <ItemEditor {...editing} today={today} onClose={() => setEditing(null)} />
+        ))}
     </section>
   );
 }
@@ -255,7 +253,7 @@ function GoalsPeek() {
 
 function Capture() {
   const { t } = useI18n();
-  const calendar = useCalendarData();
+  const calendar = useCalendar();
   const notes = useNotesData();
   const toast = useToast();
   const [kind, setKind] = useState<"nota" | "pendiente">("pendiente");

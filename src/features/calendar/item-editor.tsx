@@ -1,11 +1,16 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useSettings } from "@/application/planner-provider";
+import { useCalendar } from "@/application/use-calendar";
 import { useI18n } from "@/application/use-i18n";
-import { Button, ColorPicker, Dialog, Field, newId } from "@/components/ui";
+import { DayPicker } from "@/components/day-picker";
+import { useToast } from "@/components/toaster";
+import { Button, ColorPicker, cx, Dialog, Field, newId } from "@/components/ui";
 import { DAY_MINUTES } from "@/domain/calendar";
-import { fromTimeInput, toTimeInput } from "@/domain/dates";
-import type { CalendarItem, DateKey } from "@/domain/entities";
+import { fromTimeInput, toTimeInput, weekday } from "@/domain/dates";
+import type { CalendarItem, DateKey, Repeat } from "@/domain/entities";
+import { sameContent, sameRule, type CalendarEntry, type Scope } from "@/domain/repeat";
 
 export const newItem = (patch: Partial<CalendarItem> = {}): CalendarItem => ({
   id: newId(),
@@ -16,26 +21,41 @@ export const newItem = (patch: Partial<CalendarItem> = {}): CalendarItem => ({
   color: "rio",
   done: false,
   notes: "",
+  repeat: null,
   ...patch,
 });
 
 const DURATIONS = [15, 30, 45, 60, 90, 120, 180, 240, 360, 480];
 
+/** Cada opción del menú y la regla que representa. */
+const RULES = {
+  day: { every: "day", interval: 1 },
+  week: { every: "week", interval: 1 },
+  weeks2: { every: "week", interval: 2 },
+  month: { every: "month", interval: 1 },
+  year: { every: "year", interval: 1 },
+} as const;
+type RuleName = keyof typeof RULES;
+const RULE_NAMES = Object.keys(RULES) as RuleName[];
+const ruleName = (repeat: Repeat | null): RuleName | "none" =>
+  RULE_NAMES.find((name) => RULES[name].every === repeat?.every && RULES[name].interval === repeat.interval) ?? "none";
+
+/** Crear o editar una tarea. En una que se repite, al guardar o borrar se elige el alcance. */
 export function ItemEditor({
   item,
   isNew,
   today,
-  onSave,
-  onDelete,
   onClose,
 }: {
-  item: CalendarItem;
+  item: CalendarEntry;
   isNew: boolean;
   today: DateKey;
-  onSave: (item: CalendarItem) => void;
-  onDelete?: () => void;
   onClose: () => void;
 }) {
+  const calendar = useCalendar();
+  const toast = useToast();
+  const [settings] = useSettings();
+  const [removing, setRemoving] = useState(false);
   const { t, f } = useI18n();
   const durationLabel = (minutes: number) => {
     const h = Math.floor(minutes / 60);
@@ -43,27 +63,60 @@ export function ItemEditor({
     return [h && `${h} ${t.calendar.hour}`, m && `${m} ${t.calendar.minute}`].filter(Boolean).join(" ");
   };
   const [draft, setDraft] = useState(item);
-  const set = (patch: Partial<CalendarItem>) => setDraft((d) => ({ ...d, ...patch }));
+  const set = (patch: Partial<CalendarEntry>) => setDraft((d) => ({ ...d, ...patch }));
   const timed = draft.start !== null;
   const room = DAY_MINUTES - (draft.start ?? 0);
   const durations = [...new Set([...DURATIONS, draft.duration])]
     .filter((d) => d <= room)
     .sort((a, b) => a - b);
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
+  const setDate = (date: DateKey | null) => {
+    const { repeat } = draft;
+    // "Cada martes" pasa a "cada jueves" si la fecha se cambia a un jueves.
+    const follows = date && draft.date && repeat?.days.length === 1 && repeat.days[0] === weekday(draft.date);
+    set({ date, repeat: follows ? { ...repeat, days: [weekday(date)] } : repeat });
+  };
+  const setRule = (name: string) => {
+    const rule = RULES[name as RuleName];
+    if (!rule || !draft.date) return set({ repeat: null });
+    set({
+      repeat: {
+        ...(draft.repeat ?? { until: null, skip: [], done: [] }),
+        ...rule,
+        days: rule.every === "week" ? (draft.repeat?.days.length ? draft.repeat.days : [weekday(draft.date)]) : [],
+      },
+    });
+  };
+
+  // Marcarla como hecha es siempre cosa de un día. Cambiar cada cuánto se repite, de las siguientes.
+  const changed = !sameContent(draft, item);
+  const onlyLater = !sameRule(draft.repeat, item.repeat) || draft.date === null;
+  const asks = item.series !== undefined && changed;
+
+  const submit = (scope: Scope) => {
     const title = draft.title.trim();
     if (!title) return;
     const duration = Math.max(15, Math.min(draft.duration, room));
     // En los últimos 15 minutos del día se adelanta el inicio para que el bloque quepa.
     const start = draft.start === null ? null : Math.min(draft.start, DAY_MINUTES - duration);
-    onSave({ ...draft, title, duration, start: draft.date ? start : null });
+    calendar.save({ ...draft, title, duration, start: draft.date ? start : null }, scope);
+    onClose();
+  };
+  const erase = (scope: Scope) => {
+    const undo = calendar.remove(item, scope);
+    toast(t.calendar.deleted, { label: t.common.undo, run: undo });
     onClose();
   };
 
   return (
     <Dialog title={isNew ? t.calendar.newTitle : t.calendar.editTitle} onClose={onClose}>
-      <form onSubmit={submit} className="grid gap-5">
+      <form
+        onSubmit={(event: FormEvent) => {
+          event.preventDefault();
+          submit(asks && onlyLater ? "later" : "one");
+        }}
+        className="grid gap-5"
+      >
         <Field label={t.common.title}>
           <input className="field" required autoFocus={isNew} maxLength={140} value={draft.title} onChange={(e) => set({ title: e.target.value })} />
         </Field>
@@ -73,12 +126,12 @@ export function ItemEditor({
               className="field"
               type="date"
               value={draft.date ?? ""}
-              onChange={(e) => set({ date: e.target.value || null })}
+              onChange={(e) => setDate(e.target.value || null)}
             />
             {draft.date ? (
-              <Button onClick={() => set({ date: null })}>{t.calendar.clear}</Button>
+              <Button onClick={() => setDate(null)}>{t.calendar.clear}</Button>
             ) : (
-              <Button onClick={() => set({ date: today })}>{t.common.today}</Button>
+              <Button onClick={() => setDate(today)}>{t.common.today}</Button>
             )}
           </div>
         </Field>
@@ -125,6 +178,37 @@ export function ItemEditor({
                 </Field>
               </div>
             )}
+            <div className={cx("grid gap-3", draft.repeat && "sm:grid-cols-2")}>
+              <Field label={t.calendar.repeat}>
+                <select className="field" value={ruleName(draft.repeat)} onChange={(e) => setRule(e.target.value)}>
+                  <option value="none">{t.calendar.repeats.none}</option>
+                  {RULE_NAMES.map((name) => (
+                    <option key={name} value={name}>
+                      {t.calendar.repeats[name]}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              {draft.repeat && (
+                <Field label={t.calendar.repeatUntil}>
+                  <input
+                    className="field"
+                    type="date"
+                    min={draft.date}
+                    value={draft.repeat.until ?? ""}
+                    onChange={(e) => draft.repeat && set({ repeat: { ...draft.repeat, until: e.target.value || null } })}
+                  />
+                </Field>
+              )}
+            </div>
+            {draft.repeat?.every === "week" && (
+              <DayPicker
+                label={t.calendar.repeatOn}
+                value={draft.repeat.days}
+                weekStart={settings.weekStart}
+                onChange={(days) => draft.repeat && set({ repeat: { ...draft.repeat, days } })}
+              />
+            )}
           </>
         )}
         <ColorPicker value={draft.color} onChange={(color) => set({ color })} />
@@ -135,14 +219,36 @@ export function ItemEditor({
           <input type="checkbox" className="size-5 accent-(--accent)" checked={draft.done} onChange={(e) => set({ done: e.target.checked })} />
           {t.calendar.done}
         </label>
-        <div className="flex flex-wrap justify-end gap-2">
-          {onDelete && (
-            <Button tone="danger" className="mr-auto" onClick={() => { onDelete(); onClose(); }}>
-              {t.common.remove}
+        <div className="sticky bottom-0 -mx-5 -mb-5 border-t border-line bg-surface px-5 py-4 sm:-mx-7 sm:-mb-7 sm:px-7">
+        {removing ? (
+          <div className="grid gap-2 sm:flex sm:flex-wrap sm:justify-end">
+            <Button autoFocus tone="danger" onClick={() => erase("one")}>{t.calendar.removeOne}</Button>
+            <Button tone="danger" onClick={() => erase("later")}>{t.calendar.removeLater}</Button>
+            <Button onClick={() => setRemoving(false)}>{t.common.cancel}</Button>
+          </div>
+        ) : asks ? (
+          <div className="grid gap-2 sm:flex sm:flex-wrap sm:justify-end">
+            {!onlyLater && <Button type="submit" tone="primary">{t.calendar.saveOne}</Button>}
+            <Button
+              type={onlyLater ? "submit" : "button"}
+              tone={onlyLater ? "primary" : "quiet"}
+              onClick={onlyLater ? undefined : (e) => e.currentTarget.form?.reportValidity() && submit("later")}
+            >
+              {t.calendar.saveLater}
             </Button>
-          )}
-          <Button onClick={onClose}>{t.common.cancel}</Button>
-          <Button type="submit" tone="primary">{t.common.save}</Button>
+            <Button onClick={onClose}>{t.common.cancel}</Button>
+          </div>
+        ) : (
+          <div className="flex flex-wrap justify-end gap-2">
+            {!isNew && (
+              <Button tone="danger" className="mr-auto" onClick={() => (item.series ? setRemoving(true) : erase("one"))}>
+                {t.common.remove}
+              </Button>
+            )}
+            <Button onClick={onClose}>{t.common.cancel}</Button>
+            <Button type="submit" tone="primary">{t.common.save}</Button>
+          </div>
+        )}
         </div>
       </form>
     </Dialog>

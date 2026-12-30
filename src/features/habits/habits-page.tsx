@@ -10,7 +10,7 @@ import { useToast } from "@/components/toaster";
 import { Button, cx, Dialog, Empty, IconButton } from "@/components/ui";
 import { addDays, startOfWeek, toDateKey, weekOf } from "@/domain/dates";
 import type { Habit } from "@/domain/entities";
-import { countOn, isDone, isDue, streak } from "@/domain/habits";
+import { countOn, isDone, isDue, streak, weekProgress } from "@/domain/habits";
 import { Plant, SPECIES_INFO } from "@/features/scene/plant";
 import { PageHeader } from "@/features/scene/shell";
 import { HabitEditor } from "./habit-editor";
@@ -29,6 +29,11 @@ export function HabitsPage() {
   const [deleting, setDeleting] = useState<Habit | null>(null);
 
   const week = weekOf(addDays(today, offset * 7), settings.weekStart);
+  const rows = habits.active.map((habit) => ({
+    habit,
+    streak: streak(habit, habits.index, today, settings.weekStart),
+    week: weekProgress(habit, habits.index, week[0], settings.weekStart),
+  }));
   const archived = habits.all.filter((h) => h.archived);
   const nextOrder = Math.max(-1, ...habits.all.map((h) => h.order)) + 1;
   const plant = (
@@ -84,7 +89,7 @@ export function HabitsPage() {
                 </tr>
               </thead>
               <tbody>
-                {habits.active.map((habit) => (
+                {rows.map(({ habit, ...row }) => (
                   <tr key={habit.id} className="border-t border-line">
                     <th
                       scope="row"
@@ -97,7 +102,16 @@ export function HabitsPage() {
                         >
                           <Plant species={habit.species} progress={1} className="mt-0.5 h-[74px] max-w-none shrink-0" />
                         </span>
-                        {habit.name}
+                        <span>
+                          {habit.name}
+                          {row.week && (
+                            <span className="block text-sm font-normal text-soft">
+                              {offset === 0
+                                ? t.habits.thisWeek(row.week.done, row.week.target)
+                                : t.common.of(row.week.done, row.week.target)}
+                            </span>
+                          )}
+                        </span>
                       </span>
                     </th>
                     {week.map((day) => {
@@ -125,7 +139,10 @@ export function HabitsPage() {
                       );
                     })}
                     <td className="p-3 text-center text-lg font-semibold tabular-nums">
-                      {streak(habit, habits.index, today)}
+                      {row.streak}
+                      <span className="block text-xs leading-none font-normal text-soft">
+                        {t.habits.streakUnit(row.streak, habit.perWeek !== null)}
+                      </span>
                     </td>
                     <td className="pr-2">
                       <IconButton label={t.common.edit(habit.name)} onClick={() => setEditing(habit)}>

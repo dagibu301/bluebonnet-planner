@@ -28,6 +28,10 @@ export function addMonths(key: DateKey, amount: number): DateKey {
   return toDateKey(date);
 }
 
+/** Días de `from` a `to`. El redondeo absorbe los cambios de horario. */
+export const daysBetween = (from: DateKey, to: DateKey) =>
+  Math.round((fromDateKey(to).getTime() - fromDateKey(from).getTime()) / 86_400_000);
+
 export const weekday = (key: DateKey) => fromDateKey(key).getDay();
 
 export function startOfWeek(key: DateKey, weekStart: 0 | 1): DateKey {

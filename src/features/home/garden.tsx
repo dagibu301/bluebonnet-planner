@@ -4,18 +4,19 @@ import { useState, type CSSProperties } from "react";
 import { useI18n } from "@/application/use-i18n";
 import { cx } from "@/components/ui";
 import type { DateKey, Habit } from "@/domain/entities";
-import { countOn, type LogIndex } from "@/domain/habits";
+import { countOn, growth, type LogIndex } from "@/domain/habits";
 import { Plant, SPECIES_INFO } from "@/features/scene/plant";
 
 interface GardenProps {
   habits: Habit[];
   index: LogIndex;
   today: DateKey;
+  weekStart: 0 | 1;
   onCount: (habit: Habit, date: DateKey, count: number) => void;
 }
 
 /** El jardín del inicio: una planta por hábito de hoy. Tocarla suma uno. */
-export function Garden({ habits, index, today, onCount }: GardenProps) {
+export function Garden({ habits, index, today, weekStart, onCount }: GardenProps) {
   const { t } = useI18n();
   return (
     <ul className="garden absolute inset-x-0 bottom-7 flex items-end justify-around" aria-label={t.home.garden}>
@@ -24,6 +25,7 @@ export function Garden({ habits, index, today, onCount }: GardenProps) {
           key={habit.id}
           habit={habit}
           count={countOn(index, habit.id, today)}
+          grown={growth(habit, index, today, weekStart)}
           className={cx(i > 5 && "max-sm:hidden", i % 2 === 1 && "mb-4")}
           onCount={(count) => onCount(habit, today, count)}
         />
@@ -38,21 +40,24 @@ const PETALS: [number, number, number][] = [
   [40, -104, -150], [58, -142, 120], [78, -88, -80], [-90, -52, 100], [92, -46, -130], [0, -90, 50],
 ];
 
-function GardenPlant({ habit, count, className, onCount }: {
+function GardenPlant({ habit, count, grown, className, onCount }: {
   habit: Habit;
   count: number;
+  /** De 0 a 1; 1 es en flor. */
+  grown: number;
   className?: string;
   onCount: (count: number) => void;
 }) {
   const { t } = useI18n();
   const done = count >= habit.target;
   const single = habit.target === 1;
-  // Los pétalos salen solo cuando el hábito se completa con la página abierta, no al cargarla.
-  const [wasDone, setWasDone] = useState(done);
+  const open = grown >= 1;
+  // Los pétalos salen solo cuando la planta florece con la página abierta, no al cargarla.
+  const [wasOpen, setWasOpen] = useState(open);
   const [burst, setBurst] = useState(0);
-  if (done !== wasDone) {
-    setWasDone(done);
-    if (done) setBurst(burst + 1);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setBurst(burst + 1);
   }
   return (
     <li className={cx("relative flex min-w-0 flex-1 justify-center", className)}>
@@ -67,13 +72,13 @@ function GardenPlant({ habit, count, className, onCount }: {
         }}
         className="garden-plant relative flex w-full max-w-44 min-w-0 items-end justify-center rounded-2xl"
       >
-        <Plant species={habit.species} progress={count / habit.target} className="pointer-events-none h-(--plant) max-w-none shrink-0" />
+        <Plant species={habit.species} progress={grown} className="pointer-events-none h-(--plant) max-w-none shrink-0" />
         <span aria-hidden="true" className="plant-tag">
           {habit.name}
           {!single && <span className="text-soft tabular-nums">{t.common.of(count, habit.target)}</span>}
         </span>
       </button>
-      {burst > 0 && done && (
+      {burst > 0 && open && (
         <span key={burst} aria-hidden="true" className="petals" style={{ color: SPECIES_INFO[habit.species].petal }}>
           {PETALS.map(([x, y, turn], i) => (
             <i key={i} style={{ "--x": `${x}px`, "--y": `${y}px`, "--turn": `${turn}deg`, "--wait": `${(i % 4) * 45}ms` } as CSSProperties} />

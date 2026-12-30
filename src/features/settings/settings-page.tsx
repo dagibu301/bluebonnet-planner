@@ -12,6 +12,7 @@ import { toDateKey } from "@/domain/dates";
 import { DEFAULT_SETTINGS, LANGUAGES, SCENES, type Scene } from "@/domain/entities";
 import { LANGUAGE_NAMES } from "@/i18n";
 import { PageHeader } from "@/features/scene/shell";
+import { GoogleSection } from "./google-section";
 
 const EMPTY: Omit<Backup, "exportedAt"> = {
   app: "planner",
@@ -94,6 +95,8 @@ export function SettingsPage() {
             />
           </div>
         </section>
+
+        <GoogleSection />
 
         <section>
           <h2 className="font-display text-2xl">{t.settings.data}</h2>

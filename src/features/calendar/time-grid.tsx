@@ -1,13 +1,15 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check, Repeat } from "lucide-react";
 import { useLayoutEffect, type KeyboardEvent, type RefObject } from "react";
 import { useI18n } from "@/application/use-i18n";
 import { COLOR_VALUES } from "@/components/colors";
 import { cx } from "@/components/ui";
 import { byTime, clampDuration, clampStart, DAY_MINUTES, isTimed, placeDay, SNAP } from "@/domain/calendar";
 import { addDays } from "@/domain/dates";
-import type { CalendarItem, DateKey } from "@/domain/entities";
+import type { DateKey } from "@/domain/entities";
+import type { CalendarEntry } from "@/domain/repeat";
+import type { Format, Messages } from "@/i18n";
 import type { useItemDrag } from "./use-item-drag";
 
 const HOUR = 56;
@@ -15,12 +17,12 @@ const HOURS = Array.from({ length: 24 }, (_, i) => i);
 
 export interface CalendarViewProps {
   days: DateKey[];
-  items: CalendarItem[];
+  items: CalendarEntry[];
   today: DateKey;
   dragging: ReturnType<typeof useItemDrag>;
-  onOpen: (item: CalendarItem) => void;
+  onOpen: (item: CalendarEntry) => void;
   onCreate: (date: DateKey, start: number | null) => void;
-  onChange: (item: CalendarItem) => void;
+  onChange: (item: CalendarEntry) => void;
   onPickDay: (date: DateKey) => void;
 }
 
@@ -49,7 +51,7 @@ export function TimeGrid({
   }, []);
 
   /** Lo mismo que arrastrar, con las flechas. */
-  const onKeyDown = (event: KeyboardEvent, item: CalendarItem) => {
+  const onKeyDown = (event: KeyboardEvent, item: CalendarEntry) => {
     if (item.start === null || item.date === null) return;
     const step = { ArrowUp: -SNAP, ArrowDown: SNAP }[event.key];
     const day = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
@@ -113,7 +115,7 @@ export function TimeGrid({
                     key={item.id}
                     item={item}
                     ghost={drag?.item.id === item.id}
-                    onPointerDown={(e) => begin(e, item, "move")}
+                    onPointerDown={(e) => !item.external && begin(e, item, "move")}
                     onClick={click(() => onOpen(item))}
                   />
                 ))}
@@ -168,26 +170,29 @@ export function TimeGrid({
                 >
                   <button
                     type="button"
-                    onPointerDown={(e) => begin(e, item, "move")}
+                    onPointerDown={(e) => !item.external && begin(e, item, "move")}
                     onClick={click(() => onOpen(item))}
-                    onKeyDown={(e) => onKeyDown(e, item)}
-                    aria-label={t.calendar.item(
+                    onKeyDown={(e) => !item.external && onKeyDown(e, item)}
+                    aria-label={item.external ? externalLabel(item, f, t) : t.calendar.item(
                       item.title,
                       f.longDate(day),
                       f.time(item.start),
                       f.time(item.start + item.duration),
                       item.done,
+                      item.series !== undefined,
                     )}
                     className={cx(
-                      "flex size-full cursor-grab touch-manipulation flex-col items-start overflow-hidden rounded-lg px-2 text-left text-[13px] leading-tight text-white select-none",
+                      "flex size-full touch-manipulation flex-col items-start overflow-hidden rounded-lg px-2 text-left text-[13px] leading-tight select-none",
+                      item.external ? "border text-ink" : "cursor-grab text-white",
                       height < 34 ? "justify-center" : "pt-1.5",
                       item.done && !active && "opacity-60",
                       active && "cursor-grabbing shadow-xl ring-2 ring-ink",
                     )}
-                    style={{ background: COLOR_VALUES[item.color] }}
+                    style={blockStyle(item)}
                   >
                     <span className={cx("max-w-full font-semibold", height < 60 ? "truncate" : "line-clamp-3", item.done && "line-through")}>
-                      {item.title}
+                      {item.series && <RepeatMark />}
+                      {item.title || t.google.busy}
                     </span>
                     {(height >= 34 || active) && (
                       <span className="max-w-full truncate">
@@ -197,12 +202,14 @@ export function TimeGrid({
                       </span>
                     )}
                   </button>
-                  <div
-                    onPointerDown={(e) => begin(e, item, "resize")}
-                    className="absolute inset-x-1 bottom-0 h-2.5 cursor-ns-resize touch-none"
-                  >
-                    <span className="mx-auto mt-0.5 block h-[3px] w-6 rounded-full bg-white/70 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100" />
-                  </div>
+                  {!item.external && (
+                    <div
+                      onPointerDown={(e) => begin(e, item, "resize")}
+                      className="absolute inset-x-1 bottom-0 h-2.5 cursor-ns-resize touch-none"
+                    >
+                      <span className="mx-auto mt-0.5 block h-[3px] w-6 rounded-full bg-white/70 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100" />
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -220,13 +227,43 @@ export function TimeGrid({
   );
 }
 
+/** Lo tuyo va en color lleno; lo de Google, en un tono suave con borde. */
+const blockStyle = ({ external, color }: CalendarEntry) =>
+  external
+    ? {
+        background: `color-mix(in oklab, ${external.calendar.color} 20%, var(--surface))`,
+        borderColor: `color-mix(in oklab, ${external.calendar.color} 75%, var(--ink))`,
+      }
+    : { background: COLOR_VALUES[color] };
+
+const externalLabel = (item: CalendarEntry, f: Format, t: Messages) =>
+  [
+    item.title || t.google.busy,
+    item.date && f.longDate(item.date),
+    item.start === null ? t.calendar.allDay : t.calendar.range(f.time(item.start), f.time(item.start + item.duration)),
+    item.external && t.google.from(item.external.calendar.name),
+  ].join(", ");
+
+function RepeatMark({ className }: { className?: string }) {
+  const { t } = useI18n();
+  return (
+    <Repeat
+      size={11}
+      strokeWidth={2.5}
+      role="img"
+      aria-label={t.calendar.repeating}
+      className={cx("mr-1 inline-block align-[-1px]", className)}
+    />
+  );
+}
+
 export function Chip({
   item,
   ghost,
   time,
   ...props
 }: {
-  item: CalendarItem;
+  item: CalendarEntry;
   ghost?: boolean;
   time?: boolean;
 } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
@@ -235,19 +272,22 @@ export function Chip({
     <button
       type="button"
       className={cx(
-        "flex min-h-7 w-full min-w-0 cursor-grab touch-manipulation items-center gap-1 rounded-md px-2 text-left text-[13px] font-semibold text-white select-none",
+        "flex min-h-7 w-full min-w-0 touch-manipulation items-center gap-1 rounded-md px-2 text-left text-[13px] font-semibold select-none",
+        item.external ? "border text-ink" : "cursor-grab text-white",
         // En el mes del celular caben pocas letras: van al título, sin hora ni puntos suspensivos.
         time && "max-sm:gap-0.5 max-sm:px-1 max-sm:text-xs",
         item.done && "line-through opacity-60",
         ghost && "opacity-80 ring-2 ring-ink",
       )}
-      style={{ background: COLOR_VALUES[item.color] }}
+      style={blockStyle(item)}
+      aria-label={item.external && externalLabel(item, f, t)}
       {...props}
     >
       {item.done && <Check size={13} strokeWidth={3} className={cx("shrink-0", time && "max-sm:hidden")} aria-label={t.calendar.done} />}
       <span className={cx("truncate", time && "max-sm:text-clip")}>
+        {item.series && <RepeatMark className={cx(time && "max-sm:hidden")} />}
         {time && item.start !== null && <span className="font-normal max-sm:hidden">{f.time(item.start)} </span>}
-        {item.title}
+        {item.title || t.google.busy}
       </span>
     </button>
   );

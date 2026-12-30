@@ -37,6 +37,7 @@ export function Welcome({ today }: { today: DateKey }) {
         target,
         unit: key === "water" ? t.welcome.glasses : "",
         days: [0, 1, 2, 3, 4, 5, 6],
+        perWeek: null,
         archived: false,
         order,
         createdOn: today,

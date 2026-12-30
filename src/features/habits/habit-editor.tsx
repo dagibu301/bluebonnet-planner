@@ -2,13 +2,11 @@
 
 import { useState, type FormEvent } from "react";
 import { useI18n } from "@/application/use-i18n";
-import { Button, cx, Dialog, Field, newId } from "@/components/ui";
-import { addDays } from "@/domain/dates";
+import { DayPicker } from "@/components/day-picker";
+import { Button, Dialog, Field, newId, Segmented } from "@/components/ui";
 import { SPECIES, type DateKey, type Habit } from "@/domain/entities";
 import { Plant } from "@/features/scene/plant";
 
-/** Un domingo cualquiera: sirve para nombrar los días en cada idioma. */
-const SUNDAY = "2026-01-04";
 const ALL = [0, 1, 2, 3, 4, 5, 6];
 
 interface Props {
@@ -23,7 +21,7 @@ interface Props {
 }
 
 export function HabitEditor({ habit, today, weekStart, order, onSave, onArchive, onClose }: Props) {
-  const { t, f } = useI18n();
+  const { t } = useI18n();
   const [draft, setDraft] = useState<Habit>(
     () =>
       habit ?? {
@@ -33,6 +31,7 @@ export function HabitEditor({ habit, today, weekStart, order, onSave, onArchive,
         target: 1,
         unit: "",
         days: ALL,
+        perWeek: null,
         archived: false,
         order,
         createdOn: today,
@@ -50,7 +49,7 @@ export function HabitEditor({ habit, today, weekStart, order, onSave, onArchive,
       name,
       unit: draft.unit.trim(),
       target: Math.max(1, Math.round(Number(target)) || 1),
-      days: draft.days.length ? [...draft.days].sort() : ALL,
+      days: draft.days.length && draft.perWeek === null ? [...draft.days].sort() : ALL,
     });
     onClose();
   };
@@ -113,31 +112,37 @@ export function HabitEditor({ habit, today, weekStart, order, onSave, onArchive,
             />
           </Field>
         </div>
-        <fieldset>
-          <legend className="mb-1.5 text-sm font-semibold">{t.habits.days}</legend>
-          <div className="flex gap-1.5">
-            {ALL.map((i) => (i + weekStart) % 7).map((day) => {
-              const active = draft.days.includes(day);
-              return (
-                <button
-                  key={day}
-                  type="button"
-                  aria-pressed={active}
-                  aria-label={f.date(addDays(SUNDAY, day), { weekday: "long" })}
-                  onClick={() =>
-                    set({ days: active ? draft.days.filter((d) => d !== day) : [...draft.days, day] })
-                  }
-                  className={cx(
-                    "h-11 min-w-0 flex-1 rounded-xl border border-line font-semibold",
-                    active ? "bg-accent text-on-accent" : "bg-sunken text-soft",
-                  )}
-                >
-                  {f.date(addDays(SUNDAY, day), { weekday: "narrow" })}
-                </button>
-              );
-            })}
+        <div className="grid gap-3">
+          <div>
+            <p aria-hidden className="mb-1.5 text-sm font-semibold">
+              {t.habits.often}
+            </p>
+            <Segmented
+              label={t.habits.often}
+              value={draft.perWeek === null ? "fixed" : "flexible"}
+              onChange={(kind) => set({ perWeek: kind === "fixed" ? null : 3 })}
+              options={[
+                { value: "fixed", label: t.habits.fixedDays },
+                { value: "flexible", label: t.habits.flexible },
+              ]}
+            />
           </div>
-        </fieldset>
+          {draft.perWeek === null ? (
+            <DayPicker label={t.habits.days} value={draft.days} weekStart={weekStart} onChange={(days) => set({ days })} />
+          ) : (
+            <div>
+              <p aria-hidden className="mb-1.5 text-sm font-semibold">
+                {t.habits.perWeek}
+              </p>
+              <Segmented
+                label={t.habits.perWeek}
+                value={draft.perWeek}
+                onChange={(perWeek) => set({ perWeek })}
+                options={[1, 2, 3, 4, 5, 6].map((n) => ({ value: n, label: String(n) }))}
+              />
+            </div>
+          )}
+        </div>
         <div className="flex flex-wrap justify-end gap-2">
           {onArchive && (
             <Button

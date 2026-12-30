@@ -4,7 +4,7 @@ import { clampStart, placeDay, type ScheduledItem } from "./calendar";
 import { addDays, addMonths, monthGrid, startOfWeek, weekOf } from "./dates";
 import type { Book, Goal, Habit, HabitLog } from "./entities";
 import { countStep, goalProgress } from "./goals";
-import { indexLogs, logId, streak } from "./habits";
+import { countsToday, growth, inBloom, indexLogs, logId, streak } from "./habits";
 
 const habit = (patch: Partial<Habit> = {}): Habit => ({
   id: "h",
@@ -13,6 +13,7 @@ const habit = (patch: Partial<Habit> = {}): Habit => ({
   target: 1,
   unit: "",
   days: [0, 1, 2, 3, 4, 5, 6],
+  perWeek: null,
   archived: false,
   order: 0,
   createdOn: "2026-01-01",
@@ -47,20 +48,20 @@ describe("fechas", () => {
 describe("rachas", () => {
   const today = "2026-12-29"; // martes
   it("hoy pendiente no la rompe", () => {
-    expect(streak(habit(), indexLogs(logs(["2026-12-28", "2026-12-27"])), today)).toBe(2);
+    expect(streak(habit(), indexLogs(logs(["2026-12-28", "2026-12-27"])), today, 1)).toBe(2);
   });
   it("cuenta hoy cuando se cumple", () => {
-    expect(streak(habit(), indexLogs(logs([today, "2026-12-28"])), today)).toBe(2);
+    expect(streak(habit(), indexLogs(logs([today, "2026-12-28"])), today, 1)).toBe(2);
   });
   it("se corta con un día perdido", () => {
-    expect(streak(habit(), indexLogs(logs([today, "2026-12-27"])), today)).toBe(1);
+    expect(streak(habit(), indexLogs(logs([today, "2026-12-27"])), today, 1)).toBe(1);
   });
   it("salta los días que no tocan", () => {
     const h = habit({ days: [1, 3, 5] });
-    expect(streak(h, indexLogs(logs(["2026-12-28", "2026-12-25"])), today)).toBe(2);
+    expect(streak(h, indexLogs(logs(["2026-12-28", "2026-12-25"])), today, 1)).toBe(2);
   });
   it("un avance parcial no cuenta", () => {
-    expect(streak(habit({ target: 8 }), indexLogs(logs(["2026-12-28"], 5)), today)).toBe(0);
+    expect(streak(habit({ target: 8 }), indexLogs(logs(["2026-12-28"], 5)), today, 1)).toBe(0);
   });
 });
 
@@ -100,7 +101,7 @@ describe("metas", () => {
 
 describe("calendario", () => {
   const item = (id: string, start: number, duration: number): ScheduledItem => ({
-    id, title: id, date: "2026-12-29", start, duration, color: "rio", done: false, notes: "",
+    id, title: id, date: "2026-12-29", start, duration, color: "rio", done: false, notes: "", repeat: null,
   });
   it("reparte los bloques que se cruzan", () => {
     const placed = placeDay([item("a", 540, 60), item("b", 570, 60), item("c", 630, 30)]);
@@ -116,5 +117,35 @@ describe("calendario", () => {
 describe("countStep", () => {
   it("crece con el tamaño de la meta", () => {
     expect([1, 24, 200, 6000].map(countStep)).toEqual([1, 1, 10, 100]);
+  });
+});
+
+describe("hábitos por semana", () => {
+  const today = "2026-12-29"; // martes; la semana va del 28 al 3
+  const gym = habit({ perWeek: 3 });
+  it("la racha cuenta semanas cumplidas, sin importar el día", () => {
+    const done = ["2026-12-22", "2026-12-24", "2026-12-26", "2026-12-14", "2026-12-15", "2026-12-20", "2026-12-07"];
+    expect(streak(gym, indexLogs(logs(done)), today, 1)).toBe(2);
+  });
+  it("la semana en curso suma cuando se cumple y no rompe antes", () => {
+    const last = ["2026-12-21", "2026-12-22", "2026-12-23"];
+    expect(streak(gym, indexLogs(logs([...last, today])), today, 1)).toBe(1);
+    expect(streak(gym, indexLogs(logs([...last, "2026-12-28", today, "2026-12-30"])), "2026-12-30", 1)).toBe(2);
+  });
+  it("respeta el día en que empieza la semana", () => {
+    const done = logs(["2026-12-20", "2026-12-21", "2026-12-22"]); // domingo, lunes y martes
+    expect(streak(gym, indexLogs(done), today, 0)).toBe(1);
+    expect(streak(gym, indexLogs(done), today, 1)).toBe(0);
+  });
+  it("crece con la semana y sigue en flor al completarla", () => {
+    expect(growth(gym, indexLogs(logs(["2026-12-28"])), today, 1)).toBeCloseTo(1 / 3);
+    const full = indexLogs(logs(["2026-12-28", "2026-12-29", "2026-12-30"]));
+    expect(inBloom(gym, full, "2027-01-02", 1)).toBe(true);
+    expect(inBloom(gym, full, "2027-01-04", 1)).toBe(false);
+  });
+  it("descansar no resta, salvo que hoy sea necesario para llegar", () => {
+    const none = indexLogs([]);
+    expect(countsToday(gym, none, today, 1)).toBe(false);
+    expect(countsToday(gym, none, "2027-01-01", 1)).toBe(true); // quedan viernes, sábado y domingo
   });
 });
