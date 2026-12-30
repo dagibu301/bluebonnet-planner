@@ -2,6 +2,7 @@
 
 import {
   BookOpen,
+  Bot,
   CalendarDays,
   Clock,
   Flower2,
@@ -24,7 +25,7 @@ import { useHabits } from "@/application/use-habits";
 import { useNow } from "@/application/use-now";
 import { cx } from "@/components/ui";
 import { toDateKey } from "@/domain/dates";
-import { SCENES, type Scene } from "@/domain/entities";
+import { SCENES, type ArtStyle, type Scene } from "@/domain/entities";
 import { bloomsFor, todaysGarden } from "./garden";
 import { Landscape } from "./landscape";
 import { useScene } from "./use-scene";
@@ -44,6 +45,10 @@ const SCENE_ICONS: Record<Scene, typeof Sun> = {
   sunset: Sunset,
   night: Moon,
 };
+
+/** In the city, habits are machines. */
+const linkIcon = (link: (typeof LINKS)[number], style: ArtStyle) =>
+  style === "gridCity" && link.key === "habits" ? Bot : link.icon;
 
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -83,15 +88,18 @@ export function Shell({ children }: { children: ReactNode }) {
           className="scenery absolute inset-0 overflow-hidden"
           style={{ transform: home ? "translateY(0)" : "translateY(calc(var(--strip) - var(--hero)))" }}
         >
-          <div
-            className="scenery absolute inset-x-0 top-0 -bottom-(--drop)"
-            style={{
-              transform: home
-                ? "translateY(0)"
-                : "translateY(min(var(--hero) - var(--strip), max(25.2vw, 0.56 * var(--hero)) - var(--rise) - var(--drop)))",
-            }}
-          >
-            <Landscape key={settings.artStyle} style={settings.artStyle} scene={scene} blooms={blooms} />
+          {/* Ends a little before the edge does: with fractional display scaling, a hairline of scenery showed below it. */}
+          <div className="absolute inset-x-0 top-0 bottom-0.5 overflow-hidden">
+            <div
+              className="scenery absolute inset-x-0 top-0 bottom-[calc(-2px-var(--drop))]"
+              style={{
+                transform: home
+                  ? "translateY(0)"
+                  : "translateY(min(var(--hero) - var(--strip), max(25.2vw, 0.56 * var(--hero)) - var(--rise) - var(--drop)))",
+              }}
+            >
+              <Landscape key={settings.artStyle} style={settings.artStyle} scene={scene} blooms={blooms} />
+            </div>
           </div>
           {home && <div className="sky-veil" />}
           <div className="grass-edge" />
@@ -139,20 +147,24 @@ export function Shell({ children }: { children: ReactNode }) {
         className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <ul className="flex">
-          {LINKS.map(({ href, key, icon: Icon }) => (
-            <li key={href} className="min-w-0 flex-1">
-              <Link
-                href={href}
-                aria-current={pathname === href ? "page" : undefined}
-                className="group flex flex-col items-center gap-0.5 pt-2 pb-2 text-xs font-semibold text-soft aria-[current=page]:text-ink"
-              >
-                <span className="grid h-7 w-11 place-items-center rounded-full group-aria-[current=page]:bg-accent group-aria-[current=page]:text-on-accent">
-                  <Icon size={19} aria-hidden />
-                </span>
-                {t.nav[key]}
-              </Link>
-            </li>
-          ))}
+          {LINKS.map((link) => {
+            const { href, key } = link;
+            const Icon = linkIcon(link, settings.artStyle);
+            return (
+              <li key={href} className="min-w-0 flex-1">
+                <Link
+                  href={href}
+                  aria-current={pathname === href ? "page" : undefined}
+                  className="group flex flex-col items-center gap-0.5 pt-2 pb-2 text-xs font-semibold text-soft aria-[current=page]:text-ink"
+                >
+                  <span className="grid h-7 w-11 place-items-center rounded-full group-aria-[current=page]:bg-accent group-aria-[current=page]:text-on-accent">
+                    <Icon size={19} aria-hidden />
+                  </span>
+                  {t.nav[key]}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </nav>
     </div>

@@ -1,4 +1,4 @@
-import type { Messages } from "./en";
+import type { CityMessages, Messages } from "./en";
 
 const dias = (n: number) => (n === 1 ? "1 día" : `${n} días`);
 
@@ -53,6 +53,7 @@ export const es: Messages = {
   art: {
     softLight: { name: "Luz suave", text: "Formas limpias, cielos con brillo y colores tranquilos." },
     paintedMeadow: { name: "Pradera pintada", text: "Hojas con textura y trazos de pincel, llena de detalle." },
+    gridCity: { name: "Grid City", text: "Una ciudad gris en pixel art. Tus hábitos son máquinas que la encienden de azul." },
     expand: (name) => `Ver ${name} en grande`,
     alt: (name, scene) => `${name}, ${scene.toLowerCase()}`,
     use: "Usar este estilo",
@@ -347,5 +348,35 @@ export const es: Messages = {
     eraseTitle: "¿Borrar todo?",
     eraseText: "Se borran hábitos, calendario, metas, libros y notas de este navegador. No se puede deshacer sin una copia.",
     erased: "Todo quedó en blanco.",
+  },
+};
+
+export const esCity: CityMessages = {
+  species: {
+    bluebonnet: "Robot",
+    paintbrush: "Dron",
+    sunflower: "Antena",
+    coneflower: "Reactor",
+    primrose: "Holograma",
+    pricklyPear: "Servidor",
+  },
+  home: {
+    bloom: (done, total) => (done === total ? "Todo en línea" : `${done} de ${total} en línea`),
+    garden: "Tus máquinas hoy",
+    first: "Arma tu primer hábito",
+    firstText: "Se ensambla en la ciudad de arriba y se enciende cuando lo cumples.",
+  },
+  welcome: {
+    seeds: "Elige tus primeras máquinas",
+    seedsText: "Cada hábito enciende una parte de la ciudad cuando lo cumples. Luego puedes cambiarlos.",
+    start: (n) => (n === 0 ? "Empezar" : `Armar ${n} y empezar`),
+  },
+  habits: {
+    plant: "Armar un hábito",
+    plantShort: "Armar",
+    empty: "El taller está vacío",
+    emptyText: "Cada hábito es una máquina. Se arma con lo que avanzas en el día y se enciende al completarlo.",
+    fullDays: (n) => `${dias(n)} con todo en línea`,
+    flower: "Máquina",
   },
 };

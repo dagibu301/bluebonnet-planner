@@ -11,7 +11,7 @@ const FIREFLIES: [number, number, number][] = [
   [66, 33, 2.9], [73, 19, 0.4], [81, 27, 1.8], [90, 22, 3.5], [96, 30, 2.3],
 ];
 
-/** Central Texas hills at four times of day. Illustrations are in public/art. */
+/** The scenery at four times of day, in the chosen style. Illustrations are in public/art. */
 export function Landscape({ style, scene, blooms }: { style: ArtStyle; scene: Scene; blooms: Bloom[] }) {
   // Only the visible scene is downloaded first; the others, once the browser is idle.
   const [ready, setReady] = useState(false);

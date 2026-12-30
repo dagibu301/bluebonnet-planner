@@ -95,8 +95,9 @@ the limit is 100 users. Opening it to everyone requires Google's verification.
 
 ## Illustrations
 
-There are two styles, chosen in Settings: **Soft light** (`public/art/soft-light`, the default) and
-**Painted meadow** (`public/art/painted-meadow`). Each folder has the same files:
+There are three styles, chosen in Settings: **Soft light** (`public/art/soft-light`, the default),
+**Painted meadow** (`public/art/painted-meadow`) and **Grid City** (`public/art/grid-city`), where habits are
+machines instead of plants. Each folder has the same files:
 
 - `<scene>-<width>.webp`: the scenery without flowers at sunrise, day, sunset and night.
 - `bloom/<scene>-<species>-<width>.webp`: each species' flowers, transparent. They open over the scenery when a habit is done.
@@ -106,7 +107,8 @@ There are two styles, chosen in Settings: **Soft light** (`public/art/soft-light
 
 To change one, replace the file keeping the same name and proportions. To add a style, add its name to
 `ART_STYLES` in `src/domain/entities.ts`, its folder and widths to `src/features/scene/art.ts`, and its
-texts to both languages.
+texts to both languages. Colors, corners and title font are optional: Grid City sets its own in the last block of
+`src/app/globals.css`, and its own words in `enCity` and `esCity`.
 
 ## Opening it to the public
 

@@ -3,13 +3,14 @@ import { cx } from "@/components/ui";
 import type { Species } from "@/domain/entities";
 import { plantImage } from "./art";
 
+/** Each style gives these their own values in globals.css. */
 export const SPECIES_INFO: Record<Species, { color: string; petal: string }> = {
-  bluebonnet: { color: "#5468cf", petal: "#8b9bf7" },
-  paintbrush: { color: "#ec5b35", petal: "#ff8a5c" },
-  sunflower: { color: "#f2b32a", petal: "#ffd451" },
-  coneflower: { color: "#c25fae", petal: "#e58ad3" },
-  primrose: { color: "#f093b0", petal: "#ffb3cb" },
-  pricklyPear: { color: "#6aa956", petal: "#ffc94a" },
+  bluebonnet: { color: "var(--bluebonnet)", petal: "var(--bluebonnet-petal)" },
+  paintbrush: { color: "var(--paintbrush)", petal: "var(--paintbrush-petal)" },
+  sunflower: { color: "var(--sunflower)", petal: "var(--sunflower-petal)" },
+  coneflower: { color: "var(--coneflower)", petal: "var(--coneflower-petal)" },
+  primrose: { color: "var(--primrose)", petal: "var(--primrose-petal)" },
+  pricklyPear: { color: "var(--prickly-pear)", petal: "var(--prickly-pear-petal)" },
 };
 
 /** 0 sprout, 1 young plant, 2 bud, 3 in bloom. It only blooms when the habit is done. */

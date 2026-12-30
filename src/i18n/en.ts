@@ -51,6 +51,7 @@ export const en = {
   art: {
     softLight: { name: "Soft light", text: "Clean shapes, glowing skies and calm colors." },
     paintedMeadow: { name: "Painted meadow", text: "Textured leaves and brushwork, full of detail." },
+    gridCity: { name: "Grid City", text: "A gray pixel-art city. Your habits are machines that light it up in blue." },
     expand: (name: string) => `See ${name} larger`,
     alt: (name: string, scene: string) => `${name}, ${scene.toLowerCase()}`,
     use: "Use this style",
@@ -349,4 +350,36 @@ export const en = {
   },
 };
 
+/** Texts that change in the Grid City style. */
+export const enCity = {
+  species: {
+    bluebonnet: "Robot",
+    paintbrush: "Drone",
+    sunflower: "Antenna",
+    coneflower: "Reactor",
+    primrose: "Hologram",
+    pricklyPear: "Server",
+  },
+  home: {
+    bloom: (done: number, total: number) => (done === total ? "Everything’s online" : `${done} of ${total} online`),
+    garden: "Your machines today",
+    first: "Build your first habit",
+    firstText: "It comes together in the city above and switches on when you do it.",
+  },
+  welcome: {
+    seeds: "Pick your first machines",
+    seedsText: "Each habit lights up part of the city when you do it. You can change them later.",
+    start: (n: number) => (n === 0 ? "Start" : `Build ${n} and start`),
+  },
+  habits: {
+    plant: "Build a habit",
+    plantShort: "Build",
+    empty: "The workshop is empty",
+    emptyText: "Each habit is a machine. It comes together with your progress through the day and switches on when you finish.",
+    fullDays: (n: number) => `${days(n)} with everything online`,
+    flower: "Machine",
+  },
+};
+
 export type Messages = typeof en;
+export type CityMessages = typeof enCity;

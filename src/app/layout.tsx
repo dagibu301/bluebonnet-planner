@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { APP_NAME } from "@/app-info";
-import { sceneForHour } from "@/domain/dates";
+import { firstPaint } from "@/infrastructure/local-storage/first-paint";
 import "./globals.css";
 
 const hanken = localFont({
@@ -10,6 +10,20 @@ const hanken = localFont({
   variable: "--font-hanken",
 });
 const young = localFont({ src: "./fonts/young-serif.woff2", weight: "400", variable: "--font-young" });
+// Only the Grid City style uses it, so the others don't download it.
+const jersey = localFont({
+  src: "./fonts/jersey-10.woff2",
+  weight: "400",
+  variable: "--font-jersey",
+  preload: false,
+  adjustFontFallback: false,
+  // Drawn small for its size: this brings it to the height of the other title font.
+  declarations: [
+    { prop: "size-adjust", value: "128%" },
+    { prop: "ascent-override", value: "78%" },
+    { prop: "descent-override", value: "20%" },
+  ],
+});
 
 export const metadata: Metadata = {
   title: { default: APP_NAME, template: `%s | ${APP_NAME}` },
@@ -18,18 +32,15 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// Paints the theme for the current hour before the app loads, so it doesn't flash light at night.
-const paintScene = `document.documentElement.dataset.scene=(${sceneForHour.toString()})(new Date().getHours())`;
-
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${hanken.variable} ${young.variable} antialiased`}
+      className={`${hanken.variable} ${young.variable} ${jersey.variable} antialiased`}
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: paintScene }} />
+        <script dangerouslySetInnerHTML={{ __html: firstPaint }} />
       </head>
       <body className="min-h-dvh font-sans">{children}</body>
     </html>

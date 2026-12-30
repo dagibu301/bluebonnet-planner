@@ -1,9 +1,9 @@
 "use client";
 
-import { FORMATS, MESSAGES } from "@/i18n";
+import { FORMATS, messagesFor } from "@/i18n";
 import { useSettings } from "./planner-provider";
 
 export function useI18n() {
-  const [{ language }] = useSettings();
-  return { t: MESSAGES[language], f: FORMATS[language], language };
+  const [{ language, artStyle }] = useSettings();
+  return { t: messagesFor(language, artStyle), f: FORMATS[language], language };
 }

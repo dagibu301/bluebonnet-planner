@@ -1,10 +1,24 @@
-import type { DateKey, Language } from "@/domain/entities";
+import type { ArtStyle, DateKey, Language } from "@/domain/entities";
 import { fromDateKey } from "@/domain/dates";
-import { en, type Messages } from "./en";
-import { es } from "./es";
+import { en, enCity, type CityMessages, type Messages } from "./en";
+import { es, esCity } from "./es";
 
 export type { Messages };
 export const MESSAGES: Record<Language, Messages> = { en, es };
+
+/** The city has machines instead of plants: these texts replace the ones about flowers. */
+const inCity = (base: Messages, city: CityMessages): Messages => ({
+  ...base,
+  ...city,
+  home: { ...base.home, ...city.home },
+  welcome: { ...base.welcome, ...city.welcome },
+  habits: { ...base.habits, ...city.habits },
+});
+const CITY: Record<Language, Messages> = { en: inCity(en, enCity), es: inCity(es, esCity) };
+
+export const messagesFor = (language: Language, style: ArtStyle): Messages =>
+  (style === "gridCity" ? CITY : MESSAGES)[language];
+
 export const LANGUAGE_NAMES: Record<Language, string> = { en: "English", es: "Español" };
 
 const cache = new Map<string, Intl.DateTimeFormat>();

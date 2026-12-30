@@ -16,7 +16,7 @@ interface Props {
   onCount: (count: number) => void;
 }
 
-/** A habit in a strip: its plant in an arched niche, the week so far and a button for today. */
+/** A habit in a strip: its plant in a niche, the week so far and a button for today. */
 export function HabitPacket({ habit, index, today, weekStart, onCount }: Props) {
   const { t, f } = useI18n();
   const count = countOn(index, habit.id, today);
@@ -37,7 +37,7 @@ export function HabitPacket({ habit, index, today, weekStart, onCount }: Props) 
         <div
           data-tap={tap ? "" : undefined}
           onClick={tap}
-          className="flex h-16 w-13 shrink-0 items-end justify-center overflow-hidden rounded-t-full rounded-b-[10px] [transition:background-color_500ms,filter_150ms,scale_150ms] data-tap:cursor-pointer data-tap:hover:brightness-95 data-tap:active:scale-[0.97]"
+          className="flex h-16 w-13 shrink-0 items-end justify-center overflow-hidden rounded-t-(--round-niche) rounded-b-[10px] [transition:background-color_500ms,filter_150ms,scale_150ms] data-tap:cursor-pointer data-tap:hover:brightness-95 data-tap:active:scale-[0.97]"
           style={{ background: `color-mix(in oklab, ${color} ${grown >= 1 ? 62 : 22}%, var(--surface))` }}
         >
           <Plant species={habit.species} progress={grown} className="h-[62px] max-w-none" />
@@ -56,7 +56,7 @@ export function HabitPacket({ habit, index, today, weekStart, onCount }: Props) 
                   <li
                     key={day}
                     title={f.date(day, { weekday: "long" })}
-                    className={cx("h-1.5 flex-1 rounded-full", !due && !ok && "opacity-30", day === today && "ring-1 ring-soft/70")}
+                    className={cx("h-1.5 flex-1 rounded-(--round-dot)", !due && !ok && "opacity-30", day === today && "ring-1 ring-soft/70")}
                     // Today waits in a pale shade of the habit's own color, with a thin edge right against it.
                     style={{ background: ok ? color : day === today && due ? `color-mix(in oklab, ${color} 42%, var(--surface))` : "var(--line)" }}
                   >
