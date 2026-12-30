@@ -11,7 +11,7 @@ export interface CollectionStore<T extends { id: string }> {
   subscribe(listener: () => void): () => void;
   load(): Promise<void>;
   save(entity: T): void;
-  /** Parte siempre del último valor, así dos clics rápidos no se pisan. */
+  /** Always starts from the latest value, so two quick clicks don't overwrite each other. */
   update(id: string, change: (current: T) => T): void;
   remove(id: string): void;
   replaceAll(entities: T[]): Promise<void>;
@@ -20,8 +20,8 @@ export interface CollectionStore<T extends { id: string }> {
 export const loadingState: CollectionState<never> = { status: "loading", items: [], error: null };
 
 /**
- * Copia en memoria de un repositorio. La pantalla cambia al instante y el guardado
- * va detrás, en orden. Si un guardado falla, se avisa y se vuelve a lo que sí quedó.
+ * In-memory copy of a repository. The screen changes instantly and saving
+ * follows behind, in order. If a save fails, it is reported and the stored state is restored.
  */
 export function createCollectionStore<T extends { id: string }>(
   repository: Repository<T>,
@@ -42,7 +42,7 @@ export function createCollectionStore<T extends { id: string }>(
   const load = async () => {
     try {
       const items = await repository.list();
-      // Con guardados en camino, lo leído ya es viejo: se vuelve a leer al vaciarse la fila.
+      // With saves in flight, what was read is already stale: read again once the queue is empty.
       if (pending > 0) stale = true;
       else setItems(items);
     } catch (cause) {

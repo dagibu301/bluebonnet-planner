@@ -26,7 +26,7 @@ export function useHabits() {
     save: habits.save,
     update: habits.update,
     setCount,
-    /** Marca o desmarca el día completo. */
+    /** Marks or clears the whole day. */
     toggle: (habit: Habit, date: DateKey) =>
       setCount(habit, date, countOn(index, habit.id, date) >= habit.target ? 0 : habit.target),
     removeForever: (habit: Habit) => {

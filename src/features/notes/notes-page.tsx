@@ -31,7 +31,7 @@ export function NotesPage() {
     .filter((n) => plain(`${n.title} ${n.body}`).includes(plain(query.trim())))
     .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt.localeCompare(a.updatedAt));
   const selected = notes.items.find((n) => n.id === selectedId);
-  // Con espacio para dos columnas se muestra la primera; en el celular manda la lista.
+  // With room for two columns, the first note is shown; on phones the list comes first.
   const shown = selected ?? list[0];
 
   const create = () => {
@@ -128,7 +128,7 @@ function NoteEditor({
   onDelete,
 }: {
   note: Note;
-  /** La eligió la persona: si está vacía, se empieza a escribir. */
+  /** The person picked it: if it's empty, start writing. */
   focus: boolean;
   onChange: (patch: Pick<Note, "title" | "body">) => void;
   onPin: () => void;
@@ -148,7 +148,7 @@ function NoteEditor({
     pending.current = null;
   }, []);
 
-  // Guarda al dejar de escribir, al cambiar de nota y al cerrar la pestaña.
+  // Saves when typing stops, when switching notes and when closing the tab.
   useEffect(() => {
     if (!pending.current) return;
     const timer = setTimeout(flush, SAVE_DELAY);

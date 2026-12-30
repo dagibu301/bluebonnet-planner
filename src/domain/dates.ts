@@ -6,7 +6,7 @@ export function toDateKey(date: Date): DateKey {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-/** Mediodía local, para que el cambio de horario nunca mueva la fecha. */
+/** Local noon, so daylight saving changes never shift the date. */
 export function fromDateKey(key: DateKey): Date {
   const [y, m, d] = key.split("-").map(Number);
   return new Date(y, m - 1, d, 12);
@@ -28,7 +28,7 @@ export function addMonths(key: DateKey, amount: number): DateKey {
   return toDateKey(date);
 }
 
-/** Días de `from` a `to`. El redondeo absorbe los cambios de horario. */
+/** Days from `from` to `to`. Rounding absorbs daylight saving changes. */
 export const daysBetween = (from: DateKey, to: DateKey) =>
   Math.round((fromDateKey(to).getTime() - fromDateKey(from).getTime()) / 86_400_000);
 
@@ -43,7 +43,7 @@ export function weekOf(key: DateKey, weekStart: 0 | 1): DateKey[] {
   return Array.from({ length: 7 }, (_, i) => addDays(first, i));
 }
 
-/** Semanas completas que cubren el mes. */
+/** Full weeks that cover the month. */
 export function monthGrid(key: DateKey, weekStart: 0 | 1): DateKey[] {
   const month = key.slice(0, 7);
   const days: DateKey[] = [];
@@ -55,7 +55,7 @@ export function monthGrid(key: DateKey, weekStart: 0 | 1): DateKey[] {
   return days;
 }
 
-/** 570 → "09:30", para <input type="time">. */
+/** 570 → "09:30", for <input type="time">. */
 export const toTimeInput = (minutes: number) =>
   `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
 export function fromTimeInput(value: string): number | null {
@@ -64,10 +64,10 @@ export function fromTimeInput(value: string): number | null {
 }
 
 export function sceneForHour(hour: number): Scene {
-  if (hour >= 5 && hour < 9) return "amanecer";
-  if (hour >= 9 && hour < 17) return "dia";
-  if (hour >= 17 && hour < 20) return "atardecer";
-  return "noche";
+  if (hour >= 5 && hour < 9) return "sunrise";
+  if (hour >= 9 && hour < 17) return "day";
+  if (hour >= 17 && hour < 20) return "sunset";
+  return "night";
 }
 
 export function partOfDay(hour: number): "morning" | "afternoon" | "evening" {

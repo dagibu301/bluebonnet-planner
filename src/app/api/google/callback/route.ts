@@ -3,7 +3,7 @@ import { googleApp } from "@/infrastructure/google-calendar/server/config";
 import { exchangeCode } from "@/infrastructure/google-calendar/server/google";
 import { clearFlow, originOf, readFlow, writeSession } from "@/infrastructure/google-calendar/server/session";
 
-/** Google devuelve aquí a la persona, con un código que se cambia por el permiso. */
+/** Google sends the person back here, with a code that is exchanged for the grant. */
 export async function GET(request: NextRequest) {
   await connection();
   const app = googleApp();
@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
 
   if (!app) return back("failed");
   const flow = readFlow(request, app.secret);
-  // Sin esto, otra página podría conectarte a una cuenta que no es la tuya.
+  // Without this, another page could connect you to an account that isn't yours.
   if (!flow || params.get("state") !== flow.state) return back("failed");
   const code = params.get("code");
   if (!code) return back(params.get("error") === "access_denied" ? "denied" : "failed");

@@ -6,7 +6,7 @@ import { useI18n } from "@/application/use-i18n";
 import { useNow } from "@/application/use-now";
 import { cx, IconButton } from "@/components/ui";
 
-/** Enlace normal, no <Link>: Next no debe abrir la página de permisos por adelantado. */
+/** Plain link, not <Link>: Next must not prefetch the consent page. */
 export function ConnectGoogle({ children, className }: { children: React.ReactNode; className?: string }) {
   const { connectUrl } = useExternalCalendar();
   return (
@@ -43,7 +43,7 @@ export function useSyncText() {
   return t.google.synced(Math.max(0, Math.floor((now.getTime() - syncedAt) / 60_000)));
 }
 
-/** Estado de Google junto al calendario: conectar, sincronizar o volver a conectar. */
+/** Google status next to the calendar: connect, sync or reconnect. */
 export function GoogleSync() {
   const { t } = useI18n();
   const { status, syncing, sync } = useExternalCalendar();

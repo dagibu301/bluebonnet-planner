@@ -16,7 +16,7 @@ interface Props {
   onCount: (count: number) => void;
 }
 
-/** Un hábito con su planta en un nicho en arco: crece con el avance del día. */
+/** A habit with its plant in an arched niche: it grows with the day's progress. */
 export function HabitPacket({ habit, index, today, weekStart, onCount }: Props) {
   const { t, f } = useI18n();
   const count = countOn(index, habit.id, today);
@@ -25,11 +25,16 @@ export function HabitPacket({ habit, index, today, weekStart, onCount }: Props) 
   const week = weekProgress(habit, index, today, weekStart);
   const { color } = SPECIES_INFO[habit.species];
   const single = habit.target === 1;
+  // Same as in the garden: adds one and, for once-a-day habits, tapping again clears it.
+  const tap = !done ? () => onCount(count + 1) : single ? () => onCount(0) : undefined;
 
   return (
     <article className="card flex gap-3 p-2.5 sm:flex-col sm:gap-0">
+      {/* Shortcut for touch and mouse. Keyboard and screen reader users have the button below. */}
       <div
-        className="flex w-16 shrink-0 items-end justify-center overflow-hidden rounded-t-full rounded-b-[10px] transition-colors duration-500 sm:h-32 sm:w-auto sm:rounded-t-[64px] short:h-22 short:rounded-t-[44px]"
+        data-tap={tap ? "" : undefined}
+        onClick={tap}
+        className="flex w-16 shrink-0 items-end justify-center overflow-hidden rounded-t-full rounded-b-[10px] [transition:background-color_500ms,filter_150ms,scale_150ms] data-tap:cursor-pointer data-tap:hover:brightness-95 data-tap:active:scale-[0.98] sm:h-32 sm:w-auto sm:rounded-t-[64px] short:h-22 short:rounded-t-[44px]"
         style={{ background: `color-mix(in oklab, ${color} ${grown >= 1 ? 62 : 22}%, var(--surface))` }}
       >
         <Plant species={habit.species} progress={grown} className="h-20 max-w-none sm:h-28 short:h-20" />
@@ -109,11 +114,11 @@ export function HabitPacket({ habit, index, today, weekStart, onCount }: Props) 
   );
 }
 
-/** Últimas semanas: qué parte de lo que tocaba se cumplió cada día. */
+/** Last few weeks: how much of what was due got done each day. */
 export function consistency(habits: Habit[], index: LogIndex, end: DateKey, total: number) {
   return Array.from({ length: total }, (_, i) => {
     const date = addDays(end, i - total + 1);
-    // Una semanal cuenta los días que se hizo; descansar no baja el color.
+    // A weekly habit counts the days it was done; resting doesn't fade the color.
     const due = habits.filter(
       (h) => h.createdOn <= date && (h.perWeek === null ? isDue(h, date) : isDone(h, index, date)),
     );

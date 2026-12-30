@@ -18,7 +18,7 @@ export const useToast = () => useContext(ToastContext);
 export function Toaster({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const nextId = useRef(0);
-  // Primero sale (transición de 180 ms) y después se quita.
+  // It animates out first (180 ms transition), then it is removed.
   const dismiss = useCallback((id: number) => {
     setToasts((all) => all.map((t) => (t.id === id ? { ...t, leaving: true } : t)));
     setTimeout(() => setToasts((all) => all.filter((t) => t.id !== id)), 180);

@@ -18,7 +18,7 @@ export const newItem = (patch: Partial<CalendarItem> = {}): CalendarItem => ({
   date: null,
   start: null,
   duration: 60,
-  color: "rio",
+  color: "river",
   done: false,
   notes: "",
   repeat: null,
@@ -27,7 +27,7 @@ export const newItem = (patch: Partial<CalendarItem> = {}): CalendarItem => ({
 
 const DURATIONS = [15, 30, 45, 60, 90, 120, 180, 240, 360, 480];
 
-/** Cada opción del menú y la regla que representa. */
+/** Each menu option and the rule it stands for. */
 const RULES = {
   day: { every: "day", interval: 1 },
   week: { every: "week", interval: 1 },
@@ -40,7 +40,7 @@ const RULE_NAMES = Object.keys(RULES) as RuleName[];
 const ruleName = (repeat: Repeat | null): RuleName | "none" =>
   RULE_NAMES.find((name) => RULES[name].every === repeat?.every && RULES[name].interval === repeat.interval) ?? "none";
 
-/** Crear o editar una tarea. En una que se repite, al guardar o borrar se elige el alcance. */
+/** Create or edit a task. For a repeating one, the scope is chosen on save or delete. */
 export function ItemEditor({
   item,
   isNew,
@@ -72,7 +72,7 @@ export function ItemEditor({
 
   const setDate = (date: DateKey | null) => {
     const { repeat } = draft;
-    // "Cada martes" pasa a "cada jueves" si la fecha se cambia a un jueves.
+    // "Every Tuesday" becomes "every Thursday" if the date is moved to a Thursday.
     const follows = date && draft.date && repeat?.days.length === 1 && repeat.days[0] === weekday(draft.date);
     set({ date, repeat: follows ? { ...repeat, days: [weekday(date)] } : repeat });
   };
@@ -88,7 +88,7 @@ export function ItemEditor({
     });
   };
 
-  // Marcarla como hecha es siempre cosa de un día. Cambiar cada cuánto se repite, de las siguientes.
+  // Marking it done always applies to one day. Changing how it repeats applies to the later ones.
   const changed = !sameContent(draft, item);
   const onlyLater = !sameRule(draft.repeat, item.repeat) || draft.date === null;
   const asks = item.series !== undefined && changed;
@@ -97,7 +97,7 @@ export function ItemEditor({
     const title = draft.title.trim();
     if (!title) return;
     const duration = Math.max(15, Math.min(draft.duration, room));
-    // En los últimos 15 minutos del día se adelanta el inicio para que el bloque quepa.
+    // In the last 15 minutes of the day, the start is moved earlier so the block fits.
     const start = draft.start === null ? null : Math.min(draft.start, DAY_MINUTES - duration);
     calendar.save({ ...draft, title, duration, start: draft.date ? start : null }, scope);
     onClose();

@@ -29,7 +29,7 @@ export function Button({ tone = "quiet", className, type = "button", ...props }:
         tone === "primary" && "bg-accent text-on-accent hover:brightness-110",
         tone === "quiet" && "border border-line bg-surface text-ink hover:bg-sunken",
         tone === "danger" &&
-          "border border-line bg-surface text-[#b3261e] hover:bg-sunken in-data-[scene=atardecer]:text-[#ffb4a9] in-data-[scene=noche]:text-[#ffb4a9]",
+          "border border-line bg-surface text-[#b3261e] hover:bg-sunken in-data-[scene=sunset]:text-[#ffb4a9] in-data-[scene=night]:text-[#ffb4a9]",
         className,
       )}
       {...props}
@@ -133,7 +133,7 @@ export function ColorPicker({ value, onChange }: { value: Color; onChange: (colo
   );
 }
 
-/** Se monta abierto: quien lo usa decide cuándo existe. */
+/** Mounts already open: the caller decides when it exists. */
 export function Dialog({
   title,
   onClose,

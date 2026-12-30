@@ -9,19 +9,19 @@ import type {
 } from "./entities";
 
 /**
- * Contratos de guardado. La app solo conoce estas interfaces.
+ * Storage contracts. The app only knows these interfaces.
  *
- * Todo es asíncrono a propósito, aunque localStorage no lo necesite: así una API,
- * Supabase o IndexedDB entran sin tocar ni una pantalla.
+ * Everything is async on purpose, even though localStorage doesn't need it: that way an API,
+ * Supabase or IndexedDB can be plugged in without touching a single screen.
  */
 export interface Repository<T extends { id: string }> {
   list(): Promise<T[]>;
-  /** Crea o reemplaza según el id. */
+  /** Creates or replaces, by id. */
   save(entity: T): Promise<void>;
-  /** No falla si el id no existe. */
+  /** Doesn't fail if the id doesn't exist. */
   remove(id: string): Promise<void>;
   replaceAll(entities: T[]): Promise<void>;
-  /** Avisa cuando los datos cambian fuera de esta pestaña. Devuelve cómo cancelar. */
+  /** Notifies when the data changes outside this tab. Returns how to unsubscribe. */
   subscribe(listener: () => void): () => void;
 }
 
@@ -42,12 +42,12 @@ export interface PlannerRepositories {
 }
 
 export type StorageProblem =
-  | "unreadable" /* el navegador no deja leer */
-  | "full" /* sin espacio, o guardado bloqueado */
-  | "newer" /* datos de una versión más nueva */
-  | "rescue"; /* hay datos dañados y no caben apartados */
+  | "unreadable" /* the browser won't allow reading */
+  | "full" /* out of space, or saving is blocked */
+  | "newer" /* data from a newer version */
+  | "rescue"; /* there is damaged data and no room to set it aside */
 
-/** Dice qué pasó con un código; el texto lo pone la interfaz en el idioma elegido. */
+/** Says what happened with a code; the interface provides the text in the chosen language. */
 export class StorageError extends Error {
   constructor(
     readonly problem: StorageProblem,

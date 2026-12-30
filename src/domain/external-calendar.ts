@@ -3,35 +3,35 @@ import { DAY_MINUTES, SNAP } from "./calendar";
 import type { DateKey } from "./entities";
 import type { CalendarEntry } from "./repeat";
 
-/** Un calendario de otro servicio, por ahora Google. Solo se lee: nada de esto se guarda en la app. */
+/** A calendar from another service, Google for now. Read-only: none of this is stored in the app. */
 export interface ExternalCalendar {
   id: string;
   name: string;
-  /** Color hexadecimal que tiene en su servicio. */
+  /** Hex color it has in its service. */
   color: string;
-  /** Si allá está visible. Es lo que se muestra mientras la persona no elija otra cosa. */
+  /** Whether it is visible there. That is what is shown until the person chooses otherwise. */
   shown: boolean;
 }
 
 export interface ExternalEvent {
   id: string;
   calendarId: string;
-  /** Vacío si el dueño del calendario solo comparte que está ocupado. */
+  /** Empty if the calendar's owner only shares busy times. */
   title: string;
   location: string;
-  /** Enlace para abrirlo en su servicio. */
+  /** Link to open it in its service. */
   url: string;
   allDay: boolean;
-  /** Fecha si es de todo el día; si no, instante con su zona horaria. */
+  /** A date if it is all-day; otherwise an instant with its time zone. */
   start: string;
-  /** Igual que `start`. No incluido, como lo manda Google. */
+  /** Same as `start`. Exclusive, as Google sends it. */
   end: string;
 }
 
 export type ConnectionStatus =
-  | "unavailable" /* esta instalación no tiene configurado el servicio */
+  | "unavailable" /* this installation doesn't have the service set up */
   | "disconnected"
-  | "expired" /* hubo conexión, pero el permiso ya no vale */
+  | "expired" /* there was a connection, but the grant is no longer valid */
   | "connected";
 
 export interface Connection {
@@ -39,22 +39,22 @@ export interface Connection {
   calendars: ExternalCalendar[];
 }
 
-/** Contrato para leer un calendario de afuera. Hoy lo cumple Google. */
+/** Contract for reading an external calendar. Google implements it today. */
 export interface ExternalCalendarSource {
-  /** A dónde se manda a la persona para dar permiso. */
+  /** Where the person is sent to give permission. */
   connectUrl: string;
   connection(): Promise<Connection>;
-  /** Eventos que tocan algún día entre `from` y `to`, incluidos ambos. */
+  /** Events that touch any day between `from` and `to`, both included. */
   events(calendarIds: string[], from: DateKey, to: DateKey): Promise<{ events: ExternalEvent[]; failed: string[] }>;
   disconnect(): Promise<void>;
 }
 
-/** El permiso dejó de valer: hay que conectar otra vez. */
+/** The grant stopped being valid: the person has to connect again. */
 export class ConnectionExpired extends Error {}
 
 const minutesOf = (date: Date) => date.getHours() * 60 + date.getMinutes();
 
-/** Reparte cada evento en los días que ocupa, en la hora local de quien mira. */
+/** Splits each event into the days it covers, in the viewer's local time. */
 export function externalEntries(
   events: readonly ExternalEvent[],
   calendars: readonly ExternalCalendar[],
@@ -68,7 +68,7 @@ export function externalEntries(
     const ends = new Date(event.end);
     const first = event.allDay ? event.start : toDateKey(starts);
     let last = event.allDay ? addDays(event.end, -1) : toDateKey(ends);
-    // Lo que termina a medianoche no ocupa el día siguiente.
+    // An event ending at midnight doesn't take up the next day.
     if (!event.allDay && last > first && minutesOf(ends) === 0) last = addDays(last, -1);
     if (last < first) last = first;
 
@@ -85,7 +85,7 @@ export function externalEntries(
         date: day,
         start: wholeDay ? null : Math.min(start, DAY_MINUTES - SNAP),
         duration: wholeDay ? DAY_MINUTES : Math.max(SNAP, end - start),
-        color: "rio",
+        color: "river",
         done: false,
         notes: "",
         repeat: null,

@@ -4,14 +4,14 @@ import type { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
 /**
- * El permiso de Google vive cifrado en una cookie que solo lee el servidor.
- * Así no hace falta base de datos y cada navegador tiene su propia conexión.
+ * The Google grant lives encrypted in a cookie that only the server can read.
+ * No database is needed, and each browser has its own connection.
  */
 const SESSION = "google_session";
 const FLOW = "google_flow";
 const PATH = "/api/google";
 const FLOW_MINUTES = 10;
-/** Lo máximo que aceptan los navegadores. Se renueva con el uso. */
+/** The most browsers accept. Renewed with use. */
 const SESSION_DAYS = 400;
 
 const sessionSchema = z.object({ refreshToken: z.string() });
@@ -38,20 +38,20 @@ function unseal<T>(text: string | undefined, secret: string, use: string, schema
     const body = Buffer.concat([decipher.update(data.subarray(28)), decipher.final()]);
     return schema.parse(JSON.parse(body.toString("utf8")));
   } catch {
-    // Alterada, o cifrada con otra clave: es como no tenerla.
+    // Tampered with, or encrypted with another key: same as not having it.
     return null;
   }
 }
 
 const secure = (request: NextRequest) => originOf(request).startsWith("https:");
 
-/** La dirección con la que se abrió la app, también detrás de un proxy. */
+/** The address the app was opened with, even behind a proxy. */
 export function originOf(request: NextRequest): string {
   const protocol = request.headers.get("x-forwarded-proto")?.split(",")[0] ?? request.nextUrl.protocol.replace(":", "");
   return `${protocol}://${request.headers.get("host") ?? request.nextUrl.host}`;
 }
 
-/** Otra página, aunque sea otro programa en tu localhost, no puede usar tu conexión. */
+/** No other page can use your connection, not even another program on your localhost. */
 export const isOwnPage = (request: NextRequest) => request.headers.get("origin") === originOf(request);
 
 export const readSession = (request: NextRequest, secret: string) =>
@@ -68,7 +68,7 @@ export const clearSession = (response: NextResponse) =>
 
 export function writeFlow(request: NextRequest, response: NextResponse, flow: Omit<Flow, "expires">, secret: string) {
   const value = { ...flow, expires: Date.now() + FLOW_MINUTES * 60_000 };
-  // "lax" porque vuelve desde la página de Google.
+  // "lax" because the person comes back from Google's page.
   response.cookies.set(FLOW, seal(value, secret, "flow"), {
     httpOnly: true, sameSite: "lax", secure: secure(request), path: PATH, maxAge: FLOW_MINUTES * 60,
   });

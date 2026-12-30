@@ -11,15 +11,15 @@ import { Plant } from "@/features/scene/plant";
 
 type SeedName = "water" | "move" | "read" | "sleep" | "meditate" | "noSpend";
 const SEEDS: { key: SeedName; species: Species; target: number }[] = [
-  { key: "water", species: "lupino", target: 8 },
-  { key: "move", species: "pincel", target: 1 },
-  { key: "read", species: "girasol", target: 1 },
-  { key: "sleep", species: "equinacea", target: 1 },
-  { key: "meditate", species: "primavera", target: 1 },
-  { key: "noSpend", species: "nopal", target: 1 },
+  { key: "water", species: "bluebonnet", target: 8 },
+  { key: "move", species: "paintbrush", target: 1 },
+  { key: "read", species: "sunflower", target: 1 },
+  { key: "sleep", species: "coneflower", target: 1 },
+  { key: "meditate", species: "primrose", target: 1 },
+  { key: "noSpend", species: "pricklyPear", target: 1 },
 ];
 
-/** Solo la primera vez: nombre y primeras semillas. */
+/** First time only: name and first seeds. */
 export function Welcome({ today }: { today: DateKey }) {
   const { t } = useI18n();
   const [, change] = useSettings();

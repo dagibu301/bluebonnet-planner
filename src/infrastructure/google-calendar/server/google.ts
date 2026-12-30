@@ -8,10 +8,10 @@ const TOKEN = "https://oauth2.googleapis.com/token";
 const REVOKE = "https://oauth2.googleapis.com/revoke";
 const API = "https://www.googleapis.com/calendar/v3";
 const TIMEOUT_MS = 15_000;
-/** Tope por calendario, para que uno enorme no bloquee la página. */
+/** Limit per calendar, so a huge one can't block the page. */
 const MAX_PAGES = 5;
 
-/** Solo lectura: con esto la app no puede cambiar nada en Google. */
+/** Read-only: the app can't change anything in Google. */
 export const SCOPES = [
   "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
   "https://www.googleapis.com/auth/calendar.events.readonly",
@@ -22,7 +22,7 @@ export interface GoogleApp {
   secret: string;
 }
 
-/** El permiso ya no vale: lo quitaron en Google o venció. */
+/** The grant is no longer valid: it was revoked in Google or it expired. */
 export class PermissionLost extends Error {}
 
 const hash = (text: string) => createHash("sha256").update(text).digest("base64url");
@@ -37,7 +37,7 @@ export function authorizeUrl(app: GoogleApp, redirectUri: string, state: string,
     state,
     code_challenge: hash(verifier),
     code_challenge_method: "S256",
-    // Permiso duradero, para sincronizar sin volver a preguntar.
+    // Long-lived grant, to sync without asking again.
     access_type: "offline",
     prompt: "consent",
   }).toString();
@@ -62,10 +62,10 @@ async function requestToken(app: GoogleApp, params: Record<string, string>) {
   if (response.ok) return tokenSchema.parse(body);
   const error = z.object({ error: z.string() }).safeParse(body).data?.error ?? String(response.status);
   if (error === "invalid_grant") throw new PermissionLost(error);
-  throw new Error(`Google rechazó la solicitud: ${error}`);
+  throw new Error(`Google rejected the request: ${error}`);
 }
 
-/** Permisos cortos ya pedidos, en memoria. Si el servidor se reinicia, se piden otra vez. */
+/** Short-lived tokens already requested, in memory. If the server restarts, they are requested again. */
 const access = new Map<string, { token: Promise<string>; expires: number }>();
 
 function remember(refreshToken: string, request: ReturnType<typeof requestToken>): Promise<string> {
@@ -84,7 +84,7 @@ export async function exchangeCode(app: GoogleApp, code: string, verifier: strin
     grant_type: "authorization_code", code, code_verifier: verifier, redirect_uri: redirectUri,
   });
   const granted = token.scope?.split(" ") ?? [];
-  // En la pantalla de Google se puede desmarcar cada permiso.
+  // Each permission can be unchecked on Google's screen.
   if (!token.refresh_token || !SCOPES.every((scope) => granted.includes(scope))) return null;
   return token.refresh_token;
 }
@@ -103,13 +103,13 @@ async function get<T>(app: GoogleApp, refreshToken: string, path: string, params
       headers: { Authorization: `Bearer ${await accessToken(app, refreshToken)}` },
     });
     if (response.ok) return schema.parse(await response.json());
-    // El permiso corto pudo vencer antes de tiempo: se pide otro una vez.
+    // The short-lived token may have expired early: request another one, once.
     if (response.status === 401 && attempt === 0) {
       access.delete(hash(refreshToken));
       continue;
     }
     if (response.status === 401) throw new PermissionLost("401");
-    throw new Error(`Google respondió ${response.status}`);
+    throw new Error(`Google responded ${response.status}`);
   }
 }
 
@@ -177,7 +177,7 @@ export async function listEvents(app: GoogleApp, refreshToken: string, calendarI
       app,
       refreshToken,
       `/calendars/${encodeURIComponent(calendarId)}/events`,
-      // singleEvents: Google separa las repeticiones por nosotros.
+      // singleEvents: Google expands the recurrences for us.
       { timeMin: from, timeMax: to, singleEvents: "true", maxResults: "2500", ...(pageToken && { pageToken }) },
       eventsPage,
     );
@@ -185,7 +185,7 @@ export async function listEvents(app: GoogleApp, refreshToken: string, calendarI
       const start = item.start?.date ?? item.start?.dateTime;
       const end = item.end?.date ?? item.end?.dateTime;
       const declined = item.attendees?.some((a) => a.self && a.responseStatus === "declined");
-      // Rechazados y "trabajo desde casa" no son planes.
+      // Declined events and "working from home" are not plans.
       if (!start || !end || item.status === "cancelled" || declined || item.eventType === "workingLocation") continue;
       events.push({
         id: item.id,
@@ -204,7 +204,7 @@ export async function listEvents(app: GoogleApp, refreshToken: string, calendarI
   return events;
 }
 
-/** Quita el permiso también en Google. Si falla, igual se olvida aquí. */
+/** Revokes the grant in Google too. If that fails, it is still forgotten here. */
 export async function revoke(refreshToken: string): Promise<void> {
   access.delete(hash(refreshToken));
   await fetch(REVOKE, {

@@ -15,7 +15,7 @@ export function GoogleSection() {
   const google = useExternalCalendar();
   const syncText = useSyncText();
 
-  // Al volver de Google, la dirección trae cómo salió. Se avisa una vez y se limpia.
+  // On return from Google, the URL says how it went. Tell the person once, then clean it up.
   useEffect(() => {
     const result = new URLSearchParams(window.location.search).get("google");
     if (!result) return;

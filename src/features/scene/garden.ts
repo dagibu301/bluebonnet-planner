@@ -2,7 +2,7 @@ import type { LogIndex } from "@/domain/habits";
 import { inBloom, isDue } from "@/domain/habits";
 import type { DateKey, Habit, Species } from "@/domain/entities";
 
-/** Cuántas plantas caben en el jardín del inicio. */
+/** How many plants fit in the home page garden. */
 export const GARDEN_SIZE = 12;
 
 export const todaysGarden = (habits: Habit[], today: DateKey) =>
@@ -10,12 +10,12 @@ export const todaysGarden = (habits: Habit[], today: DateKey) =>
 
 export interface Bloom {
   species: Species;
-  /** De dónde sale la ola de flores: posición de la planta en el jardín, de 0 a 1. */
+  /** Where the wave of flowers starts: the plant's position in the garden, from 0 to 1. */
   from: number;
   open: boolean;
 }
 
-/** Cada especie tiene su parte del campo. Florece cuando se cumple alguno de sus hábitos. */
+/** Each species has its part of the field. It blooms when any of its habits is done. */
 export function bloomsFor(garden: Habit[], index: LogIndex, today: DateKey, weekStart: 0 | 1): Bloom[] {
   const blooms = new Map<Species, Bloom>();
   garden.forEach((habit, i) => {

@@ -34,7 +34,7 @@ function getSnapshot() {
   return now;
 }
 
-/** Hora actual, al minuto. Así "hoy" cambia solo a medianoche con la app abierta. */
+/** Current time, to the minute. This way "today" rolls over at midnight with the app open. */
 export function useNow(): Date {
   return new Date(useSyncExternalStore(subscribe, getSnapshot, () => 0));
 }

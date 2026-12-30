@@ -4,7 +4,7 @@ import { googleApp } from "@/infrastructure/google-calendar/server/config";
 import { authorizeUrl } from "@/infrastructure/google-calendar/server/google";
 import { originOf, writeFlow } from "@/infrastructure/google-calendar/server/session";
 
-/** El botón "Connect Google Calendar" llega aquí y sigue a la página de permisos de Google. */
+/** The "Connect Google Calendar" button lands here and goes on to Google's consent page. */
 export async function GET(request: NextRequest) {
   await connection();
   const app = googleApp();

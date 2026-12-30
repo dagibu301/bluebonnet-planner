@@ -6,7 +6,7 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    // La app no sabe dónde se guardan los datos: eso se decide en src/infrastructure.
+    // The app doesn't know where data is stored: that is decided in src/infrastructure.
     files: ["src/domain/**", "src/application/**", "src/features/**", "src/components/**"],
     ignores: ["**/*.test.ts"],
     rules: {

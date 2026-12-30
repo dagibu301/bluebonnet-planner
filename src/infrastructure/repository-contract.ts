@@ -6,38 +6,38 @@ const note = (id: string, title = id): Note => ({
   id, title, body: "", pinned: false, createdAt: "2026-12-29", updatedAt: "2026-12-29",
 });
 
-/** Lo que cualquier forma de guardado debe cumplir. Pásale aquí la tuya cuando la agregues. */
+/** What any storage must satisfy. Pass yours through it when you add one. */
 export function testRepositoryContract(name: string, create: () => Repository<Note>) {
-  describe(`contrato de guardado: ${name}`, () => {
-    it("empieza vacío", async () => {
+  describe(`storage contract: ${name}`, () => {
+    it("starts empty", async () => {
       expect(await create().list()).toEqual([]);
     });
-    it("crea y reemplaza por id", async () => {
+    it("creates and replaces by id", async () => {
       const repository = create();
       await repository.save(note("a"));
       await repository.save(note("b"));
-      await repository.save(note("a", "nuevo"));
+      await repository.save(note("a", "new"));
       const items = await repository.list();
       expect(items).toHaveLength(2);
-      expect(items.find((i) => i.id === "a")?.title).toBe("nuevo");
+      expect(items.find((i) => i.id === "a")?.title).toBe("new");
     });
-    it("borra, y no falla si no existe", async () => {
+    it("removes, and doesn't fail if it doesn't exist", async () => {
       const repository = create();
       await repository.save(note("a"));
       await repository.remove("a");
       await repository.remove("a");
       expect(await repository.list()).toEqual([]);
     });
-    it("reemplaza todo", async () => {
+    it("replaces everything", async () => {
       const repository = create();
       await repository.save(note("a"));
       await repository.replaceAll([note("b"), note("c")]);
       expect((await repository.list()).map((i) => i.id).sort()).toEqual(["b", "c"]);
     });
-    it("modificar lo leído no cambia lo guardado", async () => {
+    it("changing what was read doesn't change what is stored", async () => {
       const repository = create();
       await repository.save(note("a"));
-      (await repository.list())[0].title = "cambiado";
+      (await repository.list())[0].title = "changed";
       expect((await repository.list())[0].title).toBe("a");
     });
   });

@@ -40,17 +40,17 @@ export function TimeGrid({
 }: CalendarViewProps & { nowMinutes: number; scroller: RefObject<HTMLDivElement | null> }) {
   const { t, f } = useI18n();
   const { drag, begin, click } = dragging;
-  // Mientras se arrastra, el bloque se dibuja donde quedaría.
+  // While dragging, the block is drawn where it would land.
   const shown = drag ? [...items.filter((i) => i.id !== drag.item.id), drag.preview] : items;
   const columns = `56px repeat(${days.length}, minmax(0, 1fr))`;
 
   useLayoutEffect(() => {
     scroller.current?.scrollTo({ top: Math.max(0, (nowMinutes / 60 - 2.5) * HOUR) });
-    // Solo al abrir: después manda la persona.
+    // Only on open: after that, the person is in control.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /** Lo mismo que arrastrar, con las flechas. */
+  /** Same as dragging, with the arrow keys. */
   const onKeyDown = (event: KeyboardEvent, item: CalendarEntry) => {
     if (item.start === null || item.date === null) return;
     const step = { ArrowUp: -SNAP, ArrowDown: SNAP }[event.key];
@@ -227,7 +227,7 @@ export function TimeGrid({
   );
 }
 
-/** Lo tuyo va en color lleno; lo de Google, en un tono suave con borde. */
+/** Your own items are solid; Google's are a soft tint with a border. */
 const blockStyle = ({ external, color }: CalendarEntry) =>
   external
     ? {
@@ -274,7 +274,7 @@ export function Chip({
       className={cx(
         "flex min-h-7 w-full min-w-0 touch-manipulation items-center gap-1 rounded-md px-2 text-left text-[13px] font-semibold select-none",
         item.external ? "border text-ink" : "cursor-grab text-white",
-        // En el mes del celular caben pocas letras: van al título, sin hora ni puntos suspensivos.
+        // The month view on phones fits few letters: they go to the title, with no time or ellipsis.
         time && "max-sm:gap-0.5 max-sm:px-1 max-sm:text-xs",
         item.done && "line-through opacity-60",
         ghost && "opacity-80 ring-2 ring-ink",

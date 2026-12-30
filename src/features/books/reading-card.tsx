@@ -6,7 +6,7 @@ import { Button } from "@/components/ui";
 import type { Book } from "@/domain/entities";
 import { BookCover } from "./book-cover";
 
-/** Libro en curso con un separador que se arrastra hasta la página en que vas. */
+/** Current book, with a bookmark you drag to the page you're on. */
 export function ReadingCard({
   book,
   onMove,
@@ -17,7 +17,7 @@ export function ReadingCard({
   onOpen?: () => void;
 }) {
   const { t } = useI18n();
-  // Mientras se arrastra solo cambia aquí; se guarda al soltar.
+  // While dragging it only changes here; it is saved on release.
   const [dragging, setDragging] = useState<number | null>(null);
   const page = dragging ?? book.page;
   const commit = () => {

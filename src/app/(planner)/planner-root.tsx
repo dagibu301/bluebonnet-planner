@@ -16,7 +16,7 @@ const explain = (error: Error) => {
   return error instanceof StorageError ? errors[error.problem] : errors.unknown;
 };
 
-/** Une la app con el lugar donde se guardan los datos. */
+/** Connects the app to the place where the data is stored. */
 export function PlannerRoot({ children }: { children: ReactNode }) {
   return (
     <Toaster>

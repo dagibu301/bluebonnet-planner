@@ -1,18 +1,18 @@
 import { z } from "zod";
 
-/** Fecha local "AAAA-MM-DD". Nunca se guarda en UTC: un hábito pertenece a tu día. */
+/** Local date, "YYYY-MM-DD". Never stored in UTC: a habit belongs to your day. */
 export const dateKeySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 export type DateKey = z.infer<typeof dateKeySchema>;
 
 const id = z.string().min(1);
 
 export const SPECIES = [
-  "lupino",
-  "pincel",
-  "girasol",
-  "equinacea",
-  "primavera",
-  "nopal",
+  "bluebonnet",
+  "paintbrush",
+  "sunflower",
+  "coneflower",
+  "primrose",
+  "pricklyPear",
 ] as const;
 export type Species = (typeof SPECIES)[number];
 
@@ -20,12 +20,12 @@ export const habitSchema = z.object({
   id,
   name: z.string().min(1),
   species: z.enum(SPECIES),
-  /** Cuántas veces al día. 1 = hecho o no hecho. */
+  /** How many times a day. 1 = done or not done. */
   target: z.number().int().min(1),
   unit: z.string(),
-  /** Días en que toca: 0 = domingo … 6 = sábado. */
+  /** Days it is due: 0 = Sunday … 6 = Saturday. */
   days: z.array(z.number().int().min(0).max(6)).min(1),
-  /** Meta semanal ("3 veces por semana", el día que sea). Con esto, `days` no cuenta. */
+  /** Weekly target ("3 times a week", on any day). When set, `days` is ignored. */
   perWeek: z.number().int().min(1).max(7).nullable().default(null),
   archived: z.boolean(),
   order: z.number(),
@@ -41,41 +41,41 @@ export const habitLogSchema = z.object({
 });
 export type HabitLog = z.infer<typeof habitLogSchema>;
 
-export const COLORS = ["indigo", "coral", "ambar", "malva", "verde", "rio"] as const;
+export const COLORS = ["indigo", "coral", "amber", "mauve", "green", "river"] as const;
 export type Color = (typeof COLORS)[number];
 
 export const REPEATS = ["day", "week", "month", "year"] as const;
-/** Regla de una tarea que se repite. Se guarda una sola tarea; las repeticiones se calculan. */
+/** Rule of a repeating task. Only one task is stored; the occurrences are computed. */
 export const repeatSchema = z.object({
   every: z.enum(REPEATS),
   interval: z.number().int().min(1),
-  /** Solo si es por semana: 0 = domingo … 6 = sábado. */
+  /** Weekly rules only: 0 = Sunday … 6 = Saturday. */
   days: z.array(z.number().int().min(0).max(6)),
-  /** Último día posible, incluido. */
+  /** Last possible day, included. */
   until: dateKeySchema.nullable(),
-  /** Días quitados o movidos por separado. */
+  /** Days removed or moved on their own. */
   skip: z.array(dateKeySchema),
-  /** Días ya hechos. */
+  /** Days already done. */
   done: z.array(dateKeySchema),
 });
 export type Repeat = z.infer<typeof repeatSchema>;
 
 /**
- * Todo lo que puede ir en el calendario.
- * - Sin fecha: está "por agendar".
- * - Con fecha y sin hora: todo el día.
+ * Anything that can go on the calendar.
+ * - No date: it is "unscheduled".
+ * - Date but no time: all day.
  */
 export const calendarItemSchema = z.object({
   id,
   title: z.string().min(1),
   date: dateKeySchema.nullable(),
-  /** Minutos desde medianoche. */
+  /** Minutes since midnight. */
   start: z.number().int().min(0).max(1439).nullable(),
   duration: z.number().int().min(15).max(1440),
   color: z.enum(COLORS),
   done: z.boolean(),
   notes: z.string(),
-  /** Si se repite, `date` es el primer día y lo hecho se anota en la regla. */
+  /** If it repeats, `date` is the first day and completions are tracked in the rule. */
   repeat: repeatSchema.nullable().default(null),
 });
 export type CalendarItem = z.infer<typeof calendarItemSchema>;
@@ -95,7 +95,7 @@ export const goalSchema = z.object({
       kind: z.literal("count"),
       target: z.number().positive(),
       unit: z.string(),
-      /** De dónde sale el avance: a mano, de los libros terminados o de un hábito. */
+      /** Where progress comes from: entered by hand, finished books or a habit. */
       source: z.discriminatedUnion("type", [
         z.object({ type: z.literal("manual"), current: z.number().min(0) }),
         z.object({ type: z.literal("books") }),
@@ -112,7 +112,7 @@ export const bookSchema = z.object({
   author: z.string(),
   pages: z.number().int().min(1),
   page: z.number().int().min(0),
-  status: z.enum(["pendiente", "leyendo", "terminado"]),
+  status: z.enum(["unread", "reading", "finished"]),
   color: z.enum(COLORS),
   notes: z.string(),
   finishedOn: dateKeySchema.nullable(),
@@ -130,13 +130,13 @@ export const noteSchema = z.object({
 });
 export type Note = z.infer<typeof noteSchema>;
 
-export const SCENES = ["amanecer", "dia", "atardecer", "noche"] as const;
+export const SCENES = ["sunrise", "day", "sunset", "night"] as const;
 export type Scene = (typeof SCENES)[number];
 
 export const LANGUAGES = ["en", "es"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
-export const CALENDAR_VIEWS = ["dia", "semana", "mes"] as const;
+export const CALENDAR_VIEWS = ["day", "week", "month"] as const;
 export type CalendarView = (typeof CALENDAR_VIEWS)[number];
 
 export const settingsSchema = z.object({
@@ -145,7 +145,7 @@ export const settingsSchema = z.object({
   scene: z.enum(["auto", ...SCENES]),
   weekStart: z.union([z.literal(0), z.literal(1)]),
   calendarView: z.enum(CALENDAR_VIEWS),
-  /** Calendarios de Google que se muestran; null = los que están visibles en Google. */
+  /** Google calendars to show; null = those visible in Google. */
   googleCalendars: z.array(z.string()).nullable(),
   onboarded: z.boolean(),
 });
@@ -156,7 +156,7 @@ export const DEFAULT_SETTINGS: Settings = {
   name: "",
   scene: "auto",
   weekStart: 1,
-  calendarView: "mes",
+  calendarView: "month",
   googleCalendars: null,
   onboarded: false,
 };

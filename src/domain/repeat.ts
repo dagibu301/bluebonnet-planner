@@ -2,15 +2,15 @@ import { addDays, daysBetween, fromDateKey, startOfWeek, weekday } from "./dates
 import type { CalendarItem, DateKey, Repeat } from "./entities";
 import type { ExternalCalendar, ExternalEvent } from "./external-calendar";
 
-/** Lo que se dibuja en el calendario: una tarea suelta o un día concreto de una que se repite. */
+/** What the calendar draws: a single task or one specific day of a repeating one. */
 export type CalendarEntry = CalendarItem & {
-  /** De qué tarea sale y qué día le tocaba. */
+  /** Which task it comes from and which day it was due. */
   series?: { id: string; date: DateKey };
-  /** Viene de otro calendario: se muestra, pero no se edita ni se guarda. */
+  /** Comes from another calendar: it is shown, but not edited or saved. */
   external?: { event: ExternalEvent; calendar: ExternalCalendar };
 };
 
-/** "one": solo este día. "later": este y los siguientes; lo anterior queda como estaba. */
+/** "one": only this day. "later": this one and the following; earlier ones stay as they were. */
 export type Scope = "one" | "later";
 
 export interface Changes {
@@ -23,7 +23,7 @@ const lastDayOfMonth = (key: DateKey) => {
   const date = fromDateKey(key);
   return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
 };
-/** El 31 cae en el último día de los meses cortos. */
+/** The 31st falls on the last day of short months. */
 const sameDayOfMonth = (first: DateKey, key: DateKey) =>
   Number(key.slice(8)) === Math.min(Number(first.slice(8)), lastDayOfMonth(key));
 
@@ -58,7 +58,7 @@ const entryOn = (item: CalendarItem, date: DateKey): CalendarEntry => ({
   series: { id: item.id, date },
 });
 
-/** Todo lo que cae entre dos fechas, incluidas ambas. */
+/** Everything that falls between two dates, both included. */
 export function entriesBetween(items: readonly CalendarItem[], from: DateKey, to: DateKey): CalendarEntry[] {
   return items.flatMap((item) => {
     if (item.date === null || item.date > to) return [];
@@ -77,7 +77,7 @@ const plain = (entry: CalendarEntry): CalendarItem => {
   return item;
 };
 
-/** Deja una tarea lista para guardar: el primer día cumple la regla y lo hecho va por día. */
+/** Makes a task ready to save: the first day follows the rule and "done" is tracked per day. */
 export function tidy(entry: CalendarEntry): CalendarItem {
   const item = plain(entry);
   if (item.date === null || item.repeat === null) return { ...item, repeat: null };
@@ -98,7 +98,7 @@ const withRule = (series: CalendarItem, patch: Partial<Repeat>): CalendarItem =>
   repeat: series.repeat && { ...series.repeat, ...patch },
 });
 
-/** Una tarea a la que ya no le queda ningún día no se conserva. */
+/** A task with no days left is not kept. */
 function keep(series: CalendarItem): Changes {
   const until = series.repeat?.until;
   if (until && series.date && entriesBetween([series], series.date, until).length === 0) {
@@ -112,7 +112,7 @@ const join = (...all: Changes[]): Changes => ({
   remove: all.flatMap((c) => c.remove),
 });
 
-/** La parte de la tarea anterior a un día. */
+/** The part of the task before a given day. */
 function before(series: CalendarItem, date: DateKey): Changes {
   if (series.date === null || date <= series.date) return { save: [], remove: [series.id] };
   return keep(
@@ -143,25 +143,25 @@ const rule = (repeat: Repeat | null) =>
   repeat && JSON.stringify([repeat.every, repeat.interval, [...repeat.days].sort(), repeat.until]);
 export const sameRule = (a: Repeat | null, b: Repeat | null) => rule(a) === rule(b);
 
-/** ¿Cambió algo además de marcarla como hecha? */
+/** Did anything change besides marking it done? */
 export const sameContent = (a: CalendarEntry, b: CalendarEntry) =>
   a.title === b.title && a.date === b.date && a.start === b.start && a.duration === b.duration &&
   a.color === b.color && a.notes === b.notes && sameRule(a.repeat, b.repeat);
 
-/** Guarda un día editado de una tarea que se repite. */
+/** Saves one edited day of a repeating task. */
 export function changeEntry(series: CalendarItem, edited: CalendarEntry, scope: Scope, newId: string): Changes {
   const date = edited.series?.date ?? edited.date;
   if (date === null || series.repeat === null) return { save: [tidy(edited)], remove: [] };
   if (scope === "one") {
     if (sameContent(edited, entryOn(series, date))) return setDone(series, date, edited.done);
-    // Conserva el id con que se dibujaba, para no perder el foco al moverla con el teclado.
+    // Keeps the id it was drawn with, so focus isn't lost when moving it with the keyboard.
     return join(removeEntry(series, date, "one"), { save: [{ ...plain(edited), repeat: null }], remove: [] });
   }
   const next = { ...edited, id: newId };
   if (next.date !== null && next.repeat !== null) {
     const shift = daysBetween(date, next.date);
     const moved = (dates: DateKey[]) => dates.filter((d) => d > date).map((d) => addDays(d, shift));
-    // Mover un martes al jueves cambia ese día de la regla, no los demás.
+    // Moving a Tuesday to Thursday changes that day of the rule, not the others.
     const days =
       shift !== 0 && sameRule(series.repeat, next.repeat)
         ? [...new Set(next.repeat.days.map((d) => (d === weekday(date) ? weekday(next.date!) : d)))]

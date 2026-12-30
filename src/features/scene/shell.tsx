@@ -3,6 +3,7 @@
 import {
   BookOpen,
   CalendarDays,
+  Clock,
   Flower2,
   House,
   Moon,
@@ -37,10 +38,10 @@ const LINKS = [
 ] as const;
 
 const SCENE_ICONS: Record<Scene, typeof Sun> = {
-  amanecer: Sunrise,
-  dia: Sun,
-  atardecer: Sunset,
-  noche: Moon,
+  sunrise: Sunrise,
+  day: Sun,
+  sunset: Sunset,
+  night: Moon,
 };
 
 export function Shell({ children }: { children: ReactNode }) {
@@ -54,7 +55,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const { active, index } = useHabits();
   const blooms = bloomsFor(todaysGarden(active, today), index, today, settings.weekStart);
 
-  // Va en <html> para que también cambien el fondo de la página y los diálogos.
+  // Set on <html> so the page background and dialogs change too.
   useLayoutEffect(() => {
     document.documentElement.dataset.scene = scene;
   }, [scene]);
@@ -71,8 +72,8 @@ export function Shell({ children }: { children: ReactNode }) {
         {t.nav.skip}
       </a>
 
-      {/* El mismo paisaje en todas las páginas: al salir del inicio, la cámara sube al horizonte.
-          El marco sube y el paisaje se compensa hacia abajo: así solo se animan transforms y van a la par. */}
+      {/* The same scenery on every page: when leaving home, the camera rises to the horizon.
+          The frame moves up and the scenery is offset down: only transforms are animated, and they stay in step. */}
       <div className="absolute inset-x-0 top-0 h-(--hero) overflow-hidden">
         <div
           className="scenery absolute inset-0 overflow-hidden"
@@ -154,39 +155,34 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 }
 
-/** Cambia el momento del día. Tocar el que ya está elegido vuelve a seguir el reloj. */
+const switchGroup = "inline-flex rounded-2xl border border-line bg-surface p-1 text-ink";
+
+/** Picks the time of day, or leaves it to the clock. */
 export function SceneSwitch({ className }: { className?: string }) {
   const { t } = useI18n();
   const [settings, change] = useSettings();
-  return (
-    <div
-      role="group"
-      aria-label={t.scenes.label}
-      className={cx("inline-flex rounded-2xl border border-line bg-surface p-1 text-ink", className)}
+  const option = (value: Scene | "auto", label: string, Icon: typeof Sun) => (
+    <button
+      key={value}
+      type="button"
+      aria-pressed={settings.scene === value}
+      aria-label={label}
+      title={label}
+      onClick={() => change({ scene: value })}
+      className="grid size-10 place-items-center rounded-xl text-soft hover:text-ink aria-pressed:bg-accent aria-pressed:text-on-accent"
     >
-      {SCENES.map((scene) => {
-        const Icon = SCENE_ICONS[scene];
-        const label = t.scenes[scene];
-        const active = settings.scene === scene;
-        return (
-          <button
-            key={scene}
-            type="button"
-            aria-pressed={active}
-            aria-label={label}
-            title={active ? t.scenes.follow(label) : label}
-            onClick={() => change({ scene: active ? "auto" : scene })}
-            className="grid size-10 place-items-center rounded-xl text-soft hover:text-ink aria-pressed:bg-accent aria-pressed:text-on-accent"
-          >
-            <Icon size={19} />
-          </button>
-        );
-      })}
+      <Icon size={19} aria-hidden />
+    </button>
+  );
+  return (
+    <div role="group" aria-label={t.scenes.label} className={cx("inline-flex gap-2", className)}>
+      <div className={switchGroup}>{option("auto", t.scenes.auto, Clock)}</div>
+      <div className={switchGroup}>{SCENES.map((scene) => option(scene, t.scenes[scene], SCENE_ICONS[scene]))}</div>
     </div>
   );
 }
 
-/** Encabezado de las páginas interiores, sobre la franja de paisaje. */
+/** Header of the inner pages, over the strip of scenery. */
 export function PageHeader({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="mb-8 flex h-(--strip) items-end justify-between gap-4 pb-[68px]">

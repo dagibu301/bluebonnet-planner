@@ -5,16 +5,16 @@ import { clampDuration, clampStart, DAY_MINUTES } from "@/domain/calendar";
 import type { CalendarEntry } from "@/domain/repeat";
 
 /**
- * Arrastre sobre el calendario. Las zonas se marcan en el HTML:
- *   data-drop="grid"  data-date  columna con horas
- *   data-drop="allday" data-date  sin hora
- *   data-drop="month" data-date  cambia el día y conserva la hora
- *   data-drop="tray"              vuelve a "por agendar"
+ * Dragging over the calendar. Drop zones are marked in the HTML:
+ *   data-drop="grid"  data-date  column with hours
+ *   data-drop="allday" data-date  no time
+ *   data-drop="month" data-date  changes the day and keeps the time
+ *   data-drop="tray"              back to "unscheduled"
  */
 export interface DragState {
   item: CalendarEntry;
   mode: "move" | "resize";
-  /** Cómo quedaría si se suelta ahora. */
+  /** How it would look if dropped now. */
   preview: CalendarEntry;
   over: "grid" | "allday" | "month" | "tray" | null;
   x: number;
@@ -46,7 +46,7 @@ export function useItemDrag(
       const touch = event.pointerType !== "mouse";
       const { pointerId, clientX: x0, clientY: y0 } = event;
       const box = event.currentTarget.getBoundingClientRect();
-      // Se agarra el bloque por donde se tocó, no por su borde de arriba.
+      // The block is held where it was touched, not by its top edge.
       const inGrid = event.currentTarget.closest('[data-drop="grid"]') !== null;
       const grab = mode === "move" && inGrid ? ((y0 - box.top) / box.height) * item.duration : 0;
 
@@ -101,9 +101,9 @@ export function useItemDrag(
             if (element.scrollTop !== before) refresh();
           }
         }
-        // La vista de mes no tiene su propio desplazamiento: se mueve la página.
+        // The month view has no scroll of its own: the page scrolls.
         if (!element) {
-          // Tomar algo que ya está cerca del borde no mueve la página: hay que ir hacia él.
+          // Picking up something already near the edge doesn't scroll the page: you have to move toward it.
           const down = point.y > window.innerHeight - EDGE && point.y > y0 + EDGE / 2;
           const up = point.y < EDGE && point.y < y0 - EDGE / 2;
           const speed = down ? 9 : up ? -9 : 0;
@@ -135,7 +135,7 @@ export function useItemDrag(
         document.body.style.cursor = "";
         cleanup.current = null;
         if (!current) return;
-        // El navegador manda un clic después de soltar: no debe abrir el editor.
+        // The browser sends a click after the drop: it must not open the editor.
         suppressClick.current = true;
         setTimeout(() => (suppressClick.current = false), 0);
         const { preview } = current;
@@ -151,7 +151,7 @@ export function useItemDrag(
         if (current) return refresh();
         const distance = Math.hypot(point.x - x0, point.y - y0);
         if (touch && mode === "move") {
-          // Mover el dedo antes de tiempo es desplazar la página, no arrastrar.
+          // Moving the finger too early means scrolling the page, not dragging.
           if (distance > TOUCH_SLOP) finish(false);
         } else if (distance > MOUSE_SLOP) activate();
       };
@@ -176,7 +176,7 @@ export function useItemDrag(
     [scroller],
   );
 
-  /** Envuelve un onClick para ignorar el clic que llega al soltar. */
+  /** Wraps an onClick to ignore the click that arrives after a drop. */
   const click = useCallback(
     (action: () => void) => () => {
       if (!suppressClick.current) action();

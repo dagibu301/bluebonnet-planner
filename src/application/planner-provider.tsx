@@ -30,14 +30,14 @@ import {
 } from "./collection-store";
 
 interface SettingsRow {
-  id: "ajustes";
+  id: "settings";
   value: Settings;
 }
 
-/** Los ajustes son un solo documento; así comparten la misma lógica que las listas. */
+/** Settings are a single document; this lets them share the logic of the lists. */
 function asRepository(document: DocumentRepository<Settings>): Repository<SettingsRow> {
   return {
-    list: async () => [{ id: "ajustes", value: await document.get() }],
+    list: async () => [{ id: "settings", value: await document.get() }],
     save: (row) => document.save(row.value),
     remove: async () => document.save(DEFAULT_SETTINGS),
     replaceAll: async ([row]) => document.save(row?.value ?? DEFAULT_SETTINGS),
@@ -67,10 +67,10 @@ function useStores(): Stores {
 }
 
 interface PlannerProviderProps {
-  /** Tanto esta función como onError deben ser estables: si cambian, se vuelve a cargar. */
+  /** Both this function and onError must be stable: if they change, everything reloads. */
   createRepositories: () => PlannerRepositories;
   onError: (error: Error) => void;
-  /** Lo que se ve mientras cargan los datos. También es lo que genera el servidor. */
+  /** What is shown while the data loads. It is also what the server renders. */
   fallback: ReactNode;
   renderError: (error: Error, retry: () => void) => ReactNode;
   children: ReactNode;
@@ -101,7 +101,7 @@ export function PlannerProvider({
   }, [createRepositories, onError]);
 
   useEffect(() => {
-    // Los datos viven en el navegador: solo se pueden abrir después de montar.
+    // The data lives in the browser: it can only be opened after mounting.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void open();
   }, [open]);
@@ -140,7 +140,7 @@ export function useSettings() {
   const settings = items[0]?.value ?? DEFAULT_SETTINGS;
   const change = useCallback(
     (patch: Partial<Settings>) =>
-      update("ajustes", (row) => ({ ...row, value: { ...row.value, ...patch } })),
+      update("settings", (row) => ({ ...row, value: { ...row.value, ...patch } })),
     [update],
   );
   return [settings, change] as const;
@@ -153,7 +153,7 @@ export function useBackup() {
       create(): Backup {
         return {
           app: "planner",
-          version: 1,
+          version: 2,
           exportedAt: new Date().toISOString(),
           habits: [...stores.habits.getState().items],
           habitLogs: [...stores.habitLogs.getState().items],
@@ -172,7 +172,7 @@ export function useBackup() {
           stores.goals.replaceAll(backup.goals),
           stores.books.replaceAll(backup.books),
           stores.notes.replaceAll(backup.notes),
-          stores.settings.replaceAll([{ id: "ajustes", value: backup.settings }]),
+          stores.settings.replaceAll([{ id: "settings", value: backup.settings }]),
         ]);
       },
     }),

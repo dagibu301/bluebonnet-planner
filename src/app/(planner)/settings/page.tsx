@@ -3,7 +3,7 @@ import { SettingsPage } from "@/features/settings/settings-page";
 
 export const metadata: Metadata = { title: "Settings" };
 
-// Los datos viven en el navegador: el servidor no tiene esta página para validarla.
+// The data lives in the browser: the server can't prerender this page to validate it.
 export const instant = false;
 
 export default function Page() {

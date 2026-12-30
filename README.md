@@ -1,102 +1,107 @@
 # Bluebonnet
 
-Planeador personal: hábitos, calendario, metas, libros y notas sobre un paisaje que cambia con la hora.
-Next.js 16, React 19, TypeScript y Tailwind 4. Sin backend: los datos se guardan en el navegador.
-En inglés por defecto; el español se elige en Settings.
+Personal planner: habits, calendar, goals, books and notes over scenery that changes with the time of day.
+Next.js 16, React 19, TypeScript and Tailwind 4. No backend: the data is stored in the browser.
+English by default; Spanish can be chosen in Settings.
 
-## Usarlo
+## Running it
 
-Necesita Node 20.9 o más nuevo.
+Requires Node 20.9 or newer.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Abre http://localhost:3000.
+Open http://localhost:3000.
 
-| Comando | Qué hace |
+| Command | What it does |
 | --- | --- |
-| `npm run build` | Versión de producción |
-| `npm test` | Pruebas de lógica y guardado |
-| `npm run lint` | Estilo y límites entre capas |
-| `npm run typecheck` | Tipos |
+| `npm run build` | Production build |
+| `npm test` | Logic and storage tests |
+| `npm run lint` | Style and layer boundaries |
+| `npm run typecheck` | Types |
 
-## Cómo está organizado
+## How it is organized
 
 ```
 src/
-  domain/          Qué es un hábito, un libro, una meta. Reglas puras, sin React.
-    ports.ts       Contratos de guardado (Repository, PlannerRepositories)
-  application/     Estado en memoria y hooks. Solo conoce los contratos.
-  infrastructure/  Dónde se guardan los datos de verdad.
-    repositories.ts   <- el único lugar que elige
-    local-storage/    Lo que se usa hoy
-    memory/           Para pruebas o una demo
-    external-calendar.ts  <- de dónde vienen los eventos de afuera
-    google-calendar/  Google: client.ts en el navegador, server/ en el servidor
-  features/        Pantallas: home, calendar, habits, goals, books, notes, settings, scene
-  components/      Botones, diálogos y avisos
-  i18n/            Textos en inglés (en.ts) y español (es.ts)
-  app/             Rutas
-public/art/        Paisajes y plantas
+  domain/          What a habit, a book or a goal is. Pure rules, no React.
+    ports.ts       Storage contracts (Repository, PlannerRepositories)
+    legacy.ts      Names used by version 1 of the data
+  application/     In-memory state and hooks. Only knows the contracts.
+  infrastructure/  Where the data is actually stored.
+    repositories.ts   <- the only place that chooses
+    local-storage/    What is used today
+    memory/           For tests or a demo
+    external-calendar.ts  <- where external events come from
+    google-calendar/  Google: client.ts in the browser, server/ on the server
+  features/        Screens: home, calendar, habits, goals, books, notes, settings, scene
+  components/      Buttons, dialogs and toasts
+  i18n/            Texts in English (en.ts) and Spanish (es.ts)
+  app/             Routes
+public/art/        Scenery and plants
 ```
 
-Las pantallas nunca tocan `localStorage`: ESLint marca error si lo intentan.
+Screens never touch `localStorage`: ESLint reports an error if they try.
 
-## Cambiar dónde se guardan los datos
+Code, comments and docs are in English. The only Spanish is the translation in `src/i18n/es.ts` and the
+old names listed in `src/domain/legacy.ts` and `src/infrastructure/local-storage/envelope.ts`, which are
+needed to open data saved by the first versions.
 
-1. Crea una carpeta en `src/infrastructure/`, por ejemplo `supabase/`.
-2. Implementa ahí `PlannerRepositories` (está en `src/domain/ports.ts`).
-3. Devuélvela en `src/infrastructure/repositories.ts`.
-4. Pásala por `testRepositoryContract` para confirmar que cumple lo mismo que las demás.
+## Changing where the data is stored
 
-Para llevar los datos actuales: descarga una copia en Settings antes del cambio y restáurala después.
+1. Create a folder in `src/infrastructure/`, for example `supabase/`.
+2. Implement `PlannerRepositories` there (it is in `src/domain/ports.ts`).
+3. Return it in `src/infrastructure/repositories.ts`.
+4. Run it through `testRepositoryContract` to confirm it behaves like the others.
 
-Si algún día cambia la forma de los datos guardados, sube `SCHEMA_VERSION` y agrega el paso en
-`src/infrastructure/local-storage/envelope.ts`.
+To bring the current data along: download a copy in Settings before the change and restore it afterwards.
+
+If the shape of the stored data ever changes, bump `SCHEMA_VERSION` and add the step in
+`src/infrastructure/local-storage/envelope.ts`. Backups have their own version in `src/application/backup.ts`.
 
 ## Google Calendar
 
-Quien usa la app solo ve el botón **Connect Google Calendar**. Para que funcione, el dueño registra la
-app en Google **una sola vez**:
+People using the app only see the **Connect Google Calendar** button. For it to work, the owner registers
+the app with Google **once**:
 
-1. Entra a https://console.cloud.google.com con la cuenta de Google cuyo calendario quieres ver y crea un proyecto.
-2. En **APIs & Services > Library**, busca **Google Calendar API** y actívala.
-3. En **Google Auth Platform**, configura la app con el tipo de usuario **External** y después pulsa
-   **Publish app**. En modo Testing la conexión vence cada 7 días. No elijas **Personal**: solo deja
-   entrar a la cuenta que creó el proyecto y no se puede cambiar después.
-4. En **Clients**, crea uno de tipo **Web application** y agrega esta dirección en **Authorized redirect URIs**:
+1. Go to https://console.cloud.google.com and create a project.
+2. In **APIs & Services > Library**, find **Google Calendar API** and enable it.
+3. In **Google Auth Platform**, set up the app with the **External** user type, then click **Publish app**.
+   In Testing mode the connection expires every 7 days. Don't choose **Personal**: it only lets in the
+   account that created the project and can't be changed later.
+4. In **Clients**, create one of type **Web application** and add this address under **Authorized redirect URIs**:
    `http://localhost:3000/api/google/callback`
-   Al publicar la app, agrega también la del sitio: `https://TU-SITIO/api/google/callback`
-5. Copia el Client ID y el Client secret en `.env.local` (la plantilla es `.env.example`) y reinicia `npm run dev`.
+   Once the app is published, also add the site's: `https://YOUR-SITE/api/google/callback`
+5. Copy the Client ID and Client secret into `.env.local` (the template is `.env.example`) and restart `npm run dev`.
 
-En el sitio publicado, los mismos dos valores van en las variables de entorno del servicio (Netlify,
-Vercel…), nunca en el código.
+On the published site, the same two values go in the host's environment variables (Netlify, Vercel…),
+never in the code.
 
-Al conectar, Google avisa que la app no está verificada; se puede continuar. Sin verificación el tope
-es de 100 usuarios. Para abrirla a cualquiera hay que pedir la verificación de Google.
+When connecting, Google warns that the app isn't verified; people can continue anyway. Without verification
+the limit is 100 users. Opening it to everyone requires Google's verification.
 
-- La app pide permiso solo de lectura.
-- El permiso se guarda cifrado en una cookie que solo lee el servidor. No hay base de datos.
-- Si cambias el Client secret, hay que conectar de nuevo.
-- Los eventos no se guardan en el navegador ni en la copia de seguridad.
-- Con la app a la vista, se actualiza cada 2 minutos (`SYNC_EVERY` en `src/application/external-calendar-store.ts`).
+- The app only asks for read permission.
+- The grant is stored encrypted in a cookie that only the server can read. There is no database.
+- If you change the Client secret, everyone has to connect again.
+- Events are not stored in the browser or in backups.
+- While the app is visible, it updates every 2 minutes (`SYNC_EVERY` in `src/application/external-calendar-store.ts`).
 
-## Textos y nombre
+## Texts and name
 
-- Los textos están en `src/i18n/en.ts` y `src/i18n/es.ts`. Si falta uno en español, TypeScript lo marca.
-- El nombre de la app está solo en `src/app-info.ts`.
+- Texts are in `src/i18n/en.ts` and `src/i18n/es.ts`. If one is missing in Spanish, TypeScript flags it.
+- The app's name is only in `src/app-info.ts`.
 
-## Ilustraciones
+## Illustrations
 
-- `public/art/<momento>-1600.webp` y `-2400.webp`: el paisaje sin flores al amanecer, de día, al atardecer y de noche.
-- `public/art/bloom/<momento>-<especie>-*.webp`: las flores de cada especie, transparentes. Se abren sobre el paisaje al cumplir un hábito.
-- `public/art/plants/<especie>-<0..3>.webp`: brote, planta joven, botón y flor.
+- `public/art/<scene>-1600.webp` and `-2400.webp`: the scenery without flowers at sunrise, day, sunset and night.
+- `public/art/bloom/<scene>-<species>-*.webp`: each species' flowers, transparent. They open over the scenery when a habit is done.
+- `public/art/plants/<species>-<0..3>.webp`: sprout, young plant, bud and bloom.
 
-Para cambiar una, reemplaza el archivo con el mismo nombre y las mismas proporciones.
+To change one, replace the file keeping the same name and proportions.
 
-## Abrirlo al público
+## Opening it to the public
 
-- Quita `robots` de `src/app/layout.tsx`: hoy pide a los buscadores que no lo muestren.
-- Hoy no hay cuentas. Cada visitante vería solo los datos de su propio navegador.
+- Remove `robots` from `src/app/layout.tsx`: today it asks search engines not to list the app.
+- There are no accounts yet. Each visitor only sees the data in their own browser.

@@ -15,7 +15,7 @@ interface GardenProps {
   onCount: (habit: Habit, date: DateKey, count: number) => void;
 }
 
-/** El jardín del inicio: una planta por hábito de hoy. Tocarla suma uno. */
+/** The home page garden: one plant per habit due today. Tapping it adds one. */
 export function Garden({ habits, index, today, weekStart, onCount }: GardenProps) {
   const { t } = useI18n();
   return (
@@ -34,7 +34,7 @@ export function Garden({ habits, index, today, weekStart, onCount }: GardenProps
   );
 }
 
-/** Dirección, altura y giro de cada pétalo. Fijos, para que no cambien al redibujar. */
+/** Direction, height and spin of each petal. Fixed, so they don't change on re-render. */
 const PETALS: [number, number, number][] = [
   [-74, -96, -140], [-52, -148, 90], [-30, -112, -60], [-14, -176, 160], [6, -132, -110], [24, -168, 70],
   [40, -104, -150], [58, -142, 120], [78, -88, -80], [-90, -52, 100], [92, -46, -130], [0, -90, 50],
@@ -43,7 +43,7 @@ const PETALS: [number, number, number][] = [
 function GardenPlant({ habit, count, grown, className, onCount }: {
   habit: Habit;
   count: number;
-  /** De 0 a 1; 1 es en flor. */
+  /** From 0 to 1; 1 is in bloom. */
   grown: number;
   className?: string;
   onCount: (count: number) => void;
@@ -52,7 +52,7 @@ function GardenPlant({ habit, count, grown, className, onCount }: {
   const done = count >= habit.target;
   const single = habit.target === 1;
   const open = grown >= 1;
-  // Los pétalos salen solo cuando la planta florece con la página abierta, no al cargarla.
+  // Petals only fly when the plant blooms while the page is open, not on load.
   const [wasOpen, setWasOpen] = useState(open);
   const [burst, setBurst] = useState(0);
   if (open !== wasOpen) {

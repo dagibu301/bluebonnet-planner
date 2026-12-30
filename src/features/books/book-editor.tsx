@@ -25,7 +25,7 @@ export function BookEditor({
   const [draft, setDraft] = useState<Book>(
     () =>
       book ?? {
-        id: newId(), title: "", author: "", pages: 300, page: 0, status: "leyendo",
+        id: newId(), title: "", author: "", pages: 300, page: 0, status: "reading",
         color: COLORS[count % COLORS.length], notes: "", finishedOn: null, addedOn: today,
       },
   );
@@ -44,10 +44,10 @@ export function BookEditor({
       pages: Math.max(1, Math.round(Number(pages)) || 1),
     };
     onSave(
-      base.status === "leyendo"
+      base.status === "reading"
         ? moveBookmark(base, Number(page) || 0, today)
         : base.status === book?.status
-          ? { ...base, page: base.status === "terminado" ? base.pages : 0 }
+          ? { ...base, page: base.status === "finished" ? base.pages : 0 }
           : setBookStatus(base, base.status, today),
     );
     onClose();
@@ -66,20 +66,20 @@ export function BookEditor({
           label={t.books.status}
           value={draft.status}
           onChange={(status) => {
-            if (status === "leyendo" && draft.status === "terminado") setPage("0");
+            if (status === "reading" && draft.status === "finished") setPage("0");
             set({ status });
           }}
           options={[
-            { value: "pendiente", label: t.books.pending },
-            { value: "leyendo", label: t.books.reading },
-            { value: "terminado", label: t.books.finished },
+            { value: "unread", label: t.books.pending },
+            { value: "reading", label: t.books.reading },
+            { value: "finished", label: t.books.finished },
           ]}
         />
         <div className="grid grid-cols-2 gap-3">
           <Field label={t.books.pages}>
             <input className="field" type="number" inputMode="numeric" min={1} max={20000} required value={pages} onChange={(e) => setPages(e.target.value)} />
           </Field>
-          {draft.status === "leyendo" && (
+          {draft.status === "reading" && (
             <Field label={t.books.onPage}>
               <input className="field" type="number" inputMode="numeric" min={0} value={page} onChange={(e) => setPage(e.target.value)} />
             </Field>

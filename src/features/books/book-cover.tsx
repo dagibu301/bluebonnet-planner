@@ -6,7 +6,7 @@ import type { Book } from "@/domain/entities";
 
 const hash = (text: string) => [...text].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
 
-/** Portada dibujada a partir del título, para no depender de imágenes de fuera. */
+/** Cover drawn from the title, so no outside images are needed. */
 export function BookCover({ book, className }: { book: Book; className?: string }) {
   const seed = hash(book.title);
   const sunX = 25 + (seed % 50);

@@ -7,12 +7,12 @@ import { clearSession, readSession, writeSession } from "./session";
 const PRIVATE = { headers: { "Cache-Control": "no-store" } };
 export const json = (body: unknown, status = 200) => NextResponse.json(body, { ...PRIVATE, status });
 
-/** Lo común a las rutas que necesitan una conexión: sin ella, vencida o con Google caído. */
+/** Shared by the routes that need a connection: handles missing, expired, and Google being down. */
 export async function withConnection(
   request: NextRequest,
   answer: (app: GoogleApp, refreshToken: string) => Promise<unknown>,
 ): Promise<NextResponse> {
-  // Responde en cada visita: sin esto, Next dejaría fija la respuesta del momento de compilar.
+  // Answer on every request: without this, Next would freeze the build-time response.
   await connection();
   const app = googleApp();
   if (!app) return json({ status: "unavailable" });

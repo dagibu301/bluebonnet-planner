@@ -10,7 +10,7 @@ const query = z.object({
   to: z.iso.datetime(),
 });
 
-/** POST para que los nombres de calendario, que suelen ser correos, no queden en las direcciones. */
+/** POST so calendar names, which are usually emails, don't end up in URLs. */
 export async function POST(request: NextRequest) {
   if (!isOwnPage(request)) return json({ error: "forbidden" }, 403);
   const parsed = query.safeParse(await request.json().catch(() => null));
@@ -21,8 +21,8 @@ export async function POST(request: NextRequest) {
     const lost = results.find((r) => r.status === "rejected" && r.reason instanceof PermissionLost);
     if (lost?.status === "rejected") throw lost.reason;
     const failed = calendars.filter((_, i) => results[i].status === "rejected");
-    // Uno que falla no tapa a los demás; si fallan todos, es Google.
-    if (failed.length > 0 && failed.length === calendars.length) throw new Error("ningún calendario respondió");
+    // One failure doesn't hide the others; if they all fail, it's Google.
+    if (failed.length > 0 && failed.length === calendars.length) throw new Error("no calendar responded");
     return {
       status: "connected",
       failed,

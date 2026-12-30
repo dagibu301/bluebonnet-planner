@@ -7,21 +7,21 @@ import {
   type ExternalEvent,
 } from "@/domain/external-calendar";
 
-/** Cada cuánto se pregunta por cambios con la app a la vista. */
+/** How often to check for changes while the app is visible. */
 export const SYNC_EVERY = 2 * 60_000;
-/** Al volver a la pestaña o cambiar de mes, lo más reciente que esto no se pide otra vez. */
+/** When returning to the tab or changing month, anything fresher than this is not requested again. */
 const FRESH_FOR = 30_000;
 
 export interface ExternalState {
   status: ConnectionStatus | "loading";
   calendars: ExternalCalendar[];
-  /** Eventos por rango "desde|hasta". Solo en memoria: no se guardan en el navegador. */
+  /** Events by "from|to" range. In memory only: they are not stored in the browser. */
   ranges: Readonly<Record<string, readonly ExternalEvent[]>>;
   syncing: boolean;
   syncedAt: number | null;
-  /** La última vez no se pudo hablar con el servicio; se sigue mostrando lo anterior. */
+  /** The service couldn't be reached last time; the previous events are still shown. */
   offline: boolean;
-  /** Calendarios que fallaron mientras los demás sí respondieron. */
+  /** Calendars that failed while the others responded. */
   failed: string[];
 }
 
@@ -30,7 +30,7 @@ const initial: ExternalState = {
 };
 const nothing = { calendars: [], ranges: {}, syncing: false, syncedAt: null, offline: false, failed: [] };
 
-/** Los que se muestran: los elegidos o, si no se ha elegido nada, los visibles en su servicio. */
+/** The ones shown: those chosen or, if nothing was chosen, those visible in their service. */
 export const activeCalendars = (calendars: readonly ExternalCalendar[], chosen: readonly string[] | null) =>
   calendars.filter((c) => (chosen ? chosen.includes(c.id) : c.shown)).map((c) => c.id);
 
@@ -38,7 +38,7 @@ export type ExternalCalendarStore = ReturnType<typeof createExternalCalendarStor
 
 export function createExternalCalendarStore(source: ExternalCalendarSource, now = () => Date.now()) {
   let state = initial;
-  /** null = los que estén visibles en su servicio. */
+  /** null = those visible in their service. */
   let chosen: readonly string[] | null = null;
   const watching = new Map<string, number>();
   const loadedAt = new Map<string, number>();
@@ -60,7 +60,7 @@ export function createExternalCalendarStore(source: ExternalCalendarSource, now 
     else set({ syncing: false, offline: true });
   };
 
-  /** Pide los rangos a la vista. Una respuesta vieja nunca pisa a una más nueva. */
+  /** Requests the visible ranges. An old response never overwrites a newer one. */
   async function load(keys: string[]) {
     if (state.status !== "connected" || keys.length === 0) return;
     const mine = ++round;
@@ -96,7 +96,7 @@ export function createExternalCalendarStore(source: ExternalCalendarSource, now 
       set({ status, calendars, offline: false });
       await load([...watching.keys()]);
     } catch (error) {
-      // Sin respuesta al abrir no se sabe si hay conexión: se vuelve a intentar en la próxima vuelta.
+      // With no response on open, the connection is unknown: try again on the next round.
       if (state.status === "loading") set({ status: "loading", offline: true });
       else fail(error);
     }
@@ -109,15 +109,15 @@ export function createExternalCalendarStore(source: ExternalCalendarSource, now 
       return () => void listeners.delete(listener);
     },
     open,
-    /** "Sync now": también trae calendarios nuevos o renombrados. */
+    /** "Sync now": also picks up new or renamed calendars. */
     async sync() {
       if (state.status === "connected") set({ syncing: true });
-      // Lo que no está a la vista se pedirá de nuevo cuando se abra.
+      // What isn't visible will be requested again when it is opened.
       loadedAt.clear();
       await open();
       set({ syncing: false });
     },
-    /** Revisión automática. */
+    /** Automatic check. */
     async refresh() {
       if (state.status === "loading") return open();
       return load([...watching.keys()].filter(stale));
@@ -128,7 +128,7 @@ export function createExternalCalendarStore(source: ExternalCalendarSource, now 
       loadedAt.clear();
       void load([...watching.keys()]);
     },
-    /** Mantiene al día un rango mientras esté en pantalla. */
+    /** Keeps a range up to date while it is on screen. */
     watch(from: DateKey, to: DateKey) {
       const key = `${from}|${to}`;
       watching.set(key, (watching.get(key) ?? 0) + 1);

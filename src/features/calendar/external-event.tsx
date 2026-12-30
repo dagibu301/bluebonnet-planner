@@ -5,7 +5,7 @@ import { useI18n } from "@/application/use-i18n";
 import { Dialog } from "@/components/ui";
 import type { CalendarEntry } from "@/domain/repeat";
 
-/** Detalle de un evento de Google. Aquí solo se mira; para cambiarlo se abre allá. */
+/** Details of a Google event. View only; to change it, open it in Google. */
 export function ExternalEventDialog({ entry, onClose }: { entry: CalendarEntry; onClose: () => void }) {
   const { t, f } = useI18n();
   if (!entry.external || !entry.date) return null;

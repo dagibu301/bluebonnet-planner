@@ -33,7 +33,7 @@ function createMemoryDocument<T>(initial: T): DocumentRepository<T> {
   };
 }
 
-/** No guarda nada al cerrar. Útil para pruebas y para un modo demo. */
+/** Keeps nothing after closing. Useful for tests and for a demo mode. */
 export function createMemoryRepositories(): PlannerRepositories {
   return {
     habits: createMemoryRepository(),

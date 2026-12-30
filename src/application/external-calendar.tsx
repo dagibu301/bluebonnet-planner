@@ -9,7 +9,7 @@ import { useSettings } from "./planner-provider";
 
 const ExternalContext = createContext<{ store: ExternalCalendarStore; connectUrl: string } | null>(null);
 
-/** Mantiene los eventos de afuera al día mientras la app está a la vista. */
+/** Keeps external events up to date while the app is visible. */
 export function ExternalCalendarProvider({ source, children }: { source: ExternalCalendarSource; children: ReactNode }) {
   const [store] = useState(() => createExternalCalendarStore(source));
   const [{ googleCalendars }] = useSettings();
@@ -44,7 +44,7 @@ export function useExternalCalendar() {
   return { ...state, active, connectUrl, sync: store.sync, disconnect: store.disconnect };
 }
 
-/** Los eventos de afuera entre dos fechas, listos para dibujarse junto a las tareas. */
+/** External events between two dates, ready to be drawn next to the tasks. */
 export function useExternalEntries(from: DateKey, to: DateKey): CalendarEntry[] {
   const context = useContext(ExternalContext);
   const { ranges, calendars } = useExternalCalendar();

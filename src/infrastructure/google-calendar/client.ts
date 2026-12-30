@@ -7,7 +7,7 @@ import {
 import { addDays, fromDateKey } from "@/domain/dates";
 import type { DateKey } from "@/domain/entities";
 
-/** Medianoche local de ese día, como instante. */
+/** Local midnight of that day, as an instant. */
 const midnight = (key: DateKey) => {
   const date = fromDateKey(key);
   date.setHours(0, 0, 0, 0);
@@ -27,7 +27,7 @@ async function call(path: string, body?: unknown) {
   return response.json();
 }
 
-/** Habla con nuestro propio servidor; los permisos de Google nunca llegan al navegador. */
+/** Talks to our own server; Google's tokens never reach the browser. */
 export const googleCalendar: ExternalCalendarSource = {
   connectUrl: "/api/google/connect",
   async connection() {

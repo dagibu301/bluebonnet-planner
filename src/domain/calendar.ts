@@ -10,7 +10,7 @@ export const isTimed = <T extends CalendarItem>(item: T): item is ScheduledItem<
 
 export const snap = (minutes: number) => Math.round(minutes / SNAP) * SNAP;
 
-/** Coloca un inicio dentro del día sin que el bloque se salga por abajo. */
+/** Fits a start time within the day without the block running past the end. */
 export const clampStart = (start: number, duration: number) =>
   Math.max(0, Math.min(DAY_MINUTES - Math.min(duration, DAY_MINUTES), snap(start)));
 
@@ -27,7 +27,7 @@ export interface Placed<T extends CalendarItem = CalendarItem> {
   lanes: number;
 }
 
-/** Reparte en columnas los bloques que se cruzan en un mismo día. */
+/** Splits overlapping blocks of the same day into columns. */
 export function placeDay<T extends CalendarItem>(items: readonly ScheduledItem<T>[]): Placed<T>[] {
   const sorted = [...items].sort((a, b) => a.start - b.start || b.duration - a.duration);
   const placed: Placed<T>[] = [];

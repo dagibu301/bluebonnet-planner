@@ -15,13 +15,13 @@ import { useCalendarData } from "./planner-provider";
 
 const newId = () => crypto.randomUUID();
 
-/** Las tareas tal como se ven: las que se repiten ya vienen separadas por día. */
+/** Tasks as they are shown: repeating ones are already split by day. */
 export function useCalendar() {
   const { items, save, remove } = useCalendarData();
   const seriesOf = (entry: CalendarEntry) =>
     entry.series && items.find((item) => item.id === entry.series?.id);
 
-  /** Aplica los cambios y devuelve cómo deshacerlos. */
+  /** Applies the changes and returns how to undo them. */
   const apply = (changes: Changes) => {
     const touched = [...changes.save.map((item) => item.id), ...changes.remove];
     const previous = items.filter((item) => touched.includes(item.id));

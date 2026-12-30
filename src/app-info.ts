@@ -1,2 +1,2 @@
-/** El nombre visible de la app. Cambiarlo aquí lo cambia en todas partes. */
+/** The app's visible name. Changing it here changes it everywhere. */
 export const APP_NAME = "Bluebonnet";

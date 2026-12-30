@@ -12,7 +12,7 @@ import {
 import type { DocumentRepository, PlannerRepositories, Repository } from "@/domain/ports";
 import { adoptOldKeys, keyFor, readDocument, readList, write } from "./envelope";
 
-/** El evento "storage" solo llega a las otras pestañas, justo lo que pide el contrato. */
+/** The "storage" event only reaches the other tabs, exactly what the contract asks for. */
 function subscribeTo(collection: string) {
   return (listener: () => void) => {
     const onStorage = (event: StorageEvent) => {
@@ -28,7 +28,7 @@ export function createLocalStorageRepository<T extends { id: string }>(
   collection: string,
   schema: z.ZodType<T>,
 ): Repository<T> {
-  // Cada operación vuelve a leer, para no pisar lo que haya escrito otra pestaña.
+  // Every operation reads again, so it doesn't overwrite what another tab wrote.
   const read = () => readList(storage, collection, schema);
   return {
     async list() {
@@ -71,12 +71,12 @@ function createLocalStorageDocument<T extends object>(
 export function createLocalStorageRepositories(storage: Storage): PlannerRepositories {
   adoptOldKeys(storage);
   return {
-    habits: createLocalStorageRepository(storage, "habitos", habitSchema),
-    habitLogs: createLocalStorageRepository(storage, "registros", habitLogSchema),
-    calendar: createLocalStorageRepository(storage, "calendario", calendarItemSchema),
-    goals: createLocalStorageRepository(storage, "metas", goalSchema),
-    books: createLocalStorageRepository(storage, "libros", bookSchema),
-    notes: createLocalStorageRepository(storage, "notas", noteSchema),
-    settings: createLocalStorageDocument(storage, "ajustes", settingsSchema, DEFAULT_SETTINGS),
+    habits: createLocalStorageRepository(storage, "habits", habitSchema),
+    habitLogs: createLocalStorageRepository(storage, "habitLogs", habitLogSchema),
+    calendar: createLocalStorageRepository(storage, "calendar", calendarItemSchema),
+    goals: createLocalStorageRepository(storage, "goals", goalSchema),
+    books: createLocalStorageRepository(storage, "books", bookSchema),
+    notes: createLocalStorageRepository(storage, "notes", noteSchema),
+    settings: createLocalStorageDocument(storage, "settings", settingsSchema, DEFAULT_SETTINGS),
   };
 }

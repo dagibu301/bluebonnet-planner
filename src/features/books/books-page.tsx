@@ -23,9 +23,9 @@ export function BooksPage() {
   const [editing, setEditing] = useState<Book | "new" | null>(null);
 
   const by = (status: Book["status"]) => books.items.filter((b) => b.status === status);
-  const reading = by("leyendo");
-  const pending = by("pendiente");
-  const finished = by("terminado").sort((a, b) => (b.finishedOn ?? "").localeCompare(a.finishedOn ?? ""));
+  const reading = by("reading");
+  const pending = by("unread");
+  const finished = by("finished").sort((a, b) => (b.finishedOn ?? "").localeCompare(a.finishedOn ?? ""));
   const year = today.slice(0, 4);
   const thisYear = finished.filter((b) => b.finishedOn?.startsWith(year)).length;
 
@@ -116,7 +116,7 @@ function Shelf({
           books.map((book) => <BookSpine key={book.id} book={book} onClick={() => onOpen(book)} />)
         )}
       </div>
-      {/* Repisa de piedra caliza, como las orillas del río. */}
+      {/* Limestone shelf, like the river banks. */}
       <div className="h-4 rounded-[4px] border-b-4 border-black/20 bg-(--shelf)" />
     </section>
   );

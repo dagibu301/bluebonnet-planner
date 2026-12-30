@@ -27,7 +27,7 @@ export function goalProgress(goal: Goal, context: GoalContext): GoalProgress {
       current = source.current;
     } else if (source.type === "books") {
       current = context.books.filter(
-        (b) => b.status === "terminado" && b.finishedOn !== null && b.finishedOn >= goal.createdOn,
+        (b) => b.status === "finished" && b.finishedOn !== null && b.finishedOn >= goal.createdOn,
       ).length;
     } else {
       const habit = context.habits.find((h) => h.id === source.habitId);
@@ -37,5 +37,5 @@ export function goalProgress(goal: Goal, context: GoalContext): GoalProgress {
   return { current, target, ratio: target > 0 ? Math.min(1, current / target) : 0 };
 }
 
-/** Cuánto suma un toque según el tamaño de la meta: 1 para 24 libros, 100 para 6000 dólares. */
+/** How much one tap adds, based on the size of the goal: 1 for 24 books, 100 for 6000 dollars. */
 export const countStep = (target: number) => 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, target) / 20)));

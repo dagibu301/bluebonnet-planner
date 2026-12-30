@@ -28,7 +28,7 @@ export function CalendarPage() {
   const toast = useToast();
   const now = useNow();
   const today = toDateKey(now);
-  // La vista elegida se recuerda. Abrir un día desde el mes es solo un vistazo y no la cambia.
+  // The chosen view is remembered. Opening a day from the month is just a peek and doesn't change it.
   const [peek, setPeek] = useState<CalendarView | null>(null);
   const view = peek ?? settings.calendarView;
   const setView = (calendarView: CalendarView) => {
@@ -39,7 +39,7 @@ export function CalendarPage() {
   const [editing, setEditing] = useState<{ item: CalendarEntry; isNew: boolean } | null>(null);
   const [quick, setQuick] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
-  // Mover una que se repite cambia solo ese día; el aviso ofrece extenderlo a las siguientes.
+  // Moving a repeating one changes only that day; the toast offers to extend it to the later ones.
   const change = (entry: CalendarEntry) => {
     const undo = calendar.save(entry);
     if (entry.series && entry.date !== null) {
@@ -57,14 +57,14 @@ export function CalendarPage() {
 
   const week = weekOf(cursor, settings.weekStart);
   const move = (step: 1 | -1) =>
-    setCursor(view === "mes" ? addMonths(cursor, step) : addDays(cursor, view === "semana" ? 7 * step : step));
-  const days = view === "mes" ? monthGrid(cursor, settings.weekStart) : view === "semana" ? week : [cursor];
+    setCursor(view === "month" ? addMonths(cursor, step) : addDays(cursor, view === "week" ? 7 * step : step));
+  const days = view === "month" ? monthGrid(cursor, settings.weekStart) : view === "week" ? week : [cursor];
   const { unscheduled } = calendar;
   const external = useExternalEntries(days[0], days[days.length - 1]);
   const title =
-    view === "mes"
+    view === "month"
       ? f.date(cursor, { month: "long", year: "numeric" })
-      : view === "semana"
+      : view === "week"
         ? t.habits.range(f.shortDate(week[0]), f.shortDate(week[6]))
         : f.longDate(cursor);
 
@@ -79,7 +79,7 @@ export function CalendarPage() {
     onCreate: create,
     onPickDay: (day: DateKey) => {
       setCursor(day);
-      setPeek("dia");
+      setPeek("day");
     },
   };
 
@@ -93,7 +93,7 @@ export function CalendarPage() {
   return (
     <>
       <PageHeader title={t.nav.calendar}>
-        <Button tone="primary" onClick={() => create(view === "dia" ? cursor : today, 9 * 60)}>
+        <Button tone="primary" onClick={() => create(view === "day" ? cursor : today, 9 * 60)}>
           <Plus size={18} aria-hidden /> {t.calendar.add}
         </Button>
       </PageHeader>
@@ -113,16 +113,16 @@ export function CalendarPage() {
           value={view}
           onChange={setView}
           options={[
-            { value: "dia", label: t.calendar.day },
-            { value: "semana", label: t.calendar.week },
-            { value: "mes", label: t.calendar.month },
+            { value: "day", label: t.calendar.day },
+            { value: "week", label: t.calendar.week },
+            { value: "month", label: t.calendar.month },
           ]}
         />
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
-        <div className={cx("min-w-0", view !== "mes" && "max-lg:order-2")}>
-          {view === "mes" ? (
+        <div className={cx("min-w-0", view !== "month" && "max-lg:order-2")}>
+          {view === "month" ? (
             <MonthGrid {...views} month={cursor.slice(0, 7)} />
           ) : (
             <TimeGrid

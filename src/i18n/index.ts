@@ -18,7 +18,7 @@ function dateFormat(locale: string, options: Intl.DateTimeFormatOptions) {
   return format;
 }
 
-/** Fechas, horas y números escritos como se acostumbra en cada idioma. */
+/** Dates, times and numbers written the way each language does. */
 export function createFormat(locale: string) {
   const date = (key: DateKey, options: Intl.DateTimeFormatOptions) =>
     dateFormat(locale, options).format(fromDateKey(key));
@@ -27,7 +27,7 @@ export function createFormat(locale: string) {
     longDate: (key: DateKey) => date(key, { weekday: "long", day: "numeric", month: "long" }),
     shortDate: (key: DateKey) => date(key, { day: "numeric", month: "short" }),
     fullDate: (key: DateKey) => date(key, { day: "numeric", month: "long", year: "numeric" }),
-    /** Recibe minutos desde medianoche: 570 → "9:30 AM". */
+    /** Takes minutes since midnight: 570 → "9:30 AM". */
     time: (minutes: number) =>
       dateFormat(locale, {
         hour: "numeric",
@@ -43,6 +43,6 @@ export const FORMATS: Record<Language, Format> = {
   es: createFormat(es.locale),
 };
 
-/** Para avisos y errores que viven fuera de los datos: usa el idioma que tiene la página. */
+/** For notices and errors that live outside the data: uses the page's current language. */
 export const pageMessages = (): Messages =>
   MESSAGES[document.documentElement.lang as Language] ?? en;

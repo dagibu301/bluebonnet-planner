@@ -2,15 +2,15 @@
 
 @custom-variant short (@media (min-width: 40rem) and (max-height: 900px));
 
-/* Una sola curva para todo lo que entra o responde. */
+/* A single curve for everything that enters or responds. */
 :root {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-/* Cada momento del día es un tema completo: paisaje e interfaz cambian juntos. */
+/* Each time of day is a complete theme: scenery and interface change together. */
 :root,
-[data-scene="dia"] {
+[data-scene="day"] {
   color-scheme: light;
   --page: #e4eee6;
   --surface: #fbfdfa;
@@ -23,7 +23,7 @@
   --sky-ink: #12313f;
   --shelf: #e9dcbc;
 }
-[data-scene="amanecer"] {
+[data-scene="sunrise"] {
   color-scheme: light;
   --page: #f1e3ea;
   --surface: #fffafb;
@@ -36,7 +36,7 @@
   --sky-ink: #3a2140;
   --shelf: #f1d5c4;
 }
-[data-scene="atardecer"] {
+[data-scene="sunset"] {
   color-scheme: dark;
   --page: #281a33;
   --surface: #382643;
@@ -49,7 +49,7 @@
   --sky-ink: #fff3e6;
   --shelf: #7a4a6b;
 }
-[data-scene="noche"] {
+[data-scene="night"] {
   color-scheme: dark;
   --page: #0f1830;
   --surface: #1a2646;
@@ -208,15 +208,15 @@
   transition-duration: 160ms;
 }
 
-/* El paisaje ocupa lo que sobra después de una fila de tarjetas, para que siempre se vean sin bajar. */
+/* The scenery takes what is left after one row of cards, so they are always visible without scrolling. */
 .frame {
   overflow-x: clip;
   --strip: 208px;
-  /* En pantallas bajas y anchas se recorta algo de pasto para que quede más cielo detrás del título. */
+  /* On short, wide screens some grass is cropped to leave more sky behind the title. */
   --drop: clamp(0px, 45vw - var(--hero), 3.6vw);
   --cards: 330px;
   --hero: clamp(470px, 100dvh - var(--cards), 900px);
-  /* Alto al que se dibuja el paisaje. Las plantas crecen con él, para no quedar más altas que la casa. */
+  /* Height the scenery is drawn at. Plants scale with it, so they never end up taller than the house. */
   --scene: max(var(--hero) + var(--drop), 45vw);
   --plant: clamp(124px, var(--scene) * 0.31 - 69px, 290px);
 }
@@ -225,7 +225,7 @@
     --cards: 336px;
     --hero: clamp(350px, 100dvh - var(--cards), 900px);
   }
-  /* Pantallas bajas: las tarjetas también se compactan. */
+  /* Short screens: the cards get compact too. */
   @media (max-height: 900px) {
     .frame {
       --cards: 288px;
@@ -233,7 +233,7 @@
   }
 }
 
-/* Pasto que une la pradera con la página. */
+/* Grass that joins the meadow to the page. */
 .grass-edge {
   position: absolute;
   inset: auto 0 -1px;
@@ -243,7 +243,7 @@
     url("/art/grass-edge.svg") repeat-x bottom / auto 100%,
     linear-gradient(#000 0 0) bottom / 100% 3px no-repeat;
 }
-/* Bruma detrás del título: en pantallas bajas el cielo no alcanza y el texto caería sobre los árboles. */
+/* Haze behind the title: on short screens there isn't enough sky and the text would fall on the trees. */
 .sky-veil {
   --veil: #a9d4ee;
   position: absolute;
@@ -259,19 +259,19 @@
     opacity: 0.72;
   }
 }
-[data-scene="amanecer"] .sky-veil {
+[data-scene="sunrise"] .sky-veil {
   --veil: #c5b2e2;
 }
-[data-scene="atardecer"] .sky-veil {
+[data-scene="sunset"] .sky-veil {
   --veil: #6d4192;
 }
-[data-scene="noche"] .sky-veil {
+[data-scene="night"] .sky-veil {
   --veil: #172660;
 }
 .sky-text {
   text-shadow: var(--sky-shadow, none);
 }
-/* Las plantas del inicio reciben la luz de la hora. */
+/* The plants on the home page take the light of the hour. */
 .garden img {
   filter: var(--light, brightness(1)) drop-shadow(0 4px 8px rgb(10 40 26 / 0.45));
   transition: filter 900ms;
@@ -312,7 +312,7 @@
   }
 }
 
-/* La ola de flores: una máscara circular que se abre desde la planta. */
+/* The wave of flowers: a circular mask that opens from the plant. */
 @property --reach {
   syntax: "<percentage>";
   inherits: false;
@@ -361,12 +361,12 @@
     transform: translate(var(--x), var(--y)) rotate(var(--turn));
   }
 }
-[data-scene="atardecer"] {
+[data-scene="sunset"] {
   --lift: 30%;
   --sky-shadow: 0 1px 14px rgb(66 22 78 / 0.55);
   --light: brightness(0.94) saturate(0.95) sepia(0.1);
 }
-[data-scene="noche"] {
+[data-scene="night"] {
   --lift: 30%;
   --sky-shadow: 0 1px 14px rgb(8 14 40 / 0.5);
   --light: brightness(0.74) saturate(0.85) hue-rotate(6deg);

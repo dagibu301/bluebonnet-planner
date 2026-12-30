@@ -39,7 +39,7 @@ export function Home() {
 
   const due = habits.active.filter((h) => isDue(h, today));
   const { weekStart } = settings;
-  // Descansar de un hábito semanal no resta: solo cuentan los que hoy hacen falta.
+  // Resting from a weekly habit doesn't count against you: only the ones needed today count.
   const counted = due.filter((h) => countsToday(h, habits.index, today, weekStart));
   const done = counted.filter((h) => inBloom(h, habits.index, today, weekStart)).length;
   const greeting = t.greeting[partOfDay(now.getHours())];
@@ -65,7 +65,7 @@ export function Home() {
 
       <section aria-label={t.home.habits} className="relative mt-5">
         {due.length > 0 ? (
-          // Con 4 a 6 hábitos las columnas llenan el ancho y cada tarjeta queda bajo su planta.
+          // With 4 to 6 habits the columns fill the width and each card sits under its plant.
           <div
             className={cx(
               "grid gap-3 sm:gap-4",
@@ -203,7 +203,7 @@ function Agenda({ today, nowMinutes }: { today: string; nowMinutes: number }) {
 function Reading({ today }: { today: string }) {
   const { t } = useI18n();
   const books = useBooksData();
-  const book = books.items.find((b) => b.status === "leyendo");
+  const book = books.items.find((b) => b.status === "reading");
   return (
     <section className="min-w-0">
       <Heading href="/books" link={t.home.seeBooks}>
@@ -256,7 +256,7 @@ function Capture() {
   const calendar = useCalendar();
   const notes = useNotesData();
   const toast = useToast();
-  const [kind, setKind] = useState<"nota" | "pendiente">("pendiente");
+  const [kind, setKind] = useState<"nota" | "unread">("unread");
   const [text, setText] = useState("");
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -292,7 +292,7 @@ function Capture() {
             value={kind}
             onChange={setKind}
             options={[
-              { value: "pendiente", label: t.home.task },
+              { value: "unread", label: t.home.task },
               { value: "nota", label: t.home.note },
             ]}
           />

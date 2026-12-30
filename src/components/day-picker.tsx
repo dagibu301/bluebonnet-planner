@@ -4,11 +4,11 @@ import { useI18n } from "@/application/use-i18n";
 import { addDays } from "@/domain/dates";
 import { cx } from "./ui";
 
-/** Un domingo cualquiera: sirve para nombrar los días en cada idioma. */
+/** Any Sunday: used to name the weekdays in each language. */
 const SUNDAY = "2026-01-04";
 const WEEK = [0, 1, 2, 3, 4, 5, 6];
 
-/** Días de la semana: 0 = domingo … 6 = sábado. */
+/** Days of the week: 0 = Sunday … 6 = Saturday. */
 export function DayPicker({ label, value, weekStart, onChange }: {
   label: string;
   value: number[];

@@ -16,7 +16,7 @@ import { GoogleSection } from "./google-section";
 
 const EMPTY: Omit<Backup, "exportedAt"> = {
   app: "planner",
-  version: 1,
+  version: 2,
   habits: [],
   habitLogs: [],
   calendar: [],
@@ -51,7 +51,7 @@ export function SettingsPage() {
       await backup.restore(data);
       toast(message);
     } catch {
-      // El motivo ya salió en un aviso.
+      // The reason was already shown in a toast.
     }
   };
 

@@ -13,7 +13,7 @@ interface Props {
   habit?: Habit;
   today: DateKey;
   weekStart: 0 | 1;
-  /** Posición y flor para uno nuevo. */
+  /** Position and flower for a new one. */
   order: number;
   onSave: (habit: Habit) => void;
   onArchive?: () => void;

@@ -4,18 +4,18 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { SCENES, type Scene } from "@/domain/entities";
 import type { Bloom } from "./garden";
 
-/** Posición (%) y retraso de cada luciérnaga. Fijas, para que el dibujo sea siempre igual. */
+/** Position (%) and delay of each firefly. Fixed, so the drawing is always the same. */
 const FIREFLIES: [number, number, number][] = [
   [8, 24, 0], [17, 31, 1.4], [26, 20, 2.6], [34, 28, 0.8], [43, 17, 3.2], [51, 30, 2], [58, 21, 1.1],
   [66, 33, 2.9], [73, 19, 0.4], [81, 27, 1.8], [90, 22, 3.5], [96, 30, 2.3],
 ];
 
-/** En pantallas angostas se encuadra la casa; al atardecer, algo más a la derecha para que el sol no tape la fecha. */
-const FRAMING: Partial<Record<Scene, CSSProperties>> = { atardecer: { "--framing": "76% 100%" } as CSSProperties };
+/** Narrow screens frame the house; at sunset, a bit further right so the sun doesn't cover the date. */
+const FRAMING: Partial<Record<Scene, CSSProperties>> = { sunset: { "--framing": "76% 100%" } as CSSProperties };
 
-/** Colinas del centro de Texas en cuatro momentos del día. Ilustraciones en public/art. */
+/** Central Texas hills at four times of day. Illustrations are in public/art. */
 export function Landscape({ scene, blooms }: { scene: Scene; blooms: Bloom[] }) {
-  // Primero se descarga solo la escena visible; las demás, cuando el navegador queda libre.
+  // Only the visible scene is downloaded first; the others, once the browser is idle.
   const [ready, setReady] = useState(false);
   useEffect(() => {
     if (!("requestIdleCallback" in window)) {
@@ -26,11 +26,11 @@ export function Landscape({ scene, blooms }: { scene: Scene; blooms: Bloom[] }) 
     return () => cancelIdleCallback(id);
   }, []);
 
-  const dark = scene === "noche" || scene === "atardecer";
+  const dark = scene === "night" || scene === "sunset";
   return (
     <div className="absolute inset-0 [--framing:66%_100%]" aria-hidden="true">
       {SCENES.filter((s) => ready || s === scene).map((s) => (
-        // eslint-disable-next-line @next/next/no-img-element -- ya viene en dos tamaños y WebP
+        // eslint-disable-next-line @next/next/no-img-element -- already in two sizes and WebP
         <img
           key={s}
           src={`/art/${s}-1600.webp`}
@@ -43,11 +43,11 @@ export function Landscape({ scene, blooms }: { scene: Scene; blooms: Bloom[] }) 
           style={{ opacity: s === scene ? 1 : 0, ...FRAMING[s] }}
         />
       ))}
-      {/* El campo empieza verde. Cada hábito cumplido abre las flores de su especie desde su planta. */}
+      {/* The field starts green. Each finished habit opens the flowers of its species, starting from its plant. */}
       {SCENES.filter((s) => ready || s === scene).map((s) => (
         <div key={s} className="absolute inset-0 transition-opacity duration-900" style={{ opacity: s === scene ? 1 : 0, ...FRAMING[s] }}>
           {blooms.map(({ species, from, open }) => (
-            // eslint-disable-next-line @next/next/no-img-element -- ya viene en dos tamaños y WebP
+            // eslint-disable-next-line @next/next/no-img-element -- already in two sizes and WebP
             <img
               key={species}
               src={`/art/bloom/${s}-${species}-1600.webp`}
