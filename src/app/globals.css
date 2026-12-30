@@ -1,0 +1,415 @@
+@import "tailwindcss";
+
+@custom-variant short (@media (min-width: 40rem) and (max-height: 900px));
+
+/* Una sola curva para todo lo que entra o responde. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* Cada momento del día es un tema completo: paisaje e interfaz cambian juntos. */
+:root,
+[data-scene="dia"] {
+  color-scheme: light;
+  --page: #e4eee6;
+  --surface: #fbfdfa;
+  --sunken: #edf3ec;
+  --ink: #15323a;
+  --ink-soft: #48636a;
+  --line: #cfdcd2;
+  --accent: #3247a6;
+  --on-accent: #ffffff;
+  --sky-ink: #12313f;
+  --shelf: #e9dcbc;
+}
+[data-scene="amanecer"] {
+  color-scheme: light;
+  --page: #f1e3ea;
+  --surface: #fffafb;
+  --sunken: #f7ebf0;
+  --ink: #3a2140;
+  --ink-soft: #6f5273;
+  --line: #e2cdd9;
+  --accent: #a8325c;
+  --on-accent: #ffffff;
+  --sky-ink: #3a2140;
+  --shelf: #f1d5c4;
+}
+[data-scene="atardecer"] {
+  color-scheme: dark;
+  --page: #281a33;
+  --surface: #382643;
+  --sunken: #2f1f3a;
+  --ink: #fdeee3;
+  --ink-soft: #d3b8c5;
+  --line: #523b5c;
+  --accent: #ffb35e;
+  --on-accent: #2b1730;
+  --sky-ink: #fff3e6;
+  --shelf: #7a4a6b;
+}
+[data-scene="noche"] {
+  color-scheme: dark;
+  --page: #0f1830;
+  --surface: #1a2646;
+  --sunken: #141f3b;
+  --ink: #eaf0fd;
+  --ink-soft: #a9b7da;
+  --line: #2e3d66;
+  --accent: #f6d98b;
+  --on-accent: #1a2240;
+  --sky-ink: #eaf0fd;
+  --shelf: #34456f;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-young), ui-serif, Georgia, serif;
+  --animate-bloom: bloom 700ms cubic-bezier(0.2, 1.5, 0.4, 1);
+  --animate-grow: grow 420ms cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+@layer base {
+  body {
+    background: var(--page);
+    color: var(--ink);
+    transition: background-color 600ms;
+  }
+  button,
+  select,
+  summary,
+  [role="button"] {
+    cursor: pointer;
+  }
+  button,
+  a,
+  label {
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      filter 150ms ease,
+      transform 140ms var(--ease-out);
+  }
+  button:not(:disabled, .cursor-grab, [aria-disabled="true"]):active {
+    transform: scale(0.97);
+  }
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+  :focus-visible {
+    outline: 2.5px solid var(--accent);
+    outline-offset: 2px;
+  }
+  dialog {
+    color: inherit;
+    transition:
+      opacity 220ms var(--ease-out),
+      transform 220ms var(--ease-out);
+    &::backdrop {
+      transition: opacity 220ms ease;
+    }
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.97);
+      &::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+  input[type="range"] {
+    appearance: none;
+    background: transparent;
+    --thumb: 22px;
+    &::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 4px;
+      background: linear-gradient(var(--accent) 0 0) 0 / var(--filled, 0%) 100% no-repeat var(--line);
+    }
+    &::-moz-range-track {
+      height: 8px;
+      border-radius: 4px;
+      background: linear-gradient(var(--accent) 0 0) 0 / var(--filled, 0%) 100% no-repeat var(--line);
+    }
+    &::-webkit-slider-thumb {
+      appearance: none;
+      width: var(--thumb);
+      height: var(--thumb);
+      margin-top: -7px;
+      border: 3px solid var(--surface);
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+    }
+    &::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border: 3px solid var(--surface);
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+    }
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}
+
+@utility card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+@utility field {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--sunken);
+  color: var(--ink);
+  &::placeholder {
+    color: var(--ink-soft);
+    opacity: 0.85;
+  }
+}
+@utility scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.scenery {
+  transition: transform 420ms var(--ease-in-out);
+}
+.toast {
+  transition:
+    opacity 260ms ease,
+    transform 260ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(60%);
+  }
+}
+.toast[data-leaving="true"] {
+  opacity: 0;
+  transform: translateY(8px);
+  transition-duration: 160ms;
+}
+
+/* El paisaje ocupa lo que sobra después de una fila de tarjetas, para que siempre se vean sin bajar. */
+.frame {
+  overflow-x: clip;
+  --strip: 208px;
+  /* En pantallas bajas y anchas se recorta algo de pasto para que quede más cielo detrás del título. */
+  --drop: clamp(0px, 45vw - var(--hero), 3.6vw);
+  --cards: 330px;
+  --hero: clamp(470px, 100dvh - var(--cards), 900px);
+  /* Alto al que se dibuja el paisaje. Las plantas crecen con él, para no quedar más altas que la casa. */
+  --scene: max(var(--hero) + var(--drop), 45vw);
+  --plant: clamp(124px, var(--scene) * 0.31 - 69px, 290px);
+}
+@media (min-width: 40rem) {
+  .frame {
+    --cards: 336px;
+    --hero: clamp(350px, 100dvh - var(--cards), 900px);
+  }
+  /* Pantallas bajas: las tarjetas también se compactan. */
+  @media (max-height: 900px) {
+    .frame {
+      --cards: 288px;
+    }
+  }
+}
+
+/* Pasto que une la pradera con la página. */
+.grass-edge {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 34px;
+  background: var(--page);
+  mask:
+    url("/art/grass-edge.svg") repeat-x bottom / auto 100%,
+    linear-gradient(#000 0 0) bottom / 100% 3px no-repeat;
+}
+/* Bruma detrás del título: en pantallas bajas el cielo no alcanza y el texto caería sobre los árboles. */
+.sky-veil {
+  --veil: #a9d4ee;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 250px;
+  opacity: 0;
+  background: linear-gradient(var(--veil) 45%, transparent);
+  mask: linear-gradient(to right, #000 42%, transparent 72%);
+  transition: opacity 600ms;
+}
+@media (min-width: 40rem) and (min-aspect-ratio: 17/10) {
+  .sky-veil {
+    opacity: 0.72;
+  }
+}
+[data-scene="amanecer"] .sky-veil {
+  --veil: #c5b2e2;
+}
+[data-scene="atardecer"] .sky-veil {
+  --veil: #6d4192;
+}
+[data-scene="noche"] .sky-veil {
+  --veil: #172660;
+}
+.sky-text {
+  text-shadow: var(--sky-shadow, none);
+}
+/* Las plantas del inicio reciben la luz de la hora. */
+.garden img {
+  filter: var(--light, brightness(1)) drop-shadow(0 4px 8px rgb(10 40 26 / 0.45));
+  transition: filter 900ms;
+}
+.garden-plant {
+  transform-origin: 50% 100%;
+}
+.garden-plant[aria-disabled="true"] {
+  cursor: default;
+}
+.plant-tag {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  z-index: 1;
+  display: flex;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out);
+}
+.garden-plant:focus-visible .plant-tag {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+@media (hover: hover) and (pointer: fine) {
+  .garden-plant:hover .plant-tag {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* La ola de flores: una máscara circular que se abre desde la planta. */
+@property --reach {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+.bloom-field {
+  --garden: min(100vw - 32px, 1240px);
+  --reach: 0%;
+  mask: radial-gradient(
+    circle at calc(50% + (var(--from) - 0.5) * var(--garden)) 92%,
+    #000 calc(var(--reach) - 14%),
+    transparent var(--reach)
+  );
+  transition: --reach 420ms var(--ease-out);
+}
+.bloom-field[data-open="true"] {
+  --reach: 120%;
+  transition: --reach 1800ms cubic-bezier(0.3, 0.1, 0.2, 1) 180ms;
+}
+
+.petals {
+  position: absolute;
+  bottom: calc(var(--plant) * 0.62);
+  left: 50%;
+  pointer-events: none;
+}
+.petals i {
+  position: absolute;
+  width: 11px;
+  height: 8px;
+  border-radius: 80% 20% 80% 20%;
+  background: currentColor;
+  opacity: 0;
+  animation: petal 1300ms var(--ease-out) var(--wait) both;
+}
+@keyframes petal {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.6);
+  }
+  65% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) rotate(var(--turn));
+  }
+}
+[data-scene="atardecer"] {
+  --lift: 30%;
+  --sky-shadow: 0 1px 14px rgb(66 22 78 / 0.55);
+  --light: brightness(0.94) saturate(0.95) sepia(0.1);
+}
+[data-scene="noche"] {
+  --lift: 30%;
+  --sky-shadow: 0 1px 14px rgb(8 14 40 / 0.5);
+  --light: brightness(0.74) saturate(0.85) hue-rotate(6deg);
+}
+.firefly {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffeaa0;
+  box-shadow: 0 0 10px 3px rgb(255 214 110 / 0.65);
+  animation: blink 4s ease-in-out var(--delay) infinite;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 0.1;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes bloom {
+  from {
+    transform: scale(0.72, 0.5);
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleY(0.75);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .firefly {
+    opacity: 0.8;
+  }
+}

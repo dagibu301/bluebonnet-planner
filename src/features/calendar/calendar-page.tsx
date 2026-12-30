@@ -1,0 +1,191 @@
+"use client";
+
+import { ChevronLeft, ChevronRight, GripVertical, Plus } from "lucide-react";
+import { useRef, useState, type FormEvent } from "react";
+import { useCalendarData, useSettings } from "@/application/planner-provider";
+import { useI18n } from "@/application/use-i18n";
+import { useNow } from "@/application/use-now";
+import { COLOR_VALUES } from "@/components/colors";
+import { useToast } from "@/components/toaster";
+import { Button, cx, IconButton, Segmented } from "@/components/ui";
+import { addDays, addMonths, monthGrid, toDateKey, weekOf } from "@/domain/dates";
+import type { CalendarItem, CalendarView, DateKey } from "@/domain/entities";
+import { PageHeader } from "@/features/scene/shell";
+import { ItemEditor, newItem } from "./item-editor";
+import { MonthGrid } from "./month-grid";
+import { TimeGrid } from "./time-grid";
+import { useItemDrag } from "./use-item-drag";
+
+export function CalendarPage() {
+  const { t, f } = useI18n();
+  const calendar = useCalendarData();
+  const [settings, changeSettings] = useSettings();
+  const toast = useToast();
+  const now = useNow();
+  const today = toDateKey(now);
+  // La vista elegida se recuerda. Abrir un día desde el mes es solo un vistazo y no la cambia.
+  const [peek, setPeek] = useState<CalendarView | null>(null);
+  const view = peek ?? settings.calendarView;
+  const setView = (calendarView: CalendarView) => {
+    setPeek(null);
+    changeSettings({ calendarView });
+  };
+  const [cursor, setCursor] = useState<DateKey>(today);
+  const [editing, setEditing] = useState<{ item: CalendarItem; isNew: boolean } | null>(null);
+  const [quick, setQuick] = useState("");
+  const scroller = useRef<HTMLDivElement>(null);
+  const dragging = useItemDrag(scroller, calendar.save);
+  const { drag, begin, click } = dragging;
+
+  const week = weekOf(cursor, settings.weekStart);
+  const move = (step: 1 | -1) =>
+    setCursor(view === "mes" ? addMonths(cursor, step) : addDays(cursor, view === "semana" ? 7 * step : step));
+  const unscheduled = calendar.items.filter((i) => i.date === null && !i.done);
+  const title =
+    view === "mes"
+      ? f.date(cursor, { month: "long", year: "numeric" })
+      : view === "semana"
+        ? t.habits.range(f.shortDate(week[0]), f.shortDate(week[6]))
+        : f.longDate(cursor);
+
+  const create = (date: DateKey | null, start: number | null) =>
+    setEditing({ item: newItem({ date, start }), isNew: true });
+  const views = {
+    items: calendar.items as CalendarItem[],
+    today,
+    dragging,
+    onOpen: (item: CalendarItem) => setEditing({ item, isNew: false }),
+    onCreate: create,
+    onPickDay: (day: DateKey) => {
+      setCursor(day);
+      setPeek("dia");
+    },
+  };
+
+  const addQuick = (event: FormEvent) => {
+    event.preventDefault();
+    if (!quick.trim()) return;
+    calendar.save(newItem({ title: quick.trim() }));
+    setQuick("");
+  };
+
+  return (
+    <>
+      <PageHeader title={t.nav.calendar}>
+        <Button tone="primary" onClick={() => create(view === "dia" ? cursor : today, 9 * 60)}>
+          <Plus size={18} aria-hidden /> {t.calendar.add}
+        </Button>
+      </PageHeader>
+
+      <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-3">
+        <h2 className="w-full font-display text-2xl first-letter:uppercase sm:mr-auto sm:w-auto">{title}</h2>
+        <Button onClick={() => setCursor(today)}>{t.common.today}</Button>
+        <IconButton label={t.common.previous} onClick={() => move(-1)}>
+          <ChevronLeft size={20} />
+        </IconButton>
+        <IconButton label={t.common.next} onClick={() => move(1)}>
+          <ChevronRight size={20} />
+        </IconButton>
+        <Segmented
+          label={t.calendar.view}
+          className="max-sm:w-full"
+          value={view}
+          onChange={setView}
+          options={[
+            { value: "dia", label: t.calendar.day },
+            { value: "semana", label: t.calendar.week },
+            { value: "mes", label: t.calendar.month },
+          ]}
+        />
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
+        <div className={cx("min-w-0", view !== "mes" && "max-lg:order-2")}>
+          {view === "mes" ? (
+            <MonthGrid {...views} days={monthGrid(cursor, settings.weekStart)} month={cursor.slice(0, 7)} />
+          ) : (
+            <TimeGrid
+              {...views}
+              onChange={calendar.save}
+              days={view === "semana" ? week : [cursor]}
+              nowMinutes={now.getHours() * 60 + now.getMinutes()}
+              scroller={scroller}
+            />
+          )}
+        </div>
+
+        <aside
+          data-drop="tray"
+          className={cx(
+            "self-start rounded-2xl border-2 border-dashed border-line p-4 lg:min-h-60",
+            drag?.over === "tray" && "border-accent bg-surface",
+          )}
+        >
+          <h2 className="font-display text-xl">{t.calendar.unscheduled}</h2>
+          <p className="mb-3 text-sm text-soft">{t.calendar.unscheduledText}</p>
+          <form onSubmit={addQuick} className="mb-3 flex gap-2">
+            <input
+              className="field"
+              aria-label={t.calendar.unscheduledLabel}
+              placeholder={t.calendar.unscheduledHint}
+              maxLength={140}
+              value={quick}
+              onChange={(e) => setQuick(e.target.value)}
+            />
+            <Button type="submit" className="px-3" aria-label={t.common.add}>
+              <Plus size={18} />
+            </Button>
+          </form>
+          <ul className="grid gap-2">
+            {unscheduled.map((item) => (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  onPointerDown={(e) => begin(e, item, "move")}
+                  onClick={click(() => setEditing({ item, isNew: false }))}
+                  className={cx(
+                    "flex min-h-11 w-full cursor-grab touch-manipulation items-center gap-1.5 rounded-xl border border-line bg-surface py-2 pr-3 pl-2 text-left font-semibold select-none",
+                    drag?.item.id === item.id && "opacity-40",
+                  )}
+                >
+                  <GripVertical size={16} className="shrink-0 text-soft" aria-hidden />
+                  <span className="mr-0.5 size-3 shrink-0 rounded-[4px]" style={{ background: COLOR_VALUES[item.color] }} />
+                  <span className="min-w-0 break-words">{item.title}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+
+      {drag && drag.mode === "move" && drag.over !== "grid" && (
+        <div
+          aria-hidden
+          className="pointer-events-none fixed z-50 max-w-56 -rotate-2 truncate rounded-lg px-3 py-2 text-sm font-semibold text-white shadow-xl"
+          style={{ left: drag.x + 10, top: drag.y + 8, background: COLOR_VALUES[drag.item.color] }}
+        >
+          {drag.item.title}
+        </div>
+      )}
+
+      {editing && (
+        <ItemEditor
+          item={editing.item}
+          isNew={editing.isNew}
+          today={today}
+          onSave={calendar.save}
+          onDelete={
+            editing.isNew
+              ? undefined
+              : () => {
+                  const { item } = editing;
+                  calendar.remove(item.id);
+                  toast(t.calendar.deleted, { label: t.common.undo, run: () => calendar.save(item) });
+                }
+          }
+          onClose={() => setEditing(null)}
+        />
+      )}
+    </>
+  );
+}
