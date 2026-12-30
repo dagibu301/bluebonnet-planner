@@ -1,25 +1,19 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import Link from "next/link";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type CSSProperties, type FormEvent } from "react";
 import { useBooksData, useNotesData, useSettings } from "@/application/planner-provider";
-import { useExternalEntries } from "@/application/external-calendar";
 import { useCalendar } from "@/application/use-calendar";
 import { useHabits } from "@/application/use-habits";
 import { useI18n } from "@/application/use-i18n";
 import { useNow } from "@/application/use-now";
-import { COLOR_VALUES } from "@/components/colors";
 import { useToast } from "@/components/toaster";
-import { Button, cx, Empty, Meter, Segmented } from "@/components/ui";
+import { Button, Empty, Meter, Segmented } from "@/components/ui";
 import { moveBookmark } from "@/domain/books";
-import { byTime } from "@/domain/calendar";
 import { partOfDay, toDateKey } from "@/domain/dates";
 import { countsToday, inBloom, isDue } from "@/domain/habits";
-import type { CalendarEntry } from "@/domain/repeat";
 import { ReadingCard } from "@/features/books/reading-card";
-import { ExternalEventDialog } from "@/features/calendar/external-event";
-import { ItemEditor, newItem } from "@/features/calendar/item-editor";
+import { newItem } from "@/features/calendar/item-editor";
 import { useGoals } from "@/features/goals/goals-page";
 import { HabitEditor } from "@/features/habits/habit-editor";
 import { HabitPacket } from "@/features/habits/habit-packet";
@@ -27,7 +21,11 @@ import { newNote } from "@/features/notes/notes-page";
 import { todaysGarden } from "@/features/scene/garden";
 import { SceneSwitch } from "@/features/scene/shell";
 import { Garden } from "./garden";
+import { Heading } from "./heading";
+import { Agenda, TodayPanel } from "./today";
 import { Welcome } from "./welcome";
+
+const columnsFor = (habits: number) => (habits <= 5 ? Math.max(3, habits) : habits === 6 ? 3 : habits <= 8 ? 4 : 5);
 
 export function Home() {
   const { t, f } = useI18n();
@@ -42,6 +40,7 @@ export function Home() {
   // Resting from a weekly habit doesn't count against you: only the ones needed today count.
   const counted = due.filter((h) => countsToday(h, habits.index, today, weekStart));
   const done = counted.filter((h) => inBloom(h, habits.index, today, weekStart)).length;
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
   const greeting = t.greeting[partOfDay(now.getHours())];
 
   return (
@@ -60,20 +59,14 @@ export function Home() {
           </div>
           <SceneSwitch />
         </div>
+        <TodayPanel today={today} nowMinutes={nowMinutes} />
         <Garden habits={todaysGarden(habits.active, today)} index={habits.index} today={today} weekStart={weekStart} onCount={habits.setCount} />
       </section>
 
       <section aria-label={t.home.habits} className="relative mt-5">
         {due.length > 0 ? (
-          // With 4 to 6 habits the columns fill the width and each card sits under its plant.
-          <div
-            className={cx(
-              "grid gap-3 sm:gap-4",
-              due.length > 3 && due.length < 7
-                ? "sm:grid-cols-[repeat(auto-fit,minmax(178px,1fr))]"
-                : "sm:grid-cols-[repeat(auto-fill,minmax(178px,1fr))]",
-            )}
-          >
+          // Up to 5 habits share one row, so each card sits under its plant. More split into even rows.
+          <div className="habit-grid" style={{ "--cols": columnsFor(due.length) } as CSSProperties}>
             {due.map((habit) => (
               <HabitPacket
                 key={habit.id}
@@ -101,8 +94,8 @@ export function Home() {
         )}
       </section>
 
-      <div className="mt-12 grid gap-x-12 gap-y-12 lg:grid-cols-[7fr_5fr]">
-        <Agenda today={today} nowMinutes={now.getHours() * 60 + now.getMinutes()} />
+      <div className="mt-9 grid gap-x-12 gap-y-12 short:mt-7 lg:grid-cols-[7fr_5fr]">
+        <Agenda today={today} nowMinutes={nowMinutes} />
         <Reading today={today} />
         <GoalsPeek />
         <Capture />
@@ -119,84 +112,6 @@ export function Home() {
       )}
       {!settings.onboarded && <Welcome today={today} />}
     </>
-  );
-}
-
-function Heading({ children, href, link }: { children: ReactNode; href: string; link: string }) {
-  return (
-    <div className="mb-4 flex items-baseline justify-between gap-3">
-      <h2 className="font-display text-2xl">{children}</h2>
-      <Link href={href} className="rounded-md py-2 font-semibold underline decoration-line decoration-2 underline-offset-4 hover:decoration-current">
-        {link}
-      </Link>
-    </div>
-  );
-}
-
-function Agenda({ today, nowMinutes }: { today: string; nowMinutes: number }) {
-  const { t, f } = useI18n();
-  const calendar = useCalendar();
-  const [editing, setEditing] = useState<{ item: CalendarEntry; isNew: boolean } | null>(null);
-  const items = [...calendar.between(today, today), ...useExternalEntries(today, today)].sort(byTime);
-  return (
-    <section className="min-w-0">
-      <Heading href="/calendar" link={t.home.seeCalendar}>
-        {t.common.today}
-      </Heading>
-      <div className="card divide-y divide-line px-4">
-        {items.length === 0 && <p className="py-5 text-soft">{t.home.nothing}</p>}
-        {items.map((item) => {
-          const past = item.start !== null && item.start + item.duration <= nowMinutes;
-          return (
-            <div key={item.id} className="flex items-center gap-3 py-1.5">
-              {item.external ? (
-                <span className="size-5 shrink-0" title={t.google.from(item.external.calendar.name)} />
-              ) : (
-                <input
-                  type="checkbox"
-                  aria-label={t.home.done(item.title)}
-                  checked={item.done}
-                  onChange={() => calendar.setDone(item, !item.done)}
-                  className="size-5 shrink-0 accent-(--accent)"
-                />
-              )}
-              <button
-                type="button"
-                onClick={() => setEditing({ item, isNew: false })}
-                className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-lg text-left"
-              >
-                <span className={cx("w-[5.6rem] shrink-0", past && "text-soft")}>
-                  {item.start === null ? t.home.allDay : f.time(item.start)}
-                </span>
-                <span className="h-6 w-1.5 shrink-0 rounded-full" style={{ background: item.external?.calendar.color ?? COLOR_VALUES[item.color] }} />
-                <span className={cx("min-w-0 font-semibold break-words", item.done && "text-soft line-through")}>
-                  {item.title || t.google.busy}
-                  {item.external && <span className="block text-sm font-normal text-soft">{t.google.from(item.external.calendar.name)}</span>}
-                </span>
-              </button>
-            </div>
-          );
-        })}
-        <button
-          type="button"
-          onClick={() =>
-            setEditing({
-              item: newItem({ date: today, start: Math.min(23 * 60, Math.ceil((nowMinutes + 1) / 60) * 60) }),
-              isNew: true,
-            })
-          }
-          className="flex min-h-13 w-full items-center gap-3 font-semibold text-soft hover:text-ink"
-        >
-          <Plus size={20} aria-hidden /> {t.home.addToday}
-        </button>
-      </div>
-      {editing &&
-        (editing.item.external ? (
-          <ExternalEventDialog entry={editing.item} onClose={() => setEditing(null)} />
-        ) : (
-          <ItemEditor {...editing} today={today} onClose={() => setEditing(null)} />
-        ))}
-    </section>
   );
 }
 

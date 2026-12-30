@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 @custom-variant short (@media (min-width: 40rem) and (max-height: 900px));
+@custom-variant low (@media (min-width: 40rem) and (max-height: 779px));
+@custom-variant lowest (@media (min-width: 40rem) and (max-height: 689px));
 
 /* A single curve for everything that enters or responds. */
 :root {
@@ -208,7 +210,7 @@
   transition-duration: 160ms;
 }
 
-/* The scenery takes what is left after one row of cards, so they are always visible without scrolling. */
+/* The scenery takes what is left after the habits and the start of today's list. */
 .frame {
   overflow-x: clip;
   --strip: 208px;
@@ -216,23 +218,51 @@
   --rise: 18px;
   /* On short, wide screens some grass is cropped to leave more sky behind the title. */
   --drop: clamp(0px, 45vw - var(--hero), 3.6vw);
-  --cards: 330px;
-  --hero: clamp(470px, 100dvh - var(--cards), 900px);
+  --cards: 270px;
+  --hero: clamp(510px, 100dvh - var(--cards), 900px);
   /* Height the scenery is drawn at. Plants scale with it, so they never end up taller than the house. */
   --scene: max(var(--hero) + var(--drop), 45vw);
   --plant: clamp(124px, var(--scene) * 0.31 - 69px, 290px);
 }
 @media (min-width: 40rem) {
   .frame {
-    --cards: 336px;
+    --cards: 338px;
     --hero: clamp(350px, 100dvh - var(--cards), 900px);
   }
-  /* Short screens: the cards get compact too. */
+  /* Short screens keep the habits and the start of what follows in view. */
   @media (max-height: 900px) {
     .frame {
-      --cards: 288px;
+      --cards: 250px;
     }
   }
+}
+
+.habit-grid {
+  display: grid;
+  gap: 14px;
+  /* As many columns as asked, as long as each keeps a readable width. */
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, max(228px, (100% - (var(--cols) - 1) * 14px) / var(--cols))), 1fr)
+  );
+}
+
+/* Tasks over the scenery: see-through enough to belong to it, solid enough to read. */
+.today-panel {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: color-mix(in oklab, var(--surface) 90%, transparent);
+  box-shadow: 0 10px 30px rgb(12 40 34 / 0.16);
+  backdrop-filter: blur(14px);
+  transition: width 240ms var(--ease-out);
+}
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 240ms var(--ease-out);
+}
+.fold[data-open="true"] {
+  grid-template-rows: 1fr;
 }
 
 /* Grass that joins the meadow to the page. */

@@ -70,11 +70,11 @@ export function HabitEditor({ habit, today, weekStart, order, onSave, onArchive,
         </Field>
         <fieldset>
           <legend className="mb-1.5 text-sm font-semibold">{t.habits.flower}</legend>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+          <div className="grid grid-cols-3 gap-2.5">
             {SPECIES.map((species) => (
               <label
                 key={species}
-                className="flex cursor-pointer flex-col items-center rounded-xl border-2 border-line bg-sunken pt-2 text-center text-[13px] leading-tight has-checked:border-accent has-checked:font-semibold has-focus-visible:outline-2 has-focus-visible:outline-accent"
+                className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-line bg-sunken px-2 pt-3 pb-3 text-center text-sm leading-tight has-checked:border-accent has-checked:font-semibold has-focus-visible:outline-2 has-focus-visible:outline-accent"
               >
                 <input
                   type="radio"
@@ -83,8 +83,8 @@ export function HabitEditor({ habit, today, weekStart, order, onSave, onArchive,
                   checked={draft.species === species}
                   onChange={() => set({ species })}
                 />
-                <Plant species={species} progress={1} className="h-16" />
-                <span className="px-1 py-1.5">{t.species[species]}</span>
+                <Plant species={species} progress={1} className="h-18" />
+                {t.species[species]}
               </label>
             ))}
           </div>

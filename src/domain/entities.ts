@@ -152,6 +152,8 @@ export const settingsSchema = z.object({
   calendarView: z.enum(CALENDAR_VIEWS),
   /** Google calendars to show; null = those visible in Google. */
   googleCalendars: z.array(z.string()).nullable(),
+  /** Whether the "Today" panel over the scenery is open; null = wherever it fits. */
+  todayOpen: z.boolean().nullable(),
   onboarded: z.boolean(),
 });
 export type Settings = z.infer<typeof settingsSchema>;
@@ -164,5 +166,6 @@ export const DEFAULT_SETTINGS: Settings = {
   weekStart: 1,
   calendarView: "month",
   googleCalendars: null,
+  todayOpen: null,
   onboarded: false,
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Minus, Plus } from "lucide-react";
+import { Check, Flame, Minus, Plus } from "lucide-react";
 import { useI18n } from "@/application/use-i18n";
 import { cx } from "@/components/ui";
 import { addDays, weekOf } from "@/domain/dates";
@@ -16,73 +16,86 @@ interface Props {
   onCount: (count: number) => void;
 }
 
-/** A habit with its plant in an arched niche: it grows with the day's progress. */
+/** A habit in a strip: its plant in an arched niche, the week so far and a button for today. */
 export function HabitPacket({ habit, index, today, weekStart, onCount }: Props) {
   const { t, f } = useI18n();
   const count = countOn(index, habit.id, today);
   const done = count >= habit.target;
   const grown = growth(habit, index, today, weekStart);
   const week = weekProgress(habit, index, today, weekStart);
+  const run = streak(habit, index, today, weekStart);
   const { color } = SPECIES_INFO[habit.species];
   const single = habit.target === 1;
+  const amount = `${t.common.of(count, habit.target)}${habit.unit && ` ${habit.unit}`}`;
   // Same as in the garden: adds one and, for once-a-day habits, tapping again clears it.
   const tap = !done ? () => onCount(count + 1) : single ? () => onCount(0) : undefined;
 
   return (
-    <article className="card flex gap-3 p-2.5 sm:flex-col sm:gap-0">
-      {/* Shortcut for touch and mouse. Keyboard and screen reader users have the button below. */}
-      <div
-        data-tap={tap ? "" : undefined}
-        onClick={tap}
-        className="flex w-16 shrink-0 items-end justify-center overflow-hidden rounded-t-full rounded-b-[10px] [transition:background-color_500ms,filter_150ms,scale_150ms] data-tap:cursor-pointer data-tap:hover:brightness-95 data-tap:active:scale-[0.98] sm:h-32 sm:w-auto sm:rounded-t-[64px] short:h-22 short:rounded-t-[44px]"
-        style={{ background: `color-mix(in oklab, ${color} ${grown >= 1 ? 62 : 22}%, var(--surface))` }}
-      >
-        <Plant species={habit.species} progress={grown} className="h-20 max-w-none sm:h-28 short:h-20" />
-      </div>
-      <div className="flex min-w-0 flex-1 items-center gap-3 sm:flex-col sm:items-stretch sm:px-1.5 sm:pt-3 sm:pb-1.5 short:gap-2.5 short:pt-2.5">
-        <div className="flex min-w-0 flex-1 flex-col">
-          <h3 className="leading-snug font-semibold text-balance">{habit.name}</h3>
-          <p className="text-sm text-soft">
-            {week ? t.habits.thisWeek(week.done, week.target) : t.habits.streakDays(streak(habit, index, today, weekStart))}
-          </p>
-          <ul className="mt-auto flex gap-1 pt-3 short:pt-2.5" aria-label={t.habits.week}>
-          {weekOf(today, weekStart).map((day) => {
-            const due = isDue(habit, day);
-            const ok = isDone(habit, index, day);
-            return (
-              <li
-                key={day}
-                title={f.date(day, { weekday: "long" })}
-                className={cx(
-                  "h-1.5 flex-1 rounded-full",
-                  !due && !ok && "opacity-30",
-                  day === today && "outline-1 outline-offset-2 outline-soft",
-                )}
-                style={{ background: ok ? color : "var(--line)" }}
-              >
-                <span className="sr-only">
-                  {f.date(day, { weekday: "long" })}: {ok ? t.habits.met : due ? t.habits.pending : t.habits.off}
+    <article className="card @container p-2.5">
+      <div className="flex items-center gap-3">
+        {/* Shortcut for touch and mouse. Keyboard and screen reader users have the button beside it. */}
+        <div
+          data-tap={tap ? "" : undefined}
+          onClick={tap}
+          className="flex h-16 w-13 shrink-0 items-end justify-center overflow-hidden rounded-t-full rounded-b-[10px] [transition:background-color_500ms,filter_150ms,scale_150ms] data-tap:cursor-pointer data-tap:hover:brightness-95 data-tap:active:scale-[0.97]"
+          style={{ background: `color-mix(in oklab, ${color} ${grown >= 1 ? 62 : 22}%, var(--surface))` }}
+        >
+          <Plant species={habit.species} progress={grown} className="h-[62px] max-w-none" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <h3 title={habit.name} className="line-clamp-2 text-[15px] leading-tight font-semibold break-words">
+            {habit.name}
+          </h3>
+          {!single && <p className="sr-only">{amount}</p>}
+          <div className="mt-2 flex items-center gap-2.5">
+            <ul className="flex max-w-36 flex-1 gap-[3px]" aria-label={t.habits.week}>
+              {weekOf(today, weekStart).map((day) => {
+                const due = isDue(habit, day);
+                const ok = isDone(habit, index, day);
+                return (
+                  <li
+                    key={day}
+                    title={f.date(day, { weekday: "long" })}
+                    className={cx(
+                      "h-1.5 flex-1 rounded-full",
+                      !due && !ok && "opacity-30",
+                      day === today && "outline-1 outline-offset-2 outline-soft",
+                    )}
+                    style={{ background: ok ? color : "var(--line)" }}
+                  >
+                    <span className="sr-only">
+                      {f.date(day, { weekday: "long" })}: {ok ? t.habits.met : due ? t.habits.pending : t.habits.off}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            {(week || run > 0) && (
+              <p title={week ? t.habits.thisWeek(week.done, week.target) : t.habits.streakDays(run)} className="flex shrink-0 items-center gap-0.5 text-[13px] leading-none font-semibold text-soft tabular-nums">
+                <span aria-hidden className="flex items-center gap-0.5">
+                  {week ? `${week.done}/${week.target}` : <><Flame size={13} /> {run}</>}
                 </span>
-              </li>
-            );
-          })}
-          </ul>
+                <span className="sr-only">{week ? t.habits.thisWeek(week.done, week.target) : t.habits.streakDays(run)}</span>
+              </p>
+            )}
+          </div>
         </div>
         {single ? (
           <button
             type="button"
             aria-pressed={done}
+            title={done ? t.habits.marked : t.habits.mark}
             onClick={() => onCount(done ? 0 : 1)}
-            className="flex min-h-11 w-31 shrink-0 items-center justify-center gap-2 rounded-xl border border-line bg-sunken sm:w-auto font-semibold hover:brightness-95 aria-pressed:border-transparent aria-pressed:bg-accent aria-pressed:text-on-accent"
+            className="grid size-11 shrink-0 place-items-center rounded-xl border border-line bg-sunken text-soft/55 hover:text-ink aria-pressed:border-transparent aria-pressed:bg-accent aria-pressed:text-on-accent"
           >
-            {done && <Check size={18} strokeWidth={3} aria-hidden />}
-            {done ? t.habits.marked : t.habits.mark}
-            <span className="sr-only">: {habit.name}</span>
+            <Check size={20} strokeWidth={3} aria-hidden />
+            <span className="sr-only">{`${done ? t.habits.marked : t.habits.mark}: ${habit.name}`}</span>
           </button>
         ) : (
+          // Stacked in narrow cards, side by side where there is room.
           <div
             className={cx(
-              "flex min-h-11 w-34 shrink-0 items-center justify-between rounded-xl border sm:w-auto",
+              "flex w-11 shrink-0 flex-col-reverse overflow-hidden rounded-xl border @min-[330px]:w-auto @min-[330px]:flex-row",
               done ? "border-transparent bg-accent text-on-accent" : "border-line bg-sunken",
             )}
           >
@@ -91,21 +104,22 @@ export function HabitPacket({ habit, index, today, weekStart, onCount }: Props) 
               aria-label={t.habits.minus(habit.name)}
               disabled={count === 0}
               onClick={() => onCount(count - 1)}
-              className="grid size-11 shrink-0 place-items-center rounded-xl"
+              className="grid h-6 place-items-center disabled:opacity-35 @min-[330px]:size-11"
             >
-              <Minus size={18} />
+              <Minus size={15} />
             </button>
-            <span className="min-w-0 text-center text-sm leading-tight font-semibold tabular-nums">
-              {t.common.of(count, habit.target)}
-              {habit.unit && <span className="block truncate text-xs font-normal">{habit.unit}</span>}
-            </span>
             <button
               type="button"
               aria-label={t.habits.plus(habit.name)}
               onClick={() => onCount(count + 1)}
-              className="grid size-11 shrink-0 place-items-center rounded-xl"
+              className="flex h-10 flex-col items-center justify-center text-[13px] leading-none font-semibold tabular-nums @min-[330px]:h-11 @min-[330px]:flex-row-reverse @min-[330px]:gap-3 @min-[330px]:pr-3.5"
             >
-              <Plus size={18} />
+              <Plus size={15} className="shrink-0" />
+              <span className="mt-0.5 @min-[330px]:hidden">{`${count}/${habit.target}`}</span>
+              <span className="hidden text-center text-sm leading-tight @min-[330px]:block">
+                {t.common.of(count, habit.target)}
+                {habit.unit && <span className="block max-w-20 truncate text-xs font-normal">{habit.unit}</span>}
+              </span>
             </button>
           </div>
         )}
