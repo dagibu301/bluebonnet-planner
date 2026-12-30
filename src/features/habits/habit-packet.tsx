@@ -56,12 +56,9 @@ export function HabitPacket({ habit, index, today, weekStart, onCount }: Props) 
                   <li
                     key={day}
                     title={f.date(day, { weekday: "long" })}
-                    className={cx(
-                      "h-1.5 flex-1 rounded-full",
-                      !due && !ok && "opacity-30",
-                      day === today && "outline-1 outline-offset-2 outline-soft",
-                    )}
-                    style={{ background: ok ? color : "var(--line)" }}
+                    className={cx("h-1.5 flex-1 rounded-full", !due && !ok && "opacity-30")}
+                    // Today waits in a pale shade of the habit's own color.
+                    style={{ background: ok ? color : day === today && due ? `color-mix(in oklab, ${color} 42%, var(--surface))` : "var(--line)" }}
                   >
                     <span className="sr-only">
                       {f.date(day, { weekday: "long" })}: {ok ? t.habits.met : due ? t.habits.pending : t.habits.off}
