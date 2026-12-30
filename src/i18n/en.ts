@@ -55,6 +55,7 @@ export const en = {
     paperValley: { name: "Paper Valley", text: "Layers of cut paper. Your habits are origami figures that unfold." },
     deepReef: { name: "Deep Reef", text: "Light through the water. Your habits are creatures that bring the reef to life." },
     littleCosmos: { name: "Little Cosmos", text: "A vintage space poster. Your habits are planets that grow out of stardust." },
+    lanternAlley: { name: "Lantern Alley", text: "A cozy street in watercolor and ink. Your habits are little shops that open." },
     expand: (name: string) => `See ${name} larger`,
     alt: (name: string, scene: string) => `${name}, ${scene.toLowerCase()}`,
     use: "Use this style",

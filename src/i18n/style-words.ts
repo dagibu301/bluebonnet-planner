@@ -129,6 +129,35 @@ const en: Partial<Record<ArtStyle, StyleWords>> = {
       flower: "Planet",
     },
   },
+  lanternAlley: {
+    species: {
+      bluebonnet: "Café",
+      paintbrush: "Toy shop",
+      sunflower: "Bakery",
+      coneflower: "Bookshop",
+      primrose: "Flower shop",
+      pricklyPear: "Greengrocer",
+    },
+    home: {
+      bloom: (done, total) => (done === total ? "The whole street is open" : `${done} of ${total} open`),
+      garden: "Your shops today",
+      first: "Open your first habit",
+      firstText: "It takes shape on the street above and lights its lanterns when you do it.",
+    },
+    welcome: {
+      seeds: "Pick your first shops",
+      seedsText: "Each habit lights its lanterns when you do it. You can change them later.",
+      start: (n) => (n === 0 ? "Start" : `Open ${n} and start`),
+    },
+    habits: {
+      plant: "Open a habit",
+      plantShort: "Open",
+      empty: "The street is still asleep",
+      emptyText: "Each habit is a little shop. It gets ready with your progress through the day and opens when you finish.",
+      fullDays: (n) => `${days(n)} with the whole street open`,
+      flower: "Shop",
+    },
+  },
 };
 
 const es: Partial<Record<ArtStyle, StyleWords>> = {
@@ -246,6 +275,35 @@ const es: Partial<Record<ArtStyle, StyleWords>> = {
       emptyText: "Cada hábito es un planeta. Crece con lo que avanzas en el día y entra en órbita al completarlo.",
       fullDays: (n) => `${dias(n)} con todo en órbita`,
       flower: "Planeta",
+    },
+  },
+  lanternAlley: {
+    species: {
+      bluebonnet: "Café",
+      paintbrush: "Juguetería",
+      sunflower: "Panadería",
+      coneflower: "Librería",
+      primrose: "Floristería",
+      pricklyPear: "Verdulería",
+    },
+    home: {
+      bloom: (done, total) => (done === total ? "Toda la calle está abierta" : `${done} de ${total} abiertas`),
+      garden: "Tus tiendas hoy",
+      first: "Abre tu primer hábito",
+      firstText: "Toma forma en la calle de arriba y enciende sus faroles cuando lo cumples.",
+    },
+    welcome: {
+      seeds: "Elige tus primeras tiendas",
+      seedsText: "Cada hábito enciende sus faroles cuando lo cumples. Luego puedes cambiarlos.",
+      start: (n) => (n === 0 ? "Empezar" : `Abrir ${n} y empezar`),
+    },
+    habits: {
+      plant: "Abrir un hábito",
+      plantShort: "Abrir",
+      empty: "La calle sigue dormida",
+      emptyText: "Cada hábito es una tiendita. Se prepara con lo que avanzas en el día y abre al completarlo.",
+      fullDays: (n) => `${dias(n)} con toda la calle abierta`,
+      flower: "Tienda",
     },
   },
 };

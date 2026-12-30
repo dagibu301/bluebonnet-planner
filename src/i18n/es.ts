@@ -57,6 +57,7 @@ export const es: Messages = {
     paperValley: { name: "Valle de papel", text: "Capas de papel recortado. Tus hábitos son figuras de origami que se despliegan." },
     deepReef: { name: "Arrecife", text: "Luz que atraviesa el agua. Tus hábitos son criaturas que dan vida al arrecife." },
     littleCosmos: { name: "Pequeño cosmos", text: "Un póster espacial antiguo. Tus hábitos son planetas que nacen del polvo de estrellas." },
+    lanternAlley: { name: "Callejón de faroles", text: "Una calle acogedora en acuarela y tinta. Tus hábitos son tienditas que abren." },
     expand: (name) => `Ver ${name} en grande`,
     alt: (name, scene) => `${name}, ${scene.toLowerCase()}`,
     use: "Usar este estilo",

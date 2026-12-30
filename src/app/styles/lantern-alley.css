@@ -1,0 +1,123 @@
+/* Lantern Alley: watercolor and ink, with titles written by hand. */
+[data-art="lanternAlley"] {
+  --title-font: var(--font-caveat);
+  --bluebonnet: #5f97f2;
+  --bluebonnet-petal: #b6d0fb;
+  --paintbrush: #f77461;
+  --paintbrush-petal: #ffb9ac;
+  --sunflower: #ffbf3a;
+  --sunflower-petal: #ffe09a;
+  --coneflower: #a583ee;
+  --coneflower-petal: #d5c4fa;
+  --primrose: #fb8ab4;
+  --primrose-petal: #ffc6da;
+  --prickly-pear: #4fbd7f;
+  --prickly-pear-petal: #aee4c2;
+  --round-card: 16px;
+  --round-field: 12px 9px 13px 8px / 9px 12px 8px 13px;
+  --plant-shadow: 0 2px 4px rgb(50 35 90 / 0.22);
+  --light: brightness(1);
+  .grass-edge {
+    --edge: url("/art/lantern-alley/edge.svg");
+  }
+  .font-display {
+    font-size-adjust: 0.52;
+    letter-spacing: 0;
+  }
+  /* Edges cut by hand. */
+  .card {
+    border-radius: 18px 14px 20px 13px / 14px 19px 13px 20px;
+  }
+  /* Confetti. */
+  .petals i {
+    width: 9px;
+    height: 7px;
+    border-radius: 2px;
+  }
+}
+/* The sky is already plain behind the title, except on short screens. */
+@media (min-width: 40rem) and (min-height: 780px) {
+  [data-art="lanternAlley"] .sky-veil {
+    display: none;
+  }
+}
+/* On phones the rooftops come up to the date. */
+@media (width < 40rem) {
+  [data-art="lanternAlley"] .sky-veil {
+    opacity: 0.8;
+    mask: none;
+  }
+}
+/* The other pages look higher up, so their title is on the sky and not on the houses. */
+[data-art="lanternAlley"] .frame {
+  --rise: -3.4vw;
+}
+@media (min-width: 40rem) {
+  [data-art="lanternAlley"] .frame {
+    --plant: clamp(132px, var(--scene) * 0.38 - 80px, 350px);
+  }
+}
+[data-art="lanternAlley"][data-scene="day"] {
+  --page: #eeebf8;
+  --surface: #fffdf9;
+  --sunken: #f6f3fb;
+  --ink: #332c56;
+  --ink-soft: #635b86;
+  --line: #d9d2ea;
+  --accent: #b83a56;
+  --on-accent: #ffffff;
+  --sky-ink: #1c2a5a;
+  --shelf: #d0c6e8;
+  .sky-veil {
+    --veil: #8fd0f0;
+  }
+}
+[data-art="lanternAlley"][data-scene="sunrise"] {
+  --page: #f6ecf6;
+  --surface: #fffcfa;
+  --sunken: #faf2f8;
+  --ink: #3d2b58;
+  --ink-soft: #6f5a8a;
+  --line: #e6d4e6;
+  --accent: #b03a6a;
+  --on-accent: #ffffff;
+  --sky-ink: #33245c;
+  --shelf: #dcc4e0;
+  .sky-veil {
+    --veil: #c9bdea;
+  }
+}
+[data-art="lanternAlley"][data-scene="sunset"] {
+  --page: #4a2a5c;
+  --surface: #5b3670;
+  --sunken: #522f66;
+  --ink: #fff0e4;
+  --ink-soft: #e6cbdc;
+  --line: #7a4e8c;
+  --accent: #ffbd59;
+  --on-accent: #40183c;
+  --sky-ink: #ffffff;
+  --shelf: #83528e;
+  --sky-shadow: 0 1px 10px rgb(60 20 80 / 0.55);
+  --light: brightness(0.97);
+  .sky-veil {
+    --veil: #92488f;
+  }
+}
+[data-art="lanternAlley"][data-scene="night"] {
+  --page: #1f2160;
+  --surface: #2c2e76;
+  --sunken: #26286a;
+  --ink: #f2f0ff;
+  --ink-soft: #bdbbe6;
+  --line: #45479a;
+  --accent: #ffcf66;
+  --on-accent: #2a1f4c;
+  --sky-ink: #fbfaff;
+  --shelf: #4a4a9c;
+  --sky-shadow: 0 1px 10px rgb(12 12 50 / 0.65);
+  --light: brightness(0.9);
+  .sky-veil {
+    --veil: #20265f;
+  }
+}

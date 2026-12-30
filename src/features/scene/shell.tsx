@@ -14,6 +14,7 @@ import {
   Origami,
   Settings,
   Signpost,
+  Store,
   Sun,
   Sunrise,
   Sunset,
@@ -50,7 +51,7 @@ const SCENE_ICONS: Record<Scene, typeof Sun> = {
 };
 
 /** Habits are flowers in the meadows; the other styles have their own icon. */
-const HABIT_ICONS: Partial<Record<ArtStyle, typeof Sun>> = { gridCity: Bot, paperValley: Origami, deepReef: Fish, littleCosmos: Orbit };
+const HABIT_ICONS: Partial<Record<ArtStyle, typeof Sun>> = { gridCity: Bot, paperValley: Origami, deepReef: Fish, littleCosmos: Orbit, lanternAlley: Store };
 const linkIcon = (link: (typeof LINKS)[number], style: ArtStyle) =>
   (link.key === "habits" && HABIT_ICONS[style]) || link.icon;
 
