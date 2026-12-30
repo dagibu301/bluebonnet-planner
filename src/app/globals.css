@@ -212,6 +212,8 @@
 .frame {
   overflow-x: clip;
   --strip: 208px;
+  /* How far below the horizon the inner pages reach. Short enough to leave the roof out. */
+  --rise: 18px;
   /* On short, wide screens some grass is cropped to leave more sky behind the title. */
   --drop: clamp(0px, 45vw - var(--hero), 3.6vw);
   --cards: 330px;
@@ -239,9 +241,16 @@
   inset: auto 0 -1px;
   height: 34px;
   background: var(--page);
+  --edge: url("/art/soft-light/edge.svg");
   mask:
-    url("/art/grass-edge.svg") repeat-x bottom / auto 100%,
+    var(--edge) repeat-x bottom / auto 100%,
     linear-gradient(#000 0 0) bottom / 100% 3px no-repeat;
+}
+[data-art="paintedMeadow"] .frame {
+  --rise: 44px;
+}
+[data-art="paintedMeadow"] .grass-edge {
+  --edge: url("/art/painted-meadow/edge.svg");
 }
 /* Haze behind the title: on short screens there isn't enough sky and the text would fall on the trees. */
 .sky-veil {

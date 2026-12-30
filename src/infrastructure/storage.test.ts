@@ -58,7 +58,7 @@ describe("data from earlier versions", () => {
     expect((await repositories.calendar.list())[0]).toMatchObject({ title: "rio", color: "river" });
     expect((await repositories.goals.list())[0].color).toBe("green");
     expect((await repositories.books.list())[0]).toMatchObject({ status: "reading", color: "coral" });
-    expect(await repositories.settings.get()).toMatchObject({ name: "D", scene: "night", calendarView: "week" });
+    expect(await repositories.settings.get()).toMatchObject({ name: "D", scene: "night", calendarView: "week", artStyle: "softLight" });
   });
 
   it("restores version 1 backups", () => {

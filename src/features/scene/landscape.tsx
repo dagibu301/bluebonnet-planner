@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import { SCENES, type Scene } from "@/domain/entities";
+import { SCENES, type ArtStyle, type Scene } from "@/domain/entities";
+import { ART, bloomImage, sceneImage } from "./art";
 import type { Bloom } from "./garden";
 
 /** Position (%) and delay of each firefly. Fixed, so the drawing is always the same. */
@@ -10,11 +11,8 @@ const FIREFLIES: [number, number, number][] = [
   [66, 33, 2.9], [73, 19, 0.4], [81, 27, 1.8], [90, 22, 3.5], [96, 30, 2.3],
 ];
 
-/** Narrow screens frame the house; at sunset, a bit further right so the sun doesn't cover the date. */
-const FRAMING: Partial<Record<Scene, CSSProperties>> = { sunset: { "--framing": "76% 100%" } as CSSProperties };
-
 /** Central Texas hills at four times of day. Illustrations are in public/art. */
-export function Landscape({ scene, blooms }: { scene: Scene; blooms: Bloom[] }) {
+export function Landscape({ style, scene, blooms }: { style: ArtStyle; scene: Scene; blooms: Bloom[] }) {
   // Only the visible scene is downloaded first; the others, once the browser is idle.
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -26,32 +24,32 @@ export function Landscape({ scene, blooms }: { scene: Scene; blooms: Bloom[] }) 
     return () => cancelIdleCallback(id);
   }, []);
 
+  // Narrow screens frame the house.
+  const framing = (s: Scene) => ({ "--framing": ART[style].framing?.[s] }) as CSSProperties;
   const dark = scene === "night" || scene === "sunset";
   return (
     <div className="absolute inset-0 [--framing:66%_100%]" aria-hidden="true">
       {SCENES.filter((s) => ready || s === scene).map((s) => (
-        // eslint-disable-next-line @next/next/no-img-element -- already in two sizes and WebP
+        // eslint-disable-next-line @next/next/no-img-element -- already responsive and WebP
         <img
           key={s}
-          src={`/art/${s}-1600.webp`}
-          srcSet={`/art/${s}-1600.webp 1600w, /art/${s}-2400.webp 2400w`}
+          {...sceneImage(style, s)}
           sizes="max(100vw, 160vh)"
           alt=""
           draggable={false}
           fetchPriority={s === scene ? "high" : "low"}
           className="absolute inset-0 size-full object-cover object-(--framing) transition-opacity duration-900 select-none"
-          style={{ opacity: s === scene ? 1 : 0, ...FRAMING[s] }}
+          style={{ opacity: s === scene ? 1 : 0, ...framing(s) }}
         />
       ))}
       {/* The field starts green. Each finished habit opens the flowers of its species, starting from its plant. */}
       {SCENES.filter((s) => ready || s === scene).map((s) => (
-        <div key={s} className="absolute inset-0 transition-opacity duration-900" style={{ opacity: s === scene ? 1 : 0, ...FRAMING[s] }}>
+        <div key={s} className="absolute inset-0 transition-opacity duration-900" style={{ opacity: s === scene ? 1 : 0, ...framing(s) }}>
           {blooms.map(({ species, from, open }) => (
-            // eslint-disable-next-line @next/next/no-img-element -- already in two sizes and WebP
+            // eslint-disable-next-line @next/next/no-img-element -- already responsive and WebP
             <img
               key={species}
-              src={`/art/bloom/${s}-${species}-1600.webp`}
-              srcSet={`/art/bloom/${s}-${species}-1600.webp 1600w, /art/bloom/${s}-${species}-2400.webp 2400w`}
+              {...bloomImage(style, s, species)}
               sizes="max(100vw, 160vh)"
               alt=""
               draggable={false}

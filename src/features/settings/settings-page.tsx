@@ -12,6 +12,7 @@ import { toDateKey } from "@/domain/dates";
 import { DEFAULT_SETTINGS, LANGUAGES, SCENES, type Scene } from "@/domain/entities";
 import { LANGUAGE_NAMES } from "@/i18n";
 import { PageHeader } from "@/features/scene/shell";
+import { ArtStylePicker } from "./art-style-picker";
 import { GoogleSection } from "./google-section";
 
 const EMPTY: Omit<Backup, "exportedAt"> = {
@@ -82,6 +83,7 @@ export function SettingsPage() {
               ))}
             </select>
           </Field>
+          <ArtStylePicker />
           <div>
             <p className="mb-1.5 text-sm font-semibold">{t.settings.weekStart}</p>
             <Segmented

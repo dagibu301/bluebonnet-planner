@@ -48,6 +48,14 @@ export const en = {
     auto: "Follow the clock",
     always: (name: string) => `Always ${name.toLowerCase()}`,
   },
+  art: {
+    softLight: { name: "Soft light", text: "Clean shapes, glowing skies and calm colors." },
+    paintedMeadow: { name: "Painted meadow", text: "Textured leaves and brushwork, full of detail." },
+    expand: (name: string) => `See ${name} larger`,
+    alt: (name: string, scene: string) => `${name}, ${scene.toLowerCase()}`,
+    use: "Use this style",
+    inUse: "In use",
+  },
   species: {
     bluebonnet: "Bluebonnet",
     paintbrush: "Paintbrush",
@@ -311,6 +319,7 @@ export const en = {
     language: "Language",
     name: "Your name",
     scenery: "Scenery",
+    artStyle: "Illustration style",
     weekStart: "Week starts on",
     monday: "Monday",
     sunday: "Sunday",

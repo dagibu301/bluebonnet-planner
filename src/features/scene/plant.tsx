@@ -1,5 +1,7 @@
+import { useSettings } from "@/application/planner-provider";
 import { cx } from "@/components/ui";
 import type { Species } from "@/domain/entities";
+import { plantImage } from "./art";
 
 export const SPECIES_INFO: Record<Species, { color: string; petal: string }> = {
   bluebonnet: { color: "#5468cf", petal: "#8b9bf7" },
@@ -21,12 +23,13 @@ interface PlantProps {
 }
 
 export function Plant({ species, progress, className }: PlantProps) {
+  const [{ artStyle }] = useSettings();
   const stage = plantStage(progress);
   return (
     // eslint-disable-next-line @next/next/no-img-element -- small drawing, already WebP
     <img
       key={stage}
-      src={`/art/plants/${species}-${stage}.webp`}
+      src={plantImage(artStyle, species, stage)}
       alt=""
       width={400}
       height={700}

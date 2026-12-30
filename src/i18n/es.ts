@@ -50,6 +50,14 @@ export const es: Messages = {
     auto: "Según la hora",
     always: (name) => `Siempre ${name.toLowerCase()}`,
   },
+  art: {
+    softLight: { name: "Luz suave", text: "Formas limpias, cielos con brillo y colores tranquilos." },
+    paintedMeadow: { name: "Pradera pintada", text: "Hojas con textura y trazos de pincel, llena de detalle." },
+    expand: (name) => `Ver ${name} en grande`,
+    alt: (name, scene) => `${name}, ${scene.toLowerCase()}`,
+    use: "Usar este estilo",
+    inUse: "En uso",
+  },
   species: {
     bluebonnet: "Bluebonnet",
     paintbrush: "Pincel indio",
@@ -312,6 +320,7 @@ export const es: Messages = {
     language: "Idioma",
     name: "Tu nombre",
     scenery: "Paisaje",
+    artStyle: "Estilo de ilustración",
     weekStart: "La semana empieza el",
     monday: "Lunes",
     sunday: "Domingo",

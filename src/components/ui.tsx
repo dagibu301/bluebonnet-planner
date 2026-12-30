@@ -139,11 +139,14 @@ export function Dialog({
   onClose,
   children,
   dismissible = true,
+  wide = false,
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
   dismissible?: boolean;
+  /** For pictures: uses most of the screen. */
+  wide?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -169,7 +172,10 @@ export function Dialog({
       onClick={(event) => {
         if (dismissible && pressedOutside.current && event.target === ref.current) onClose();
       }}
-      className="scroll-thin m-auto max-h-[90dvh] w-[min(520px,calc(100vw-24px))] overflow-y-auto rounded-3xl border border-line bg-surface p-0 text-ink backdrop:bg-black/45"
+      className={cx(
+        "scroll-thin m-auto max-h-[90dvh] overflow-y-auto rounded-3xl border border-line bg-surface p-0 text-ink backdrop:bg-black/45",
+        wide ? "w-[min(960px,calc(100vw-24px),150dvh-210px)]" : "w-[min(520px,calc(100vw-24px))]",
+      )}
     >
       <div className="p-5 sm:p-7">
         <div className="mb-5 flex items-start justify-between gap-3">

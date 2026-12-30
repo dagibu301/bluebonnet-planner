@@ -133,6 +133,10 @@ export type Note = z.infer<typeof noteSchema>;
 export const SCENES = ["sunrise", "day", "sunset", "night"] as const;
 export type Scene = (typeof SCENES)[number];
 
+/** How the scenery and plants are drawn. The first one is the default. */
+export const ART_STYLES = ["softLight", "paintedMeadow"] as const;
+export type ArtStyle = (typeof ART_STYLES)[number];
+
 export const LANGUAGES = ["en", "es"] as const;
 export type Language = (typeof LANGUAGES)[number];
 
@@ -143,6 +147,7 @@ export const settingsSchema = z.object({
   language: z.enum(LANGUAGES),
   name: z.string(),
   scene: z.enum(["auto", ...SCENES]),
+  artStyle: z.enum(ART_STYLES),
   weekStart: z.union([z.literal(0), z.literal(1)]),
   calendarView: z.enum(CALENDAR_VIEWS),
   /** Google calendars to show; null = those visible in Google. */
@@ -155,6 +160,7 @@ export const DEFAULT_SETTINGS: Settings = {
   language: "en",
   name: "",
   scene: "auto",
+  artStyle: "softLight",
   weekStart: 1,
   calendarView: "month",
   googleCalendars: null,

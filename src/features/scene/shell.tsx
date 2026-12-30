@@ -23,10 +23,11 @@ import { useI18n } from "@/application/use-i18n";
 import { useHabits } from "@/application/use-habits";
 import { useNow } from "@/application/use-now";
 import { cx } from "@/components/ui";
-import { sceneForHour, toDateKey } from "@/domain/dates";
+import { toDateKey } from "@/domain/dates";
 import { SCENES, type Scene } from "@/domain/entities";
 import { bloomsFor, todaysGarden } from "./garden";
 import { Landscape } from "./landscape";
+import { useScene } from "./use-scene";
 
 const LINKS = [
   { href: "/", key: "home", icon: House },
@@ -49,7 +50,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const { t, language } = useI18n();
   const now = useNow();
   const [settings] = useSettings();
-  const scene = settings.scene === "auto" ? sceneForHour(now.getHours()) : settings.scene;
+  const scene = useScene();
   const home = pathname === "/";
   const today = toDateKey(now);
   const { active, index } = useHabits();
@@ -59,6 +60,9 @@ export function Shell({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     document.documentElement.dataset.scene = scene;
   }, [scene]);
+  useLayoutEffect(() => {
+    document.documentElement.dataset.art = settings.artStyle;
+  }, [settings.artStyle]);
   useLayoutEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
@@ -84,10 +88,10 @@ export function Shell({ children }: { children: ReactNode }) {
             style={{
               transform: home
                 ? "translateY(0)"
-                : "translateY(min(var(--hero) - var(--strip), max(25.2vw, 0.56 * var(--hero)) - 44px - var(--drop)))",
+                : "translateY(min(var(--hero) - var(--strip), max(25.2vw, 0.56 * var(--hero)) - var(--rise) - var(--drop)))",
             }}
           >
-            <Landscape scene={scene} blooms={blooms} />
+            <Landscape key={settings.artStyle} style={settings.artStyle} scene={scene} blooms={blooms} />
           </div>
           {home && <div className="sky-veil" />}
           <div className="grass-edge" />

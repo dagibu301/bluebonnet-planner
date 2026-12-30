@@ -95,11 +95,18 @@ the limit is 100 users. Opening it to everyone requires Google's verification.
 
 ## Illustrations
 
-- `public/art/<scene>-1600.webp` and `-2400.webp`: the scenery without flowers at sunrise, day, sunset and night.
-- `public/art/bloom/<scene>-<species>-*.webp`: each species' flowers, transparent. They open over the scenery when a habit is done.
-- `public/art/plants/<species>-<0..3>.webp`: sprout, young plant, bud and bloom.
+There are two styles, chosen in Settings: **Soft light** (`public/art/soft-light`, the default) and
+**Painted meadow** (`public/art/painted-meadow`). Each folder has the same files:
 
-To change one, replace the file keeping the same name and proportions.
+- `<scene>-<width>.webp`: the scenery without flowers at sunrise, day, sunset and night.
+- `bloom/<scene>-<species>-<width>.webp`: each species' flowers, transparent. They open over the scenery when a habit is done.
+- `plants/<species>-<0..3>.webp`: sprout, young plant, bud and bloom.
+- `preview/<scene>-<width>.webp`: the pictures shown in Settings, in full bloom and with no text.
+- `edge.svg`: the shape that joins the meadow to the page.
+
+To change one, replace the file keeping the same name and proportions. To add a style, add its name to
+`ART_STYLES` in `src/domain/entities.ts`, its folder and widths to `src/features/scene/art.ts`, and its
+texts to both languages.
 
 ## Opening it to the public
 
