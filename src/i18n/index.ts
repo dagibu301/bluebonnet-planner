@@ -1,23 +1,30 @@
 import type { ArtStyle, DateKey, Language } from "@/domain/entities";
 import { fromDateKey } from "@/domain/dates";
-import { en, enCity, type CityMessages, type Messages } from "./en";
-import { es, esCity } from "./es";
+import { en, type Messages } from "./en";
+import { es } from "./es";
+import { STYLE_WORDS, type StyleWords } from "./style-words";
 
 export type { Messages };
 export const MESSAGES: Record<Language, Messages> = { en, es };
 
-/** The city has machines instead of plants: these texts replace the ones about flowers. */
-const inCity = (base: Messages, city: CityMessages): Messages => ({
+const withWords = (base: Messages, words: StyleWords): Messages => ({
   ...base,
-  ...city,
-  home: { ...base.home, ...city.home },
-  welcome: { ...base.welcome, ...city.welcome },
-  habits: { ...base.habits, ...city.habits },
+  ...words,
+  home: { ...base.home, ...words.home },
+  welcome: { ...base.welcome, ...words.welcome },
+  habits: { ...base.habits, ...words.habits },
 });
-const CITY: Record<Language, Messages> = { en: inCity(en, enCity), es: inCity(es, esCity) };
 
-export const messagesFor = (language: Language, style: ArtStyle): Messages =>
-  (style === "gridCity" ? CITY : MESSAGES)[language];
+// Built once per style and language, so the texts keep the same identity between renders.
+const styled = new Map<string, Messages>();
+export function messagesFor(language: Language, style: ArtStyle): Messages {
+  const words = STYLE_WORDS[language][style];
+  if (!words) return MESSAGES[language];
+  const key = `${language}:${style}`;
+  const ready = styled.get(key) ?? withWords(MESSAGES[language], words);
+  styled.set(key, ready);
+  return ready;
+}
 
 export const LANGUAGE_NAMES: Record<Language, string> = { en: "English", es: "Español" };
 

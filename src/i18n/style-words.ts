@@ -1,0 +1,137 @@
+import type { ArtStyle, Language } from "@/domain/entities";
+import type { Messages } from "./en";
+
+/** Not every style grows flowers: these texts replace the ones that talk about plants. */
+export interface StyleWords {
+  species: Messages["species"];
+  home: Pick<Messages["home"], "bloom" | "garden" | "first" | "firstText">;
+  welcome: Pick<Messages["welcome"], "seeds" | "seedsText" | "start">;
+  habits: Pick<Messages["habits"], "plant" | "plantShort" | "empty" | "emptyText" | "fullDays" | "flower">;
+}
+
+const days = (n: number) => (n === 1 ? "1 day" : `${n} days`);
+const dias = (n: number) => (n === 1 ? "1 día" : `${n} días`);
+
+const en: Partial<Record<ArtStyle, StyleWords>> = {
+  gridCity: {
+    species: {
+      bluebonnet: "Robot",
+      paintbrush: "Drone",
+      sunflower: "Antenna",
+      coneflower: "Reactor",
+      primrose: "Hologram",
+      pricklyPear: "Server",
+    },
+    home: {
+      bloom: (done, total) => (done === total ? "Everything’s online" : `${done} of ${total} online`),
+      garden: "Your machines today",
+      first: "Build your first habit",
+      firstText: "It comes together in the city above and switches on when you do it.",
+    },
+    welcome: {
+      seeds: "Pick your first machines",
+      seedsText: "Each habit lights up part of the city when you do it. You can change them later.",
+      start: (n) => (n === 0 ? "Start" : `Build ${n} and start`),
+    },
+    habits: {
+      plant: "Build a habit",
+      plantShort: "Build",
+      empty: "The workshop is empty",
+      emptyText: "Each habit is a machine. It comes together with your progress through the day and switches on when you finish.",
+      fullDays: (n) => `${days(n)} with everything online`,
+      flower: "Machine",
+    },
+  },
+  paperValley: {
+    species: {
+      bluebonnet: "Crane",
+      paintbrush: "Fox",
+      sunflower: "Butterfly",
+      coneflower: "Rabbit",
+      primrose: "Lotus",
+      pricklyPear: "Dinosaur",
+    },
+    home: {
+      bloom: (done, total) => (done === total ? "Everything’s unfolded" : `${done} of ${total} unfolded`),
+      garden: "Your origami today",
+      first: "Fold your first habit",
+      firstText: "It takes shape in the valley above and unfolds when you do it.",
+    },
+    welcome: {
+      seeds: "Pick your first figures",
+      seedsText: "Each habit fills the valley with paper friends when you do it. You can change them later.",
+      start: (n) => (n === 0 ? "Start" : `Fold ${n} and start`),
+    },
+    habits: {
+      plant: "Fold a habit",
+      plantShort: "Fold",
+      empty: "The valley is empty",
+      emptyText: "Each habit is an origami figure. It takes shape with your progress through the day and unfolds when you finish.",
+      fullDays: (n) => `${days(n)} with everything unfolded`,
+      flower: "Figure",
+    },
+  },
+};
+
+const es: Partial<Record<ArtStyle, StyleWords>> = {
+  gridCity: {
+    species: {
+      bluebonnet: "Robot",
+      paintbrush: "Dron",
+      sunflower: "Antena",
+      coneflower: "Reactor",
+      primrose: "Holograma",
+      pricklyPear: "Servidor",
+    },
+    home: {
+      bloom: (done, total) => (done === total ? "Todo en línea" : `${done} de ${total} en línea`),
+      garden: "Tus máquinas hoy",
+      first: "Arma tu primer hábito",
+      firstText: "Se ensambla en la ciudad de arriba y se enciende cuando lo cumples.",
+    },
+    welcome: {
+      seeds: "Elige tus primeras máquinas",
+      seedsText: "Cada hábito enciende una parte de la ciudad cuando lo cumples. Luego puedes cambiarlos.",
+      start: (n) => (n === 0 ? "Empezar" : `Armar ${n} y empezar`),
+    },
+    habits: {
+      plant: "Armar un hábito",
+      plantShort: "Armar",
+      empty: "El taller está vacío",
+      emptyText: "Cada hábito es una máquina. Se arma con lo que avanzas en el día y se enciende al completarlo.",
+      fullDays: (n) => `${dias(n)} con todo en línea`,
+      flower: "Máquina",
+    },
+  },
+  paperValley: {
+    species: {
+      bluebonnet: "Grulla",
+      paintbrush: "Zorro",
+      sunflower: "Mariposa",
+      coneflower: "Conejo",
+      primrose: "Loto",
+      pricklyPear: "Dinosaurio",
+    },
+    home: {
+      bloom: (done, total) => (done === total ? "Todo desplegado" : `${done} de ${total} desplegados`),
+      garden: "Tu origami hoy",
+      first: "Dobla tu primer hábito",
+      firstText: "Toma forma en el valle de arriba y se despliega cuando lo cumples.",
+    },
+    welcome: {
+      seeds: "Elige tus primeras figuras",
+      seedsText: "Cada hábito llena el valle de amigos de papel cuando lo cumples. Luego puedes cambiarlos.",
+      start: (n) => (n === 0 ? "Empezar" : `Doblar ${n} y empezar`),
+    },
+    habits: {
+      plant: "Doblar un hábito",
+      plantShort: "Doblar",
+      empty: "El valle está vacío",
+      emptyText: "Cada hábito es una figura de origami. Toma forma con lo que avanzas en el día y se despliega al completarlo.",
+      fullDays: (n) => `${dias(n)} con todo desplegado`,
+      flower: "Figura",
+    },
+  },
+};
+
+export const STYLE_WORDS: Record<Language, Partial<Record<ArtStyle, StyleWords>>> = { en, es };

@@ -3,6 +3,8 @@ import localFont from "next/font/local";
 import { APP_NAME } from "@/app-info";
 import { firstPaint } from "@/infrastructure/local-storage/first-paint";
 import "./globals.css";
+import "./styles/grid-city.css";
+import "./styles/paper-valley.css";
 
 const hanken = localFont({
   src: "./fonts/hanken-grotesk.woff2",
@@ -10,7 +12,7 @@ const hanken = localFont({
   variable: "--font-hanken",
 });
 const young = localFont({ src: "./fonts/young-serif.woff2", weight: "400", variable: "--font-young" });
-// Only the Grid City style uses it, so the others don't download it.
+// These are only downloaded by the style that uses them: Grid City and Paper Valley.
 const jersey = localFont({
   src: "./fonts/jersey-10.woff2",
   weight: "400",
@@ -25,6 +27,13 @@ const jersey = localFont({
   ],
 });
 
+const fredoka = localFont({
+  src: "./fonts/fredoka.woff2",
+  weight: "300 700",
+  variable: "--font-fredoka",
+  preload: false,
+});
+
 export const metadata: Metadata = {
   title: { default: APP_NAME, template: `%s | ${APP_NAME}` },
   description: "Your day, habits, goals and books in one calm place.",
@@ -36,7 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${hanken.variable} ${young.variable} ${jersey.variable} antialiased`}
+      className={`${hanken.variable} ${young.variable} ${jersey.variable} ${fredoka.variable} antialiased`}
       suppressHydrationWarning
     >
       <head>

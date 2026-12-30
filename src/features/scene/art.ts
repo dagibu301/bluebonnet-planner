@@ -5,8 +5,8 @@ interface Art {
   folder: string;
   /** Widths in pixels each scenery image is available in. */
   widths: number[];
-  /** Where narrow screens frame the scenery, when a time of day needs its own spot. */
-  framing?: Partial<Record<Scene, string>>;
+  /** Where narrow screens frame the scenery: one spot, or one for some times of day. */
+  framing?: string | Partial<Record<Scene, string>>;
 }
 
 export const ART: Record<ArtStyle, Art> = {
@@ -14,11 +14,14 @@ export const ART: Record<ArtStyle, Art> = {
   // At sunset, a bit further right so the sun doesn't cover the date.
   paintedMeadow: { folder: "painted-meadow", widths: [1600, 2400], framing: { sunset: "76% 100%" } },
   // Narrow screens show the open sky over the train, so the title stays readable.
-  gridCity: {
-    folder: "grid-city",
-    widths: [2400, 3600],
-    framing: { sunrise: "17% 100%", day: "17% 100%", sunset: "17% 100%", night: "17% 100%" },
-  },
+  gridCity: { folder: "grid-city", widths: [2400, 3600], framing: "17% 100%" },
+  // Same here: further right, the sun or the moon would be behind it.
+  paperValley: { folder: "paper-valley", widths: [1600, 2400, 3200], framing: "23% 100%" },
+};
+
+export const framingFor = (style: ArtStyle, scene: Scene) => {
+  const { framing } = ART[style];
+  return typeof framing === "string" ? framing : framing?.[scene];
 };
 
 const responsive = (path: string, widths: number[]) => ({

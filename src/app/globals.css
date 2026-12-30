@@ -289,6 +289,8 @@
   inset: auto 0 -1px;
   height: 34px;
   background: var(--page);
+  /* The repeated drawing bled a hairline along the top. */
+  clip-path: inset(1.5px 0 0);
   --edge: url("/art/soft-light/edge.svg");
   mask:
     var(--edge) repeat-x bottom / auto 100%,
@@ -468,121 +470,5 @@
   }
   .firefly {
     opacity: 0.8;
-  }
-}
-
-/* Grid City: a sunny pixel-art city, with square corners and pixel titles. Each machine has its own color. */
-[data-art="gridCity"] {
-  --title-font: var(--font-jersey);
-  --bluebonnet: #ffc640;
-  --bluebonnet-petal: #ffdb70;
-  --paintbrush: #4cc2f7;
-  --paintbrush-petal: #8fe3ff;
-  --sunflower: #ff8270;
-  --sunflower-petal: #ffb09a;
-  --coneflower: #48d6a4;
-  --coneflower-petal: #93f5cb;
-  --primrose: #fc7ccc;
-  --primrose-petal: #ffa6e0;
-  --prickly-pear: #9c86fa;
-  --prickly-pear-petal: #c3b3ff;
-  --radius-md: 3px;
-  --radius-lg: 3px;
-  --radius-xl: 4px;
-  --radius-2xl: 6px;
-  --radius-3xl: 6px;
-  --round-card: 6px;
-  --round-field: 4px;
-  --round-dot: 1px;
-  --round-niche: 4px;
-  --plant-shadow: 0 3px 0 rgb(20 14 60 / 0.3);
-  --light: brightness(1);
-  .grass-edge {
-    --edge: url("/art/grid-city/edge.svg");
-  }
-  .font-display {
-    letter-spacing: 0.005em;
-  }
-  .petals i {
-    width: 8px;
-    height: 8px;
-    border-radius: 0;
-  }
-  .firefly {
-    width: 4px;
-    height: 4px;
-    border-radius: 0;
-    background: #ffdb70;
-    box-shadow: 0 0 8px 2px rgb(255 181 46 / 0.7);
-  }
-}
-/* This sky is clear behind the title, except on short screens: a thin haze is enough. */
-@media (min-width: 40rem) and (min-height: 780px) and (min-aspect-ratio: 17/10) {
-  [data-art="gridCity"] .sky-veil {
-    opacity: 0.3;
-  }
-}
-[data-art="gridCity"][data-scene="day"] {
-  --page: #e2f1fa;
-  --surface: #ffffff;
-  --sunken: #eef6fc;
-  --ink: #17314f;
-  --ink-soft: #4a6480;
-  --line: #c5dbea;
-  --accent: #0a7a78;
-  --on-accent: #ffffff;
-  --sky-ink: #10284a;
-  --shelf: #bcd3ea;
-  .sky-veil {
-    --veil: #4cb8f0;
-  }
-}
-[data-art="gridCity"][data-scene="sunrise"] {
-  --page: #f3ecfb;
-  --surface: #fffcff;
-  --sunken: #f8f2fd;
-  --ink: #33245c;
-  --ink-soft: #665686;
-  --line: #ddcff0;
-  --accent: #0a7a78;
-  --on-accent: #ffffff;
-  --sky-ink: #231c52;
-  --shelf: #d8c6ec;
-  .sky-veil {
-    --veil: #8fb0f7;
-  }
-}
-[data-art="gridCity"][data-scene="sunset"] {
-  --page: #2a1c52;
-  --surface: #3b2968;
-  --sunken: #33225c;
-  --ink: #fff2e6;
-  --ink-soft: #d6bcdc;
-  --line: #573f86;
-  --accent: #ffb648;
-  --on-accent: #2c1850;
-  --sky-ink: #ffffff;
-  --shelf: #6a4a94;
-  --sky-shadow: 0 1px 10px rgb(30 14 64 / 0.6);
-  --light: brightness(0.95);
-  .sky-veil {
-    --veil: #4f328e;
-  }
-}
-[data-art="gridCity"][data-scene="night"] {
-  --page: #0d1740;
-  --surface: #18265c;
-  --sunken: #121d4c;
-  --ink: #eef3ff;
-  --ink-soft: #aebce6;
-  --line: #2f4184;
-  --accent: #ffc93f;
-  --on-accent: #2a1c4e;
-  --sky-ink: #f5f8ff;
-  --shelf: #33468c;
-  --sky-shadow: 0 1px 10px rgb(6 12 44 / 0.7);
-  --light: brightness(0.92);
-  .sky-veil {
-    --veil: #12296b;
   }
 }

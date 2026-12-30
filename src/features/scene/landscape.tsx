@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 import { SCENES, type ArtStyle, type Scene } from "@/domain/entities";
-import { ART, bloomImage, sceneImage } from "./art";
+import { bloomImage, framingFor, sceneImage } from "./art";
 import type { Bloom } from "./garden";
 
 /** Position (%) and delay of each firefly. Fixed, so the drawing is always the same. */
@@ -24,8 +24,8 @@ export function Landscape({ style, scene, blooms }: { style: ArtStyle; scene: Sc
     return () => cancelIdleCallback(id);
   }, []);
 
-  // Narrow screens frame the house.
-  const framing = (s: Scene) => ({ "--framing": ART[style].framing?.[s] }) as CSSProperties;
+  // Narrow screens frame the house, unless the style asks for another spot.
+  const framing = (s: Scene) => ({ "--framing": framingFor(style, s) }) as CSSProperties;
   const dark = scene === "night" || scene === "sunset";
   return (
     <div className="absolute inset-0 [--framing:66%_100%]" aria-hidden="true">

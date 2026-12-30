@@ -9,6 +9,7 @@ import {
   House,
   Moon,
   NotebookPen,
+  Origami,
   Settings,
   Sun,
   Sunrise,
@@ -46,9 +47,10 @@ const SCENE_ICONS: Record<Scene, typeof Sun> = {
   night: Moon,
 };
 
-/** In the city, habits are machines. */
+/** Habits are flowers in the meadows; the other styles have their own icon. */
+const HABIT_ICONS: Partial<Record<ArtStyle, typeof Sun>> = { gridCity: Bot, paperValley: Origami };
 const linkIcon = (link: (typeof LINKS)[number], style: ArtStyle) =>
-  style === "gridCity" && link.key === "habits" ? Bot : link.icon;
+  (link.key === "habits" && HABIT_ICONS[style]) || link.icon;
 
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
