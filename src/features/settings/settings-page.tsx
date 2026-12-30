@@ -59,8 +59,8 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader title={t.nav.settings} />
-      <div className="grid max-w-2xl gap-10">
-        <section className="grid gap-5">
+      <div className="grid gap-10">
+        <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <p className="mb-1.5 text-sm font-semibold">{t.settings.language}</p>
             <Segmented
@@ -73,17 +73,6 @@ export function SettingsPage() {
           <Field label={t.settings.name}>
             <input className="field" maxLength={40} autoComplete="given-name" value={settings.name} onChange={(e) => change({ name: e.target.value })} />
           </Field>
-          <Field label={t.settings.scenery}>
-            <select className="field" value={settings.scene} onChange={(e) => change({ scene: e.target.value as Scene | "auto" })}>
-              <option value="auto">{t.scenes.auto}</option>
-              {SCENES.map((scene) => (
-                <option key={scene} value={scene}>
-                  {t.scenes.always(t.scenes[scene])}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <ArtStylePicker />
           <div>
             <p className="mb-1.5 text-sm font-semibold">{t.settings.weekStart}</p>
             <Segmented
@@ -96,41 +85,55 @@ export function SettingsPage() {
               ]}
             />
           </div>
+          <Field label={t.settings.scenery}>
+            <select className="field" value={settings.scene} onChange={(e) => change({ scene: e.target.value as Scene | "auto" })}>
+              <option value="auto">{t.scenes.auto}</option>
+              {SCENES.map((scene) => (
+                <option key={scene} value={scene}>
+                  {t.scenes.always(t.scenes[scene])}
+                </option>
+              ))}
+            </select>
+          </Field>
         </section>
 
-        <GoogleSection />
+        <ArtStylePicker />
 
-        <section>
-          <h2 className="font-display text-2xl">{t.settings.data}</h2>
-          <p className="mt-1 mb-4 text-soft">
-            {t.settings.dataText}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button tone="primary" onClick={download}>
-              <Download size={18} aria-hidden /> {t.settings.download}
-            </Button>
-            <Button onClick={() => file.current?.click()}>
-              <Upload size={18} aria-hidden /> {t.settings.restore}
-            </Button>
-            <Button tone="danger" onClick={() => setErasing(true)}>
-              {t.settings.erase}
-            </Button>
-          </div>
-          <input
-            ref={file}
-            type="file"
-            accept="application/json,.json"
-            hidden
-            onChange={async (event) => {
-              const chosen = event.target.files?.[0];
-              event.target.value = "";
-              if (!chosen) return;
-              const data = parseBackup(await chosen.text());
-              if (data) setIncoming(data);
-              else toast(t.settings.badFile);
-            }}
-          />
-        </section>
+        <div className="grid gap-10 lg:grid-cols-2">
+          <GoogleSection />
+
+          <section>
+            <h2 className="font-display text-2xl">{t.settings.data}</h2>
+            <p className="mt-1 mb-4 text-soft">
+              {t.settings.dataText}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button tone="primary" onClick={download}>
+                <Download size={18} aria-hidden /> {t.settings.download}
+              </Button>
+              <Button onClick={() => file.current?.click()}>
+                <Upload size={18} aria-hidden /> {t.settings.restore}
+              </Button>
+              <Button tone="danger" onClick={() => setErasing(true)}>
+                {t.settings.erase}
+              </Button>
+            </div>
+            <input
+              ref={file}
+              type="file"
+              accept="application/json,.json"
+              hidden
+              onChange={async (event) => {
+                const chosen = event.target.files?.[0];
+                event.target.value = "";
+                if (!chosen) return;
+                const data = parseBackup(await chosen.text());
+                if (data) setIncoming(data);
+                else toast(t.settings.badFile);
+              }}
+            />
+          </section>
+        </div>
       </div>
 
       {incoming && (

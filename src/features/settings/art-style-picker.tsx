@@ -20,7 +20,7 @@ export function ArtStylePicker() {
   return (
     <fieldset>
       <legend className="mb-1.5 text-sm font-semibold">{t.settings.artStyle}</legend>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(260px,100%),1fr))] gap-4">
         {ART_STYLES.map((style) => (
           <div
             key={style}
@@ -33,7 +33,7 @@ export function ArtStylePicker() {
               onClick={() => setOpen(style)}
               className="group relative block aspect-video w-full cursor-zoom-in overflow-hidden"
             >
-              <Preview style={style} scene={scene} sizes="(min-width: 40rem) 330px, 100vw" />
+              <Preview style={style} scene={scene} sizes="(min-width: 36rem) 400px, 100vw" />
               <span className="absolute right-2 bottom-2 grid size-9 place-items-center rounded-xl bg-surface/90 text-ink group-hover:bg-surface">
                 <Maximize2 size={17} aria-hidden />
               </span>
