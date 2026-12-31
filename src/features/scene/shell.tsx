@@ -58,7 +58,7 @@ const SCENE_ICONS: Record<Scene, typeof Sun> = {
  * M16 is how the half sun starts in both of its icons.
  */
 const SCENE_FILLS: Record<Scene | "auto", string> = {
-  auto: "group-hover:[&_circle]:fill-[#a3abb7]",
+  auto: "group-hover:[&_circle]:fill-[#8f98a6]/45",
   sunrise: "group-hover:[&_path[d^=M16]]:fill-[#ffb3a0]",
   day: "group-hover:[&_circle]:fill-[#ffd95a]",
   sunset: "group-hover:[&_path[d^=M16]]:fill-[#ff9d5c]",
@@ -168,7 +168,7 @@ export function Shell({ children }: { children: ReactNode }) {
             >
               <Settings
                 size={20}
-                className={cx(pathname !== "/settings" && "group-hover:[&_circle]:fill-surface group-hover:[&_path]:fill-[#6f7784]")}
+                className={cx(pathname !== "/settings" && "group-hover:[&_circle]:fill-surface group-hover:[&_path]:fill-[#8f98a6]/70")}
               />
             </Link>
           </div>
