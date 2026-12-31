@@ -17,7 +17,12 @@ Styles are chosen in Settings. In some of them habits aren't plants. Each folder
 - `bloom/<scene>-<species>-<width>.webp`: each species' flowers, transparent. They open over the scenery when a habit is done.
 - `plants/<species>-<0..3>.webp`: sprout, young plant, bud and bloom.
 - `preview/<scene>-<width>.webp`: the pictures shown in Settings, in full bloom and with no text.
+- `motion/`: only in the styles that move. The pieces that do, which the scenery images don't include.
 - `edge.svg`: the shape that joins the meadow to the page.
+
+On the home page a scenery can move a little: one or two slow movements, and a small surprise every minute or two.
+Each style that moves has its component in `src/features/scene/motion`. Everything stops on the other pages, when
+"Moving scenery" is off in Settings, and for people who ask their device for less motion.
 
 To change one, replace the file keeping the same name and proportions. To add a style, add its name to
 `ART_STYLES` in `src/domain/entities.ts`, its folder and widths to `src/features/scene/art.ts`, and its

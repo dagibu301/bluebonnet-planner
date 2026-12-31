@@ -119,7 +119,7 @@ export function Shell({ children }: { children: ReactNode }) {
                   : "translateY(min(var(--hero) - var(--strip), max(25.2vw, 0.56 * var(--hero)) - var(--rise) - var(--drop)))",
               }}
             >
-              <Landscape key={settings.artStyle} style={settings.artStyle} scene={scene} blooms={blooms} />
+              <Landscape key={settings.artStyle} style={settings.artStyle} scene={scene} blooms={blooms} moving={home && settings.sceneryMotion} />
             </div>
           </div>
           {home && <div className="sky-veil" />}

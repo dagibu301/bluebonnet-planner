@@ -148,6 +148,8 @@ export const settingsSchema = z.object({
   name: z.string(),
   scene: z.enum(["auto", ...SCENES]),
   artStyle: z.enum(ART_STYLES),
+  /** Whether the scenery on the home page moves by itself. */
+  sceneryMotion: z.boolean(),
   weekStart: z.union([z.literal(0), z.literal(1)]),
   calendarView: z.enum(CALENDAR_VIEWS),
   /** Google calendars to show; null = those visible in Google. */
@@ -165,6 +167,7 @@ export const DEFAULT_SETTINGS: Settings = {
   name: "",
   scene: "auto",
   artStyle: "softLight",
+  sceneryMotion: true,
   weekStart: 1,
   calendarView: "month",
   googleCalendars: null,

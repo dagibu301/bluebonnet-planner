@@ -1,0 +1,14 @@
+import type { ComponentType } from "react";
+import type { ArtStyle, Scene } from "@/domain/entities";
+import { SoftLight } from "./soft-light";
+
+export interface MotionProps {
+  scene: Scene;
+  /** Times of day to draw: the visible one and, once the browser is idle, the rest. */
+  scenes: readonly Scene[];
+  /** Whether there can be surprises. The slow movements pause on their own (see [data-still] in globals.css). */
+  moving: boolean;
+}
+
+/** What moves in each scenery. The ones that aren't here are still. */
+export const MOTION: Partial<Record<ArtStyle, ComponentType<MotionProps>>> = { softLight: SoftLight };

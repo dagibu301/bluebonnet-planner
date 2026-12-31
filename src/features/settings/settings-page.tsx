@@ -111,7 +111,15 @@ export function SettingsPage() {
           </Field>
         </section>
 
-        <ArtStylePicker />
+        <div className="grid gap-5">
+          <ArtStylePicker />
+          <Checkbox
+            label={t.settings.motion}
+            text={t.settings.motionText}
+            checked={settings.sceneryMotion}
+            onChange={(sceneryMotion) => change({ sceneryMotion })}
+          />
+        </div>
 
         <div className="grid gap-10 lg:grid-cols-2">
           <GoogleSection />
@@ -131,18 +139,14 @@ export function SettingsPage() {
               </Button>
             </div>
             {available && (
-              <label className="mt-6 flex cursor-pointer items-start gap-3">
-                <input
-                  type="checkbox"
-                  className="mt-0.5 size-5 shrink-0 accent-(--accent)"
+              <div className="mt-6">
+                <Checkbox
+                  label={t.settings.usage}
+                  text={t.settings.usageText}
                   checked={shareUsage}
-                  onChange={(e) => change({ shareUsage: e.target.checked })}
+                  onChange={(shareUsage) => change({ shareUsage })}
                 />
-                <span>
-                  <span className="block font-semibold">{t.settings.usage}</span>
-                  <span className="block text-sm text-soft">{t.settings.usageText}</span>
-                </span>
-              </label>
+              </div>
             )}
           </section>
         </div>
@@ -168,6 +172,28 @@ export function SettingsPage() {
         </Dialog>
       )}
     </>
+  );
+}
+
+function Checkbox({ label, text, checked, onChange }: {
+  label: string;
+  text: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <label className="flex w-fit cursor-pointer items-start gap-3">
+      <input
+        type="checkbox"
+        className="mt-0.5 size-5 shrink-0 accent-(--accent)"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      <span>
+        <span className="block font-semibold">{label}</span>
+        <span className="block text-sm text-soft">{text}</span>
+      </span>
+    </label>
   );
 }
 

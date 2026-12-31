@@ -5,20 +5,20 @@ interface Art {
   folder: string;
   /** Widths in pixels each scenery image is available in. */
   widths: number[];
-  /** Where narrow screens frame the scenery: one spot, or one for some times of day. */
+  /** Where narrow screens frame the scenery, from side to side: one spot, or one for some times of day. */
   framing?: string | Partial<Record<Scene, string>>;
 }
 
 export const ART: Record<ArtStyle, Art> = {
   softLight: { folder: "soft-light", widths: [1600, 2400, 3200] },
-  paintedMeadow: { folder: "painted-meadow", widths: [1600, 2400, 3200], framing: "52% 100%" },
+  paintedMeadow: { folder: "painted-meadow", widths: [1600, 2400, 3200], framing: "52%" },
   // Narrow screens frame the open sky behind the title, with the main subject to its right.
-  gridCity: { folder: "grid-city", widths: [2400, 3600], framing: "48% 100%" },
-  paperValley: { folder: "paper-valley", widths: [1600, 2400, 3200], framing: "51% 100%" },
-  deepReef: { folder: "deep-reef", widths: [1600, 2400, 3200], framing: "41% 100%" },
-  littleCosmos: { folder: "little-cosmos", widths: [1600, 2400, 3200], framing: "53% 100%" },
-  lanternAlley: { folder: "lantern-alley", widths: [1600, 2400, 3200], framing: "42% 100%" },
-  gionStreet: { folder: "gion-street", widths: [1600, 2400, 3200], framing: "44% 100%" },
+  gridCity: { folder: "grid-city", widths: [2400, 3600], framing: "48%" },
+  paperValley: { folder: "paper-valley", widths: [1600, 2400, 3200], framing: "51%" },
+  deepReef: { folder: "deep-reef", widths: [1600, 2400, 3200], framing: "41%" },
+  littleCosmos: { folder: "little-cosmos", widths: [1600, 2400, 3200], framing: "53%" },
+  lanternAlley: { folder: "lantern-alley", widths: [1600, 2400, 3200], framing: "42%" },
+  gionStreet: { folder: "gion-street", widths: [1600, 2400, 3200], framing: "44%" },
 };
 
 export const framingFor = (style: ArtStyle, scene: Scene) => {

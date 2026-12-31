@@ -355,6 +355,8 @@ export const en = {
     download: "Download a copy",
     restore: "Restore a copy",
     erase: "Delete everything",
+    motion: "Moving scenery",
+    motionText: "Small, slow movements on the home page.",
     usage: "Share usage statistics",
     usageText:
       "Which pages, buttons and styles you use, to improve the app. Never your name or anything you write. Measured with Google Analytics.",

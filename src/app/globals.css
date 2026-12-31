@@ -462,7 +462,62 @@
   border-radius: 50%;
   background: #ffeaa0;
   box-shadow: 0 0 10px 3px rgb(255 214 110 / 0.65);
-  animation: blink 4s ease-in-out var(--delay) infinite;
+  /* Already under way, so they differ when paused too. */
+  animation: blink 4s ease-in-out calc(-1 * var(--delay)) infinite;
+}
+
+/* What moves in the scenery (features/scene/motion). It covers the frame exactly like the illustration does. */
+.scenery-motion {
+  position: absolute;
+  bottom: 0;
+  left: var(--framing);
+  width: max(100cqw, 100cqh * 20 / 9);
+  aspect-ratio: 20 / 9;
+  translate: calc(-1 * var(--framing));
+}
+[data-still] * {
+  animation-play-state: paused !important;
+}
+.windmill {
+  animation: turn 40s linear infinite;
+}
+.glow {
+  opacity: 0;
+  animation: glow 12s ease-in-out infinite;
+}
+.smoke {
+  mask: linear-gradient(transparent 4%, rgb(0 0 0 / 0.75) 80%, #000 94%, transparent);
+}
+.smoke > div {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 151.9%;
+  opacity: 0.42;
+  animation: rise 13s linear infinite;
+}
+.smoke > div + div {
+  scale: -0.8 1;
+  animation-duration: 19s;
+  animation-delay: -7s;
+}
+.ripple {
+  border: 2px solid rgb(255 255 255 / 0.9);
+}
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes glow {
+  50% {
+    opacity: 0.4;
+  }
+}
+/* The drawing is two waves tall. */
+@keyframes rise {
+  to {
+    transform: translateY(-50%);
+  }
 }
 
 @keyframes blink {

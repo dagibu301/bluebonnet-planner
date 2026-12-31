@@ -356,6 +356,8 @@ export const es: Messages = {
     download: "Descargar copia",
     restore: "Restaurar copia",
     erase: "Borrar todo",
+    motion: "Movimiento del paisaje",
+    motionText: "Movimientos pequeños y lentos en Inicio.",
     usage: "Compartir estadísticas de uso",
     usageText:
       "Qué páginas, botones y estilos usas, para mejorar la app. Nunca tu nombre ni lo que escribes. Se mide con Google Analytics.",
