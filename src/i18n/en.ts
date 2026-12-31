@@ -56,7 +56,7 @@ export const en = {
     deepReef: { name: "Deep Reef", text: "Light through the water. Your habits are creatures that bring the reef to life." },
     littleCosmos: { name: "Little Cosmos", text: "A vintage space poster. Your habits are planets that grow out of stardust." },
     lanternAlley: { name: "Lantern Alley", text: "A cozy street in watercolor and ink. Your habits are little shops that open." },
-    gionStreet: { name: "Gion Street", text: "An old Kyoto street in woodblock print. Each time of day is a season, from spring to winter." },
+    gionStreet: { name: "Gion Street", text: "An old Kyoto street in ink and flat color. The tree changes season with the time of day." },
     expand: (name: string) => `See ${name} larger`,
     alt: (name: string, scene: string) => `${name}, ${scene.toLowerCase()}`,
     use: "Use this style",

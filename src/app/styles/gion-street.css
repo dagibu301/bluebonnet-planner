@@ -1,18 +1,18 @@
-/* Gion Street: an old Kyoto street as a woodblock print, with a season for each time of day and seal-red accents. */
+/* Gion Street: an old Kyoto street in thick ink and flat color, with a season for each time of day. */
 [data-art="gionStreet"] {
   --title-font: var(--font-zen);
-  --bluebonnet: #5b97ec;
-  --bluebonnet-petal: #b5d0f8;
-  --paintbrush: #f56a55;
-  --paintbrush-petal: #ffb9ab;
-  --sunflower: #ffc040;
-  --sunflower-petal: #ffe09c;
-  --coneflower: #9d80ea;
-  --coneflower-petal: #d0c1f8;
-  --primrose: #ff94bb;
-  --primrose-petal: #ffc9dd;
-  --prickly-pear: #55bd7f;
-  --prickly-pear-petal: #b2e5c5;
+  --bluebonnet: #6f8fcb;
+  --bluebonnet-petal: #bccbe8;
+  --paintbrush: #cf6f60;
+  --paintbrush-petal: #ecc0b8;
+  --sunflower: #dcae55;
+  --sunflower-petal: #f0dba8;
+  --coneflower: #9684c2;
+  --coneflower-petal: #cfc5e4;
+  --primrose: #dc8fa8;
+  --primrose-petal: #f1cbd6;
+  --prickly-pear: #6fa57f;
+  --prickly-pear-petal: #bfdac6;
   --round-card: 8px;
   --round-field: 6px;
   --round-niche: 6px;
@@ -27,7 +27,7 @@
   .font-display {
     letter-spacing: 0;
   }
-  /* The key line of the print. */
+  /* The ink line. */
   .card {
     border-width: 1.5px;
   }
@@ -60,67 +60,67 @@
     --plant: clamp(132px, var(--scene) * 0.38 - 80px, 350px);
   }
 }
-[data-art="gionStreet"][data-scene="sunrise"] {
-  --page: #fbf0f2;
-  --surface: #fffdfc;
-  --sunken: #fbf5f6;
-  --ink: #2b2f6b;
-  --ink-soft: #5f5c8c;
-  --line: #e0c9d8;
-  --accent: #c4344a;
+[data-art="gionStreet"][data-scene="day"] {
+  --page: #f1eef1;
+  --surface: #fffefc;
+  --sunken: #f6f4f6;
+  --ink: #23222e;
+  --ink-soft: #5a5a6c;
+  --line: #d6d3db;
+  --accent: #a8443c;
   --on-accent: #ffffff;
-  --sky-ink: #23265c;
-  --shelf: #e6cbd8;
+  --sky-ink: #1d1b26;
+  --shelf: #cbc8d4;
   .sky-veil {
-    --veil: #dfbfe4;
+    --veil: #b4d6e8;
   }
 }
-[data-art="gionStreet"][data-scene="day"] {
-  --page: #e9f3f6;
-  --surface: #fffefb;
-  --sunken: #f3f8f9;
-  --ink: #14285c;
-  --ink-soft: #475a84;
-  --line: #bfd2dd;
-  --accent: #c2362c;
+[data-art="gionStreet"][data-scene="sunrise"] {
+  --page: #f4eff2;
+  --surface: #fffdfc;
+  --sunken: #f8f4f6;
+  --ink: #2b2636;
+  --ink-soft: #645d70;
+  --line: #dfd3da;
+  --accent: #a8443c;
   --on-accent: #ffffff;
-  --sky-ink: #0f2150;
-  --shelf: #bcd3de;
+  --sky-ink: #262233;
+  --shelf: #d6c9d2;
   .sky-veil {
-    --veil: #86cbee;
+    --veil: #d6d4e4;
   }
 }
 [data-art="gionStreet"][data-scene="sunset"] {
-  --page: #3a2150;
-  --surface: #4b2e62;
-  --sunken: #422758;
-  --ink: #fff0df;
-  --ink-soft: #e2c4d0;
-  --line: #74507f;
-  --accent: #ff8a5c;
-  --on-accent: #331238;
-  --sky-ink: #ffffff;
-  --shelf: #7a4a74;
-  --sky-shadow: 0 1px 10px rgb(50 16 80 / 0.6);
-  --light: brightness(0.98);
+  --page: #3b3248;
+  --surface: #4a4058;
+  --sunken: #42394f;
+  --ink: #fbf1e8;
+  --ink-soft: #d3c5cf;
+  --line: #655870;
+  --accent: #eba07c;
+  --on-accent: #2b1f30;
+  --sky-ink: #221a2c;
+  --shelf: #6e6078;
+  --sky-shadow: 0 1px 10px rgb(255 232 214 / 0.4);
+  --light: brightness(0.96);
   .sky-veil {
-    --veil: #9a4a88;
+    --veil: #b9a4b0;
   }
 }
 [data-art="gionStreet"][data-scene="night"] {
-  --page: #122354;
-  --surface: #1d3169;
-  --sunken: #182a5e;
-  --ink: #f1f5ff;
-  --ink-soft: #b5c4e6;
-  --line: #3a5190;
-  --accent: #ff8f7e;
-  --on-accent: #2a1030;
+  --page: #222a40;
+  --surface: #2f3850;
+  --sunken: #293148;
+  --ink: #f1f3f8;
+  --ink-soft: #b7bfd0;
+  --line: #47516c;
+  --accent: #e9a58c;
+  --on-accent: #2a1f28;
   --sky-ink: #fbfcff;
-  --shelf: #3a5494;
-  --sky-shadow: 0 1px 10px rgb(8 14 50 / 0.65);
-  --light: brightness(0.92);
+  --shelf: #4f5a78;
+  --sky-shadow: 0 1px 10px rgb(14 18 36 / 0.6);
+  --light: brightness(0.88);
   .sky-veil {
-    --veil: #1e3478;
+    --veil: #34405c;
   }
 }
