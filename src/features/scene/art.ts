@@ -12,9 +12,8 @@ interface Art {
 export const ART: Record<ArtStyle, Art> = {
   softLight: { folder: "soft-light", widths: [1600, 2400, 3200] },
   paintedMeadow: { folder: "painted-meadow", widths: [1600, 2400, 3200], framing: "52% 100%" },
-  // Narrow screens show the open sky over the train, so the title stays readable.
-  gridCity: { folder: "grid-city", widths: [2400, 3600], framing: "17% 100%" },
-  // Same here: further right, the sun or the moon would be behind it.
+  // Narrow screens frame the open sky behind the title, with the main subject to its right.
+  gridCity: { folder: "grid-city", widths: [2400, 3600], framing: "48% 100%" },
   paperValley: { folder: "paper-valley", widths: [1600, 2400, 3200], framing: "51% 100%" },
   deepReef: { folder: "deep-reef", widths: [1600, 2400, 3200], framing: "41% 100%" },
   littleCosmos: { folder: "little-cosmos", widths: [1600, 2400, 3200], framing: "53% 100%" },

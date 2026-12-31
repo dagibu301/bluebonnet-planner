@@ -1,18 +1,18 @@
-/* Grid City: a sunny pixel-art city, with square corners and pixel titles. Each machine has its own color. */
+/* Grid City: a quiet riverside in pixel art, with square corners and pixel titles. Each machine has its own color. */
 [data-art="gridCity"] {
   --title-font: var(--font-jersey);
-  --bluebonnet: #ffc640;
-  --bluebonnet-petal: #ffdb70;
-  --paintbrush: #4cc2f7;
-  --paintbrush-petal: #8fe3ff;
-  --sunflower: #ff8270;
-  --sunflower-petal: #ffb09a;
-  --coneflower: #48d6a4;
-  --coneflower-petal: #93f5cb;
-  --primrose: #fc7ccc;
-  --primrose-petal: #ffa6e0;
-  --prickly-pear: #9c86fa;
-  --prickly-pear-petal: #c3b3ff;
+  --bluebonnet: #dcb262;
+  --bluebonnet-petal: #efdca9;
+  --paintbrush: #78afc8;
+  --paintbrush-petal: #bfd9e5;
+  --sunflower: #d98672;
+  --sunflower-petal: #efc4b8;
+  --coneflower: #77b39a;
+  --coneflower-petal: #bfdccf;
+  --primrose: #d68fae;
+  --primrose-petal: #edc8d7;
+  --prickly-pear: #968bc4;
+  --prickly-pear-petal: #cfc9e6;
   --radius-md: 3px;
   --radius-lg: 3px;
   --radius-xl: 4px;
@@ -39,77 +39,77 @@
     width: 4px;
     height: 4px;
     border-radius: 0;
-    background: #ffdb70;
-    box-shadow: 0 0 8px 2px rgb(255 181 46 / 0.7);
+    background: #f6dc9c;
+    box-shadow: 0 0 8px 2px rgb(240 200 130 / 0.5);
   }
 }
-/* This sky is clear behind the title, except on short screens: a thin haze is enough. */
-@media (min-width: 40rem) and (min-height: 780px) and (min-aspect-ratio: 17/10) {
+/* The sky is already plain behind the title, except on short screens. */
+@media (min-height: 780px) {
   [data-art="gridCity"] .sky-veil {
-    opacity: 0.3;
+    display: none;
   }
 }
 [data-art="gridCity"][data-scene="day"] {
-  --page: #e2f1fa;
-  --surface: #ffffff;
-  --sunken: #eef6fc;
-  --ink: #17314f;
-  --ink-soft: #4a6480;
-  --line: #c5dbea;
-  --accent: #0a7a78;
+  --page: #eceef6;
+  --surface: #fefeff;
+  --sunken: #f4f5fa;
+  --ink: #2c3654;
+  --ink-soft: #5a6482;
+  --line: #d5d9e8;
+  --accent: #37708a;
   --on-accent: #ffffff;
-  --sky-ink: #10284a;
-  --shelf: #bcd3ea;
+  --sky-ink: #283250;
+  --shelf: #c9cfe2;
   .sky-veil {
-    --veil: #4cb8f0;
+    --veil: #b5d5e2;
   }
 }
 [data-art="gridCity"][data-scene="sunrise"] {
-  --page: #f3ecfb;
-  --surface: #fffcff;
-  --sunken: #f8f2fd;
-  --ink: #33245c;
-  --ink-soft: #665686;
-  --line: #ddcff0;
-  --accent: #0a7a78;
+  --page: #f3eef6;
+  --surface: #fffdff;
+  --sunken: #f8f5fa;
+  --ink: #3a3352;
+  --ink-soft: #696082;
+  --line: #dfd6e8;
+  --accent: #7a5f96;
   --on-accent: #ffffff;
-  --sky-ink: #231c52;
-  --shelf: #d8c6ec;
+  --sky-ink: #332c4c;
+  --shelf: #d5c9e0;
   .sky-veil {
-    --veil: #8fb0f7;
+    --veil: #d2c5de;
   }
 }
 [data-art="gridCity"][data-scene="sunset"] {
-  --page: #2a1c52;
-  --surface: #3b2968;
-  --sunken: #33225c;
-  --ink: #fff2e6;
-  --ink-soft: #d6bcdc;
-  --line: #573f86;
-  --accent: #ffb648;
-  --on-accent: #2c1850;
+  --page: #3a3452;
+  --surface: #484164;
+  --sunken: #413a5b;
+  --ink: #fbf0e8;
+  --ink-soft: #cfc4d6;
+  --line: #5f577c;
+  --accent: #f0b78c;
+  --on-accent: #2b2340;
   --sky-ink: #ffffff;
-  --shelf: #6a4a94;
-  --sky-shadow: 0 1px 10px rgb(30 14 64 / 0.6);
-  --light: brightness(0.95);
+  --shelf: #6b628a;
+  --sky-shadow: 0 1px 10px rgb(40 28 64 / 0.5);
+  --light: brightness(0.93);
   .sky-veil {
-    --veil: #4f328e;
+    --veil: #6f5c84;
   }
 }
 [data-art="gridCity"][data-scene="night"] {
-  --page: #0d1740;
-  --surface: #18265c;
-  --sunken: #121d4c;
-  --ink: #eef3ff;
-  --ink-soft: #aebce6;
-  --line: #2f4184;
-  --accent: #ffc93f;
-  --on-accent: #2a1c4e;
-  --sky-ink: #f5f8ff;
-  --shelf: #33468c;
-  --sky-shadow: 0 1px 10px rgb(6 12 44 / 0.7);
-  --light: brightness(0.92);
+  --page: #1f2746;
+  --surface: #2b3456;
+  --sunken: #252e4e;
+  --ink: #f0f3fb;
+  --ink-soft: #b3bbd4;
+  --line: #404b72;
+  --accent: #f0cb8a;
+  --on-accent: #22243e;
+  --sky-ink: #fafbff;
+  --shelf: #4a5580;
+  --sky-shadow: 0 1px 10px rgb(12 18 42 / 0.6);
+  --light: brightness(0.84);
   .sky-veil {
-    --veil: #12296b;
+    --veil: #2a3557;
   }
 }
