@@ -95,7 +95,7 @@ the limit is 100 users. Opening it to everyone requires Google's verification.
 Usage is measured with Google Analytics 4, only if `NEXT_PUBLIC_GA_ID` exists when building.
 
 1. In https://analytics.google.com create a property and a **Web** data stream with the site's address.
-2. In that stream, turn **Enhanced measurement off**. The app sends its own page views; with it on they count
+2. In that stream, turn **Enhanced measurement off**. The app reports page changes itself; with it on they count
    twice, and the address of every outside link (Google Calendar events included) would be sent.
 3. Put the measurement ID (`G-XXXXXXXXXX`) in the host's environment variables as `NEXT_PUBLIC_GA_ID` and deploy again.
 4. In **Admin > Custom definitions**, register these dimensions. Without this, the events are counted but their

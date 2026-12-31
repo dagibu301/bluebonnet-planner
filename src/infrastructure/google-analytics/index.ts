@@ -1,4 +1,4 @@
-import type { UsageAnalytics } from "@/domain/analytics";
+import type { UsageAnalytics, UsageProfile } from "@/domain/analytics";
 
 type TagWindow = Window & { dataLayer?: unknown[] } & Record<`ga-disable-${string}`, boolean | undefined>;
 
@@ -19,14 +19,18 @@ function deleteCookies() {
 }
 
 /**
- * Google Analytics 4. The page views are sent from here, so "Enhanced measurement" must be off in the
- * data stream: it would count pages twice and send the address of every outside link, Google events included.
+ * Google Analytics 4. Page changes are sent from here, so "Enhanced measurement" must be off in the
+ * data stream: it would count them twice and send the address of every outside link, Google events included.
+ *
+ * Google always sends the first page view by itself when it starts, even with send_page_view set to false.
+ * So it starts with the first page, once the person and the address are set, and that one is not sent again.
  */
 export function createGoogleAnalytics(id: string, debug = false): UsageAnalytics {
   let allowed = false;
   let started = false;
+  let profile: UsageProfile | null = null;
 
-  const start = () => {
+  const start = (page: Record<string, string>) => {
     started = true;
     gtag("consent", "default", {
       analytics_storage: "granted",
@@ -34,9 +38,10 @@ export function createGoogleAnalytics(id: string, debug = false): UsageAnalytics
       ad_user_data: "denied",
       ad_personalization: "denied",
     });
+    gtag("set", "user_properties", profile);
+    gtag("set", page);
     gtag("js", new Date());
     gtag("config", id, {
-      send_page_view: false,
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
       // Even as false, its mere presence turns on DebugView.
@@ -52,22 +57,23 @@ export function createGoogleAnalytics(id: string, debug = false): UsageAnalytics
     available: true,
     allow(next) {
       (window as unknown as TagWindow)[`ga-disable-${id}`] = !next;
-      if (next && !started) start();
       if (!next && allowed) deleteCookies();
       allowed = next;
     },
-    describe(profile) {
-      if (allowed) gtag("set", "user_properties", profile);
+    describe(next) {
+      profile = next;
+      if (allowed && started) gtag("set", "user_properties", profile);
     },
     page(path) {
       if (!allowed) return;
       // Without the query string. The title is the same in every language.
       const page = { page_location: window.location.origin + path, page_title: path.slice(1) || "home" };
+      if (!started) return start(page);
       gtag("set", page);
       gtag("event", "page_view", page);
     },
     track(event, details) {
-      if (allowed) gtag("event", event, details);
+      if (allowed && started) gtag("event", event, details);
     },
   };
 }

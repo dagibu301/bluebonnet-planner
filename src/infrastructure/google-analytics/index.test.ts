@@ -33,24 +33,31 @@ describe("Google Analytics", () => {
     expect(sent()).toEqual([]);
   });
 
-  it("asks for no advertising before anything else", () => {
-    createGoogleAnalytics(ID).allow(true);
+  it("asks for no advertising before anything else, and knows who and where before starting", () => {
+    const analytics = createGoogleAnalytics(ID);
+    analytics.allow(true);
+    analytics.describe({ art_style: "gionStreet", app_language: "es" });
+    expect(sent()).toEqual([]);
+    analytics.page("/habits");
     expect(sent()[0]).toEqual([
       "consent",
       "default",
       { analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" },
     ]);
-    expect(sent()[2][2]).toMatchObject({ send_page_view: false, allow_google_signals: false });
-    expect(sent()[2][2]).not.toHaveProperty("debug_mode");
+    expect(sent()[1]).toEqual(["set", "user_properties", { art_style: "gionStreet", app_language: "es" }]);
+    expect(sent()[2]).toEqual(["set", { page_location: "https://site.app/habits", page_title: "habits" }]);
+    expect(sent()[4][2]).toMatchObject({ allow_google_signals: false });
+    expect(sent()[4][2]).not.toHaveProperty("debug_mode");
   });
 
-  it("sends pages and events", () => {
+  it("sends events and every page after the first, which Google sends by itself", () => {
     const analytics = createGoogleAnalytics(ID);
     analytics.allow(true);
     analytics.page("/");
+    analytics.page("/goals");
     analytics.track("button_click", { button: "add_habit" });
     expect(sent().filter(([command]) => command === "event")).toEqual([
-      ["event", "page_view", { page_location: "https://site.app/", page_title: "home" }],
+      ["event", "page_view", { page_location: "https://site.app/goals", page_title: "goals" }],
       ["event", "button_click", { button: "add_habit" }],
     ]);
   });
@@ -58,6 +65,7 @@ describe("Google Analytics", () => {
   it("stops when permission is withdrawn, deletes only its cookies and loads once", () => {
     const analytics = createGoogleAnalytics(ID);
     analytics.allow(true);
+    analytics.page("/");
     const before = sent().length;
     analytics.allow(false);
     analytics.track("onboarding_finished", {});
@@ -66,6 +74,7 @@ describe("Google Analytics", () => {
     expect(written.some((c) => c.startsWith("_ga=") && c.endsWith("domain=site.app"))).toBe(true);
     expect(written.some((c) => c.startsWith("theme"))).toBe(false);
     analytics.allow(true);
+    analytics.page("/");
     expect(scripts).toHaveLength(1);
     expect((window as unknown as Record<string, unknown>)[`ga-disable-${ID}`]).toBe(false);
   });
