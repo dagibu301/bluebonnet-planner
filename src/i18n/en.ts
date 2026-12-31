@@ -343,6 +343,9 @@ export const en = {
     download: "Download a copy",
     restore: "Restore a copy",
     erase: "Delete everything",
+    usage: "Share usage statistics",
+    usageText:
+      "Which pages, buttons and styles you use, to improve the app. Never your name or anything you write. Measured with Google Analytics.",
     restoreTitle: "Restore this copy?",
     restoreText: (day: string, h: number, c: number, g: number, b: number, n: number) =>
       `It’s from ${day}. Habits: ${h}. Tasks: ${c}. Goals: ${g}. Books: ${b}. Notes: ${n}. It replaces everything you have now.`,

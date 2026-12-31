@@ -146,6 +146,7 @@ export function HabitEditor({ habit, today, weekStart, order, onSave, onArchive,
         <div className="flex flex-wrap justify-end gap-2">
           {onArchive && (
             <Button
+              data-track="archive_habit"
               className="mr-auto"
               onClick={() => {
                 onArchive();

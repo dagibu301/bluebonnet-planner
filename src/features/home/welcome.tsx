@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { APP_NAME } from "@/app-info";
+import { useAnalytics } from "@/application/analytics";
 import { useSettings } from "@/application/planner-provider";
 import { useI18n } from "@/application/use-i18n";
 import { useHabits } from "@/application/use-habits";
@@ -24,6 +25,7 @@ export function Welcome({ today }: { today: DateKey }) {
   const { t } = useI18n();
   const [, change] = useSettings();
   const habits = useHabits();
+  const { track } = useAnalytics();
   const [name, setName] = useState("");
   const [picked, setPicked] = useState<SeedName[]>([]);
 
@@ -44,6 +46,7 @@ export function Welcome({ today }: { today: DateKey }) {
       }),
     );
     change({ name: name.trim(), onboarded: true });
+    track("onboarding_finished", {});
   };
 
   return (

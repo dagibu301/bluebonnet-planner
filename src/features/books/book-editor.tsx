@@ -91,7 +91,7 @@ export function BookEditor({
         </Field>
         <div className="flex flex-wrap justify-end gap-2">
           {onDelete && (
-            <Button tone="danger" className="mr-auto" onClick={() => { onDelete(); onClose(); }}>
+            <Button tone="danger" data-track="delete_book" className="mr-auto" onClick={() => { onDelete(); onClose(); }}>
               {t.common.remove}
             </Button>
           )}

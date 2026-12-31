@@ -3,6 +3,7 @@
 import { Download, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { APP_NAME } from "@/app-info";
+import { useAnalytics } from "@/application/analytics";
 import { parseBackup, type Backup } from "@/application/backup";
 import { useBackup, useSettings } from "@/application/planner-provider";
 import { useI18n } from "@/application/use-i18n";
@@ -30,6 +31,7 @@ const EMPTY: Omit<Backup, "exportedAt"> = {
 export function SettingsPage() {
   const { t, f } = useI18n();
   const [settings, change] = useSettings();
+  const { available, track } = useAnalytics();
   const backup = useBackup();
   const toast = useToast();
   const file = useRef<HTMLInputElement>(null);
@@ -49,7 +51,8 @@ export function SettingsPage() {
 
   const restore = async (data: Backup, message: string) => {
     try {
-      await backup.restore(data);
+      // Sharing statistics is decided here, not in the copy: restoring an old one must not turn it back on.
+      await backup.restore({ ...data, settings: { ...data.settings, shareUsage: settings.shareUsage } });
       toast(message);
     } catch {
       // The reason was already shown in a toast.
@@ -66,7 +69,10 @@ export function SettingsPage() {
             <Segmented
               label={t.settings.language}
               value={settings.language}
-              onChange={(language) => change({ language })}
+              onChange={(language) => {
+                change({ language });
+                track("language_chosen", { language });
+              }}
               options={LANGUAGES.map((value) => ({ value, label: LANGUAGE_NAMES[value] }))}
             />
           </div>
@@ -86,7 +92,11 @@ export function SettingsPage() {
             />
           </div>
           <Field label={t.settings.scenery}>
-            <select className="field" value={settings.scene} onChange={(e) => change({ scene: e.target.value as Scene | "auto" })}>
+            <select className="field" value={settings.scene} onChange={(e) => {
+              const scene = e.target.value as Scene | "auto";
+              change({ scene });
+              track("scene_chosen", { scene });
+            }}>
               <option value="auto">{t.scenes.auto}</option>
               {SCENES.map((scene) => (
                 <option key={scene} value={scene}>
@@ -108,13 +118,13 @@ export function SettingsPage() {
               {t.settings.dataText}
             </p>
             <div className="flex flex-wrap gap-2">
-              <Button tone="primary" onClick={download}>
+              <Button tone="primary" data-track="download_copy" onClick={download}>
                 <Download size={18} aria-hidden /> {t.settings.download}
               </Button>
-              <Button onClick={() => file.current?.click()}>
+              <Button data-track="restore_copy" onClick={() => file.current?.click()}>
                 <Upload size={18} aria-hidden /> {t.settings.restore}
               </Button>
-              <Button tone="danger" onClick={() => setErasing(true)}>
+              <Button tone="danger" data-track="erase_everything" onClick={() => setErasing(true)}>
                 {t.settings.erase}
               </Button>
             </div>
@@ -132,6 +142,20 @@ export function SettingsPage() {
                 else toast(t.settings.badFile);
               }}
             />
+            {available && (
+              <label className="mt-6 flex cursor-pointer items-start gap-3">
+                <input
+                  type="checkbox"
+                  className="mt-0.5 size-5 shrink-0 accent-(--accent)"
+                  checked={settings.shareUsage}
+                  onChange={(e) => change({ shareUsage: e.target.checked })}
+                />
+                <span>
+                  <span className="block font-semibold">{t.settings.usage}</span>
+                  <span className="block text-sm text-soft">{t.settings.usageText}</span>
+                </span>
+              </label>
+            )}
           </section>
         </div>
       </div>

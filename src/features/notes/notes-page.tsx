@@ -2,6 +2,7 @@
 
 import { ArrowLeft, Pin, Plus, Search, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useAnalytics } from "@/application/analytics";
 import { useNotesData } from "@/application/planner-provider";
 import { useI18n } from "@/application/use-i18n";
 import { useToast } from "@/components/toaster";
@@ -23,6 +24,7 @@ const plain = (text: string) =>
 export function NotesPage() {
   const { t, f } = useI18n();
   const notes = useNotesData();
+  const { track } = useAnalytics();
   const toast = useToast();
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -37,11 +39,12 @@ export function NotesPage() {
   const create = () => {
     const note = newNote();
     notes.save(note);
+    track("item_created", { item: "note" });
     setQuery("");
     setSelectedId(note.id);
   };
   const add = (
-    <Button tone="primary" onClick={create}>
+    <Button tone="primary" data-track="add_note" onClick={create}>
       <Plus size={18} aria-hidden /> {t.notes.add}
     </Button>
   );
@@ -174,11 +177,12 @@ function NoteEditor({
           <ArrowLeft size={20} />
         </IconButton>
         <span className="mr-auto" />
-        <IconButton label={note.pinned ? t.notes.unpin : t.notes.pin} aria-pressed={note.pinned} onClick={onPin}>
+        <IconButton label={note.pinned ? t.notes.unpin : t.notes.pin} aria-pressed={note.pinned} data-track="pin_note" onClick={onPin}>
           <Pin size={18} className={cx(note.pinned && "fill-current text-ink")} />
         </IconButton>
         <IconButton
           label={t.notes.deleteNote}
+          data-track="delete_note"
           onClick={() => {
             pending.current = null;
             onDelete({ ...note, ...draft });

@@ -38,6 +38,7 @@ export function ExternalEventDialog({ entry, onClose }: { entry: CalendarEntry; 
       {event.url && (
         <a
           href={event.url}
+          data-track="open_in_google"
           target="_blank"
           rel="noopener noreferrer"
           className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-4 font-semibold text-on-accent hover:brightness-110"

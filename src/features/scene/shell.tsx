@@ -24,6 +24,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, type ReactNode } from "react";
 import { APP_NAME } from "@/app-info";
+import { useAnalytics } from "@/application/analytics";
 import { useSettings } from "@/application/planner-provider";
 import { useI18n } from "@/application/use-i18n";
 import { useHabits } from "@/application/use-habits";
@@ -182,6 +183,7 @@ const switchGroup = "inline-flex rounded-2xl border border-line bg-surface p-1 t
 /** Picks the time of day, or leaves it to the clock. */
 export function SceneSwitch({ className }: { className?: string }) {
   const { t } = useI18n();
+  const { track } = useAnalytics();
   const [settings, change] = useSettings();
   const option = (value: Scene | "auto", label: string, Icon: typeof Sun) => (
     <button
@@ -190,7 +192,10 @@ export function SceneSwitch({ className }: { className?: string }) {
       aria-pressed={settings.scene === value}
       aria-label={label}
       title={label}
-      onClick={() => change({ scene: value })}
+      onClick={() => {
+        change({ scene: value });
+        track("scene_chosen", { scene: value });
+      }}
       className="grid size-10 place-items-center rounded-xl text-soft hover:text-ink aria-pressed:bg-accent aria-pressed:text-on-accent"
     >
       <Icon size={19} aria-hidden />

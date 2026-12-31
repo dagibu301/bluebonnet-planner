@@ -36,6 +36,7 @@ export function HabitPacket({ habit, index, today, weekStart, onCount }: Props) 
         {/* Shortcut for touch and mouse. Keyboard and screen reader users have the button beside it. */}
         <div
           data-tap={tap ? "" : undefined}
+          data-track={tap && "card_habit"}
           onClick={tap}
           className="flex h-16 w-13 shrink-0 items-end justify-center overflow-hidden rounded-t-(--round-niche) rounded-b-[10px] [transition:background-color_500ms,filter_150ms,scale_150ms] data-tap:cursor-pointer data-tap:hover:brightness-95 data-tap:active:scale-[0.97]"
           style={{ background: `color-mix(in oklab, ${color} ${grown >= 1 ? 62 : 22}%, var(--surface))` }}
@@ -81,6 +82,7 @@ export function HabitPacket({ habit, index, today, weekStart, onCount }: Props) 
           <button
             type="button"
             aria-pressed={done}
+            data-track="card_habit"
             title={done ? t.habits.marked : t.habits.mark}
             onClick={() => onCount(done ? 0 : 1)}
             className="grid size-11 shrink-0 place-items-center rounded-xl border border-line bg-sunken text-soft/55 hover:text-ink aria-pressed:border-transparent aria-pressed:bg-accent aria-pressed:text-on-accent"
@@ -100,6 +102,7 @@ export function HabitPacket({ habit, index, today, weekStart, onCount }: Props) 
               type="button"
               aria-label={t.habits.minus(habit.name)}
               disabled={count === 0}
+              data-track="card_habit_minus"
               onClick={() => onCount(count - 1)}
               className="grid h-6 place-items-center disabled:opacity-35 @min-[330px]:size-11"
             >
@@ -108,6 +111,7 @@ export function HabitPacket({ habit, index, today, weekStart, onCount }: Props) 
             <button
               type="button"
               aria-label={t.habits.plus(habit.name)}
+              data-track="card_habit"
               onClick={() => onCount(count + 1)}
               className="flex h-10 flex-col items-center justify-center text-[13px] leading-none font-semibold tabular-nums @min-[330px]:h-11 @min-[330px]:flex-row-reverse @min-[330px]:gap-3 @min-[330px]:pr-3.5"
             >

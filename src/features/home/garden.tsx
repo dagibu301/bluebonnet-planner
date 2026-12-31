@@ -66,6 +66,7 @@ function GardenPlant({ habit, count, grown, className, onCount }: {
         aria-pressed={single ? done : undefined}
         aria-label={`${habit.name}: ${t.common.of(count, habit.target)}`}
         aria-disabled={done && !single}
+        data-track="scenery_habit"
         onClick={() => {
           if (!done) onCount(count + 1);
           else if (single) onCount(0);

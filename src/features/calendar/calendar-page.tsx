@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight, GripVertical, Plus } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { useSettings } from "@/application/planner-provider";
+import { useAnalytics } from "@/application/analytics";
 import { useExternalEntries } from "@/application/external-calendar";
 import { useCalendar } from "@/application/use-calendar";
 import { useI18n } from "@/application/use-i18n";
@@ -31,7 +32,9 @@ export function CalendarPage() {
   // The chosen view is remembered. Opening a day from the month is just a peek and doesn't change it.
   const [peek, setPeek] = useState<CalendarView | null>(null);
   const view = peek ?? settings.calendarView;
+  const { track } = useAnalytics();
   const setView = (calendarView: CalendarView) => {
+    track("button_click", { button: `calendar_${calendarView}_view` });
     setPeek(null);
     changeSettings({ calendarView });
   };
@@ -93,18 +96,18 @@ export function CalendarPage() {
   return (
     <>
       <PageHeader title={t.nav.calendar}>
-        <Button tone="primary" onClick={() => create(view === "day" ? cursor : today, 9 * 60)}>
+        <Button tone="primary" data-track="add_task" onClick={() => create(view === "day" ? cursor : today, 9 * 60)}>
           <Plus size={18} aria-hidden /> {t.calendar.add}
         </Button>
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-3">
         <h2 className="w-full font-display text-2xl first-letter:uppercase sm:mr-auto sm:w-auto">{title}</h2>
-        <Button onClick={() => setCursor(today)}>{t.common.today}</Button>
-        <IconButton label={t.common.previous} onClick={() => move(-1)}>
+        <Button data-track="calendar_today" onClick={() => setCursor(today)}>{t.common.today}</Button>
+        <IconButton label={t.common.previous} data-track="calendar_previous" onClick={() => move(-1)}>
           <ChevronLeft size={20} />
         </IconButton>
-        <IconButton label={t.common.next} onClick={() => move(1)}>
+        <IconButton label={t.common.next} data-track="calendar_next" onClick={() => move(1)}>
           <ChevronRight size={20} />
         </IconButton>
         <Segmented
@@ -153,7 +156,7 @@ export function CalendarPage() {
                 value={quick}
                 onChange={(e) => setQuick(e.target.value)}
               />
-              <Button type="submit" className="px-3" aria-label={t.common.add}>
+              <Button type="submit" data-track="add_unscheduled_task" className="px-3" aria-label={t.common.add}>
                 <Plus size={18} />
               </Button>
             </form>

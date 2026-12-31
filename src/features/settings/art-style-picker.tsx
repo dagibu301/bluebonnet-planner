@@ -2,6 +2,7 @@
 
 import { Check, Maximize2 } from "lucide-react";
 import { useId, useState } from "react";
+import { useAnalytics } from "@/application/analytics";
 import { useSettings } from "@/application/planner-provider";
 import { useI18n } from "@/application/use-i18n";
 import { Button, Dialog, Segmented } from "@/components/ui";
@@ -16,6 +17,11 @@ export function ArtStylePicker() {
   const scene = useScene();
   const [settings, change] = useSettings();
   const [open, setOpen] = useState<ArtStyle | null>(null);
+  const { track } = useAnalytics();
+  const choose = (artStyle: ArtStyle) => {
+    change({ artStyle });
+    track("style_chosen", { style: artStyle });
+  };
 
   return (
     <fieldset>
@@ -30,7 +36,10 @@ export function ArtStylePicker() {
               type="button"
               aria-label={t.art.expand(t.art[style].name)}
               title={t.art.expand(t.art[style].name)}
-              onClick={() => setOpen(style)}
+              onClick={() => {
+                setOpen(style);
+                track("style_previewed", { style });
+              }}
               className="group relative block aspect-video w-full cursor-zoom-in overflow-hidden"
             >
               <Preview style={style} scene={scene} sizes="(min-width: 36rem) 400px, 100vw" />
@@ -44,7 +53,7 @@ export function ArtStylePicker() {
                 name={name}
                 className="mt-1 size-4 shrink-0 accent-accent outline-none"
                 checked={settings.artStyle === style}
-                onChange={() => change({ artStyle: style })}
+                onChange={() => choose(style)}
               />
               <span>
                 <span className="block font-semibold">{t.art[style].name}</span>
@@ -60,7 +69,7 @@ export function ArtStylePicker() {
           initialScene={scene}
           inUse={settings.artStyle === open}
           onUse={() => {
-            change({ artStyle: open });
+            choose(open);
             setOpen(null);
           }}
           onClose={() => setOpen(null)}

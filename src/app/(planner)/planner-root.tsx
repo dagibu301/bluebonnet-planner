@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, type ReactNode } from "react";
+import { AnalyticsProvider } from "@/application/analytics";
 import { ExternalCalendarProvider } from "@/application/external-calendar";
 import { PlannerProvider } from "@/application/planner-provider";
 import { Toaster, useToast } from "@/components/toaster";
@@ -8,6 +9,7 @@ import { Button } from "@/components/ui";
 import { Shell } from "@/features/scene/shell";
 import { StorageError } from "@/domain/ports";
 import { pageMessages } from "@/i18n";
+import { analytics } from "@/infrastructure/analytics";
 import { externalCalendar } from "@/infrastructure/external-calendar";
 import { createRepositories } from "@/infrastructure/repositories";
 
@@ -44,9 +46,11 @@ function Connected({ children }: { children: ReactNode }) {
         </main>
       )}
     >
-      <ExternalCalendarProvider source={externalCalendar}>
-        <Shell>{children}</Shell>
-      </ExternalCalendarProvider>
+      <AnalyticsProvider analytics={analytics}>
+        <ExternalCalendarProvider source={externalCalendar}>
+          <Shell>{children}</Shell>
+        </ExternalCalendarProvider>
+      </AnalyticsProvider>
     </PlannerProvider>
   );
 }

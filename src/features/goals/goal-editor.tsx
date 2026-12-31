@@ -159,7 +159,7 @@ export function GoalEditor({
         <ColorPicker value={color} onChange={setColor} />
         <div className="flex flex-wrap justify-end gap-2">
           {onDelete && (
-            <Button tone="danger" className="mr-auto" onClick={() => { onDelete(); onClose(); }}>
+            <Button tone="danger" data-track="delete_goal" className="mr-auto" onClick={() => { onDelete(); onClose(); }}>
               {t.common.remove}
             </Button>
           )}

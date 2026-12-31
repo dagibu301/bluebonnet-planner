@@ -12,6 +12,7 @@ export function ConnectGoogle({ children, className }: { children: React.ReactNo
   return (
     <a
       href={connectUrl}
+      data-track="connect_google"
       className={cx(
         "inline-flex min-h-11 items-center justify-center gap-2.5 rounded-xl border border-line bg-surface px-4 text-center font-semibold hover:bg-sunken",
         className,
@@ -64,7 +65,7 @@ export function GoogleSync() {
         <span className="block font-semibold">{t.google.name}</span>
         <span className="text-soft">{text}</span>
       </p>
-      <IconButton label={t.google.syncNow} disabled={syncing} onClick={() => void sync()}>
+      <IconButton label={t.google.syncNow} disabled={syncing} data-track="sync_google" onClick={() => void sync()}>
         <RefreshCw size={18} className={cx(syncing && "animate-spin")} />
       </IconButton>
     </div>

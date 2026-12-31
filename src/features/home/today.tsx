@@ -98,6 +98,7 @@ export function TodayPanel(props: Props) {
         {rows.length > 0 ? (
           <button
             type="button"
+            data-track={expanded ? "today_fold" : "today_open"}
             aria-expanded={expanded}
             aria-controls={listId}
             title={expanded ? t.home.fold : t.home.unfold}
@@ -110,7 +111,7 @@ export function TodayPanel(props: Props) {
         ) : (
           <>
             <p className="flex min-h-11 flex-1 items-center gap-3 pl-4">{title}</p>
-            <IconButton label={t.home.addToday} onClick={add}>
+            <IconButton label={t.home.addToday} data-track="add_task_today" onClick={add}>
               <Plus size={20} />
             </IconButton>
           </>
@@ -143,11 +144,11 @@ export function TodayPanel(props: Props) {
             ))}
           </ul>
           <div className="mx-4 flex items-center justify-between border-t border-line text-[15px] font-semibold text-soft low:hidden">
-            <button type="button" onClick={add} className="flex min-h-10 items-center gap-1.5 rounded-lg hover:text-ink">
+            <button type="button" data-track="add_task_today" onClick={add} className="flex min-h-10 items-center gap-1.5 rounded-lg hover:text-ink">
               <Plus size={17} aria-hidden /> {t.home.addTask}
             </button>
             {rows.length > 3 && (
-              <a href="#today" className="rounded-lg py-2 underline decoration-line decoration-2 underline-offset-4 hover:text-ink">
+              <a href="#today" data-track="today_see_all" className="rounded-lg py-2 underline decoration-line decoration-2 underline-offset-4 hover:text-ink">
                 {t.home.seeAll(items.length)}
               </a>
             )}
@@ -198,7 +199,7 @@ export function Agenda(props: Props) {
             </div>
           );
         })}
-        <button type="button" onClick={add} className="flex min-h-13 w-full items-center gap-3 font-semibold text-soft hover:text-ink">
+        <button type="button" data-track="add_task_today" onClick={add} className="flex min-h-13 w-full items-center gap-3 font-semibold text-soft hover:text-ink">
           <Plus size={20} aria-hidden /> {t.home.addToday}
         </button>
       </div>

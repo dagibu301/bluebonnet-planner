@@ -2,14 +2,15 @@
 
 import { Plus } from "lucide-react";
 import { useState, type CSSProperties, type FormEvent } from "react";
-import { useBooksData, useNotesData, useSettings } from "@/application/planner-provider";
+import { useAnalytics } from "@/application/analytics";
+import { useNotesData, useSettings } from "@/application/planner-provider";
+import { useBooks } from "@/application/use-books";
 import { useCalendar } from "@/application/use-calendar";
 import { useHabits } from "@/application/use-habits";
 import { useI18n } from "@/application/use-i18n";
 import { useNow } from "@/application/use-now";
 import { useToast } from "@/components/toaster";
 import { Button, Empty, Meter, Segmented } from "@/components/ui";
-import { moveBookmark } from "@/domain/books";
 import { partOfDay, toDateKey } from "@/domain/dates";
 import { countsToday, inBloom, isDue } from "@/domain/habits";
 import { ReadingCard } from "@/features/books/reading-card";
@@ -83,7 +84,7 @@ export function Home() {
             <Empty
               title={habits.active.length > 0 ? t.home.noneToday : t.home.first}
               action={
-                <Button tone="primary" onClick={() => setPlanting(true)}>
+                <Button tone="primary" data-track="add_habit" onClick={() => setPlanting(true)}>
                   <Plus size={18} aria-hidden /> {t.habits.plant}
                 </Button>
               }
@@ -117,7 +118,7 @@ export function Home() {
 
 function Reading({ today }: { today: string }) {
   const { t } = useI18n();
-  const books = useBooksData();
+  const books = useBooks();
   const book = books.items.find((b) => b.status === "reading");
   return (
     <section className="min-w-0">
@@ -128,7 +129,7 @@ function Reading({ today }: { today: string }) {
         <ReadingCard
           key={book.id}
           book={book}
-          onMove={(page) => books.update(book.id, (b) => moveBookmark(b, page, today))}
+          onMove={(page) => books.move(book, page, today)}
         />
       ) : (
         <p className="text-soft">{t.home.noBook}</p>
@@ -170,6 +171,7 @@ function Capture() {
   const { t } = useI18n();
   const calendar = useCalendar();
   const notes = useNotesData();
+  const { track } = useAnalytics();
   const toast = useToast();
   const [kind, setKind] = useState<"nota" | "unread">("unread");
   const [text, setText] = useState("");
@@ -179,6 +181,7 @@ function Capture() {
     if (!value) return;
     if (kind === "nota") {
       notes.save(newNote({ body: value }));
+      track("item_created", { item: "note" });
       toast(t.home.savedNote);
     } else {
       calendar.save(newItem({ title: value.replace(/\s+/g, " ").slice(0, 140) }));
@@ -211,7 +214,7 @@ function Capture() {
               { value: "nota", label: t.home.note },
             ]}
           />
-          <Button type="submit" tone="primary" disabled={!text.trim()}>
+          <Button type="submit" tone="primary" data-track="quick_capture" disabled={!text.trim()}>
             {t.common.save}
           </Button>
         </div>

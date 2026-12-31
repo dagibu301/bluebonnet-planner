@@ -241,7 +241,7 @@ export function ItemEditor({
         ) : (
           <div className="flex flex-wrap justify-end gap-2">
             {!isNew && (
-              <Button tone="danger" className="mr-auto" onClick={() => (item.series ? setRemoving(true) : erase("one"))}>
+              <Button tone="danger" data-track="delete_task" className="mr-auto" onClick={() => (item.series ? setRemoving(true) : erase("one"))}>
                 {t.common.remove}
               </Button>
             )}

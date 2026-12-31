@@ -2,6 +2,7 @@
 
 import { Pencil, Plus } from "lucide-react";
 import { useState } from "react";
+import { useAnalytics } from "@/application/analytics";
 import { useBooksData, useGoalsData } from "@/application/planner-provider";
 import { useHabits } from "@/application/use-habits";
 import { useI18n } from "@/application/use-i18n";
@@ -17,6 +18,7 @@ import { GoalEditor } from "./goal-editor";
 
 export function useGoals() {
   const goals = useGoalsData();
+  const { track } = useAnalytics();
   const habits = useHabits();
   const { items: books } = useBooksData();
   const context = { habits: habits.all, habitLogs: habits.logs, books };
@@ -25,6 +27,12 @@ export function useGoals() {
     .sort((a, b) => (a.goal.due ?? "9999").localeCompare(b.goal.due ?? "9999"));
   return {
     ...goals,
+    save: (goal: Goal) => {
+      if (!goals.items.some((g) => g.id === goal.id)) track("item_created", { item: "goal" });
+      goals.save(goal);
+    },
+    /** Puts back one that was just deleted. */
+    restore: goals.save,
     habits: habits.all,
     active: list.filter((g) => g.progress.ratio < 1),
     achieved: list.filter((g) => g.progress.ratio >= 1),
@@ -38,7 +46,7 @@ export function GoalsPage() {
   const today = toDateKey(useNow());
   const [editing, setEditing] = useState<Goal | "new" | null>(null);
   const add = (
-    <Button tone="primary" onClick={() => setEditing("new")}>
+    <Button tone="primary" data-track="add_goal" onClick={() => setEditing("new")}>
       <Plus size={18} aria-hidden /> {t.goals.add}
     </Button>
   );
@@ -83,7 +91,7 @@ export function GoalsPage() {
               ? undefined
               : () => {
                   goals.remove(editing.id);
-                  toast(t.goals.deleted, { label: t.common.undo, run: () => goals.save(editing) });
+                  toast(t.goals.deleted, { label: t.common.undo, run: () => goals.restore(editing) });
                 }
           }
           onClose={() => setEditing(null)}
@@ -141,7 +149,7 @@ function GoalCard({
     <article className="card mb-5 break-inside-avoid p-5">
       <div className="flex items-start justify-between gap-2">
         <h3 className="font-display text-2xl leading-tight break-words">{goal.title}</h3>
-        <IconButton label={t.common.edit(goal.title)} onClick={onEdit} className="-mt-1.5 -mr-2">
+        <IconButton label={t.common.edit(goal.title)} data-track="edit_goal" onClick={onEdit} className="-mt-1.5 -mr-2">
           <Pencil size={17} />
         </IconButton>
       </div>
@@ -179,11 +187,11 @@ function GoalCard({
       {measure.kind === "count" &&
         (measure.source.type === "manual" ? (
           <div className="mt-4 flex gap-2">
-            <Button onClick={() => add(-step)} disabled={progress.current === 0} aria-label={t.goals.subtract(f.number(step), goal.title)}>
+            <Button data-track="goal_subtract" onClick={() => add(-step)} disabled={progress.current === 0} aria-label={t.goals.subtract(f.number(step), goal.title)}>
               −{f.number(step)}
             </Button>
             {[step, step * 5].map((amount) => (
-              <Button key={amount} onClick={() => add(amount)} aria-label={t.goals.sum(f.number(amount), goal.title)}>
+              <Button key={amount} data-track="goal_add" onClick={() => add(amount)} aria-label={t.goals.sum(f.number(amount), goal.title)}>
                 +{f.number(amount)}
               </Button>
             ))}

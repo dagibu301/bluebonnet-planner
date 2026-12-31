@@ -11,6 +11,7 @@ import {
   type Changes,
   type Scope,
 } from "@/domain/repeat";
+import { useAnalytics } from "./analytics";
 import { useCalendarData } from "./planner-provider";
 
 const newId = () => crypto.randomUUID();
@@ -18,6 +19,7 @@ const newId = () => crypto.randomUUID();
 /** Tasks as they are shown: repeating ones are already split by day. */
 export function useCalendar() {
   const { items, save, remove } = useCalendarData();
+  const { track } = useAnalytics();
   const seriesOf = (entry: CalendarEntry) =>
     entry.series && items.find((item) => item.id === entry.series?.id);
 
@@ -38,9 +40,16 @@ export function useCalendar() {
     between: (from: DateKey, to: DateKey) => entriesBetween(items, from, to),
     save(entry: CalendarEntry, scope: Scope = "one") {
       const series = seriesOf(entry);
+      const before =
+        series && entry.series
+          ? entriesBetween(items, entry.series.date, entry.series.date).find((item) => item.id === entry.id)
+          : items.find((item) => item.id === entry.id);
+      if (!before && !series) track("item_created", { item: "task" });
+      if (entry.done && !before?.done) track("item_completed", { item: "task" });
       return apply(series ? changeEntry(series, entry, scope, newId()) : { save: [tidy(entry)], remove: [] });
     },
     setDone(entry: CalendarEntry, done: boolean) {
+      if (done) track("item_completed", { item: "task" });
       const series = seriesOf(entry);
       return apply(
         series && entry.series ? setDone(series, entry.series.date, done) : { save: [{ ...entry, done }], remove: [] },

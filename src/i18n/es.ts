@@ -344,6 +344,9 @@ export const es: Messages = {
     download: "Descargar copia",
     restore: "Restaurar copia",
     erase: "Borrar todo",
+    usage: "Compartir estadísticas de uso",
+    usageText:
+      "Qué páginas, botones y estilos usas, para mejorar la app. Nunca tu nombre ni lo que escribes. Se mide con Google Analytics.",
     restoreTitle: "¿Restaurar esta copia?",
     restoreText: (day, h, c, g, b, n) =>
       `Es del ${day}. Hábitos: ${h}. Pendientes: ${c}. Metas: ${g}. Libros: ${b}. Notas: ${n}. Reemplaza todo lo que tienes ahora.`,

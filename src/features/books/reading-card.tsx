@@ -27,7 +27,7 @@ export function ReadingCard({
   return (
     <article className="flex gap-5">
       {onOpen ? (
-        <button type="button" onClick={onOpen} aria-label={t.common.edit(book.title)} className="shrink-0 self-start text-left">
+        <button type="button" data-track="edit_book" onClick={onOpen} aria-label={t.common.edit(book.title)} className="shrink-0 self-start text-left">
           <BookCover book={book} className="w-28 sm:w-32" />
         </button>
       ) : (
@@ -53,8 +53,8 @@ export function ReadingCard({
           className="h-11 w-full cursor-grab accent-(--accent) active:cursor-grabbing"
         />
         <div className="flex flex-wrap gap-2">
-          <Button onClick={() => onMove(book.page + 10)}>{t.books.plusTen}</Button>
-          <Button onClick={() => onMove(book.pages)}>{t.books.finish}</Button>
+          <Button data-track="book_plus_ten" onClick={() => onMove(book.page + 10)}>{t.books.plusTen}</Button>
+          <Button data-track="book_finish" onClick={() => onMove(book.pages)}>{t.books.finish}</Button>
         </div>
       </div>
     </article>

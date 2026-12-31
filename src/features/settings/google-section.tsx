@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useAnalytics } from "@/application/analytics";
 import { useExternalCalendar } from "@/application/external-calendar";
 import { useSettings } from "@/application/planner-provider";
 import { useI18n } from "@/application/use-i18n";
@@ -12,6 +13,7 @@ export function GoogleSection() {
   const { t } = useI18n();
   const toast = useToast();
   const [, change] = useSettings();
+  const { track } = useAnalytics();
   const google = useExternalCalendar();
   const syncText = useSyncText();
 
@@ -21,8 +23,11 @@ export function GoogleSection() {
     if (!result) return;
     window.history.replaceState(null, "", window.location.pathname);
     const { results } = t.google;
-    toast(results[result as keyof typeof results] ?? results.failed);
-  }, [t, toast]);
+    // It comes from the address bar, so only the known ones count.
+    const known = Object.hasOwn(results, result) ? (result as keyof typeof results) : "failed";
+    toast(results[known]);
+    track("google_connect_result", { result: known });
+  }, [t, toast, track]);
 
   if (google.status === "loading" && !google.offline) return null;
   const toggle = (id: string) => {
@@ -55,9 +60,10 @@ export function GoogleSection() {
             ))}
           </fieldset>
           <div className="flex flex-wrap items-center gap-2">
-            <Button disabled={google.syncing} onClick={() => void google.sync()}>{t.google.syncNow}</Button>
+            <Button disabled={google.syncing} data-track="sync_google" onClick={() => void google.sync()}>{t.google.syncNow}</Button>
             <Button
               tone="danger"
+              data-track="disconnect_google"
               onClick={() => google.disconnect().then(() => toast(t.google.disconnected), () => toast(t.google.offline))}
             >
               {t.google.disconnect}

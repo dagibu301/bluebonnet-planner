@@ -37,7 +37,7 @@ export function HabitsPage() {
   const archived = habits.all.filter((h) => h.archived);
   const nextOrder = Math.max(-1, ...habits.all.map((h) => h.order)) + 1;
   const plant = (
-    <Button tone="primary" onClick={() => setEditing("new")}>
+    <Button tone="primary" data-track="add_habit" onClick={() => setEditing("new")}>
       <Plus size={18} aria-hidden /> {t.habits.plant}
     </Button>
   );
@@ -56,11 +56,11 @@ export function HabitsPage() {
             <h2 className="mr-auto font-display text-xl">
               {offset === 0 ? t.habits.week : t.habits.range(f.shortDate(week[0]), f.shortDate(week[6]))}
             </h2>
-            {offset !== 0 && <Button onClick={() => setOffset(0)}>{t.common.today}</Button>}
-            <IconButton label={t.habits.previousWeek} onClick={() => setOffset(offset - 1)}>
+            {offset !== 0 && <Button data-track="habits_today" onClick={() => setOffset(0)}>{t.common.today}</Button>}
+            <IconButton label={t.habits.previousWeek} data-track="habits_previous_week" onClick={() => setOffset(offset - 1)}>
               <ChevronLeft size={20} />
             </IconButton>
-            <IconButton label={t.habits.nextWeek} disabled={offset === 0} onClick={() => setOffset(offset + 1)}>
+            <IconButton label={t.habits.nextWeek} disabled={offset === 0} data-track="habits_next_week" onClick={() => setOffset(offset + 1)}>
               <ChevronRight size={20} />
             </IconButton>
           </div>
@@ -124,6 +124,7 @@ export function HabitsPage() {
                             type="button"
                             disabled={day > today}
                             aria-pressed={done}
+                            data-track="table_habit"
                             aria-label={`${habit.name}, ${f.longDate(day)}`}
                             onClick={() => habits.toggle(habit, day)}
                             className={cx(
@@ -145,7 +146,7 @@ export function HabitsPage() {
                       </span>
                     </td>
                     <td className="pr-2">
-                      <IconButton label={t.common.edit(habit.name)} onClick={() => setEditing(habit)}>
+                      <IconButton label={t.common.edit(habit.name)} data-track="edit_habit" onClick={() => setEditing(habit)}>
                         <Pencil size={17} />
                       </IconButton>
                     </td>
@@ -166,7 +167,7 @@ export function HabitsPage() {
             {archived.map((habit) => (
               <li key={habit.id} className="card flex flex-wrap items-center gap-2 p-2 pl-5">
                 <span className="mr-auto font-semibold">{habit.name}</span>
-                <Button onClick={() => habits.update(habit.id, (h) => ({ ...h, archived: false }))}>
+                <Button data-track="unarchive_habit" onClick={() => habits.update(habit.id, (h) => ({ ...h, archived: false }))}>
                   {t.habits.restore}
                 </Button>
                 <Button tone="danger" onClick={() => setDeleting(habit)}>
@@ -207,6 +208,7 @@ export function HabitsPage() {
             <Button onClick={() => setDeleting(null)}>{t.common.cancel}</Button>
             <Button
               tone="danger"
+              data-track="delete_habit"
               onClick={() => {
                 habits.removeForever(deleting);
                 setDeleting(null);

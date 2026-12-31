@@ -2,12 +2,11 @@
 
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { useBooksData } from "@/application/planner-provider";
+import { useBooks } from "@/application/use-books";
 import { useI18n } from "@/application/use-i18n";
 import { useNow } from "@/application/use-now";
 import { useToast } from "@/components/toaster";
 import { Button, Empty } from "@/components/ui";
-import { moveBookmark } from "@/domain/books";
 import { toDateKey } from "@/domain/dates";
 import type { Book } from "@/domain/entities";
 import { PageHeader } from "@/features/scene/shell";
@@ -17,7 +16,7 @@ import { ReadingCard } from "./reading-card";
 
 export function BooksPage() {
   const { t } = useI18n();
-  const books = useBooksData();
+  const books = useBooks();
   const toast = useToast();
   const today = toDateKey(useNow());
   const [editing, setEditing] = useState<Book | "new" | null>(null);
@@ -30,7 +29,7 @@ export function BooksPage() {
   const thisYear = finished.filter((b) => b.finishedOn?.startsWith(year)).length;
 
   const add = (
-    <Button tone="primary" onClick={() => setEditing("new")}>
+    <Button tone="primary" data-track="add_book" onClick={() => setEditing("new")}>
       <Plus size={18} aria-hidden /> {t.books.add}
     </Button>
   );
@@ -55,7 +54,7 @@ export function BooksPage() {
                     key={book.id}
                     book={book}
                     onOpen={() => setEditing(book)}
-                    onMove={(page) => books.update(book.id, (b) => moveBookmark(b, page, today))}
+                    onMove={(page) => books.move(book, page, today)}
                   />
                 ))}
               </div>
@@ -82,7 +81,7 @@ export function BooksPage() {
               ? undefined
               : () => {
                   books.remove(editing.id);
-                  toast(t.books.deleted, { label: t.common.undo, run: () => books.save(editing) });
+                  toast(t.books.deleted, { label: t.common.undo, run: () => books.restore(editing) });
                 }
           }
           onClose={() => setEditing(null)}
