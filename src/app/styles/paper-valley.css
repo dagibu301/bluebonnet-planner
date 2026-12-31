@@ -1,18 +1,18 @@
 /* Paper Valley: sheets of cut paper with real shadows, a torn edge and rounded titles. */
 [data-art="paperValley"] {
   --title-font: var(--font-fredoka);
-  --bluebonnet: #6d8bf5;
-  --bluebonnet-petal: #b9c8ff;
-  --paintbrush: #ff7a3d;
-  --paintbrush-petal: #ffb48a;
-  --sunflower: #ffc42e;
-  --sunflower-petal: #ffe08a;
-  --coneflower: #b07bf0;
-  --coneflower-petal: #d9bfff;
-  --primrose: #ff7fb0;
-  --primrose-petal: #ffc0d8;
-  --prickly-pear: #3dbb7a;
-  --prickly-pear-petal: #a5e6c2;
+  --bluebonnet: #6f8fcb;
+  --bluebonnet-petal: #bccbe8;
+  --paintbrush: #cf6f60;
+  --paintbrush-petal: #ecc0b8;
+  --sunflower: #dcae55;
+  --sunflower-petal: #f0dba8;
+  --coneflower: #9684c2;
+  --coneflower-petal: #cfc5e4;
+  --primrose: #dc8fa8;
+  --primrose-petal: #f1cbd6;
+  --prickly-pear: #6fa57f;
+  --prickly-pear-petal: #bfdac6;
   --round-card: 14px;
   --round-niche: 10px;
   --plant-shadow: 0 2px 3px rgb(10 20 50 / 0.25);
@@ -50,66 +50,66 @@
   }
 }
 [data-art="paperValley"][data-scene="day"] {
-  --page: #eaf4fb;
-  --surface: #ffffff;
-  --sunken: #f1f7fc;
-  --ink: #1f2a5a;
-  --ink-soft: #525d8a;
-  --line: #d3e1ef;
-  --accent: #4a4fc4;
+  --page: #ecf2ee;
+  --surface: #fffffd;
+  --sunken: #f4f8f5;
+  --ink: #2c4340;
+  --ink-soft: #56706a;
+  --line: #d2dfd7;
+  --accent: #3f6b5e;
   --on-accent: #ffffff;
-  --sky-ink: #14244f;
-  --shelf: #c3d3ee;
+  --sky-ink: #23403c;
+  --shelf: #c3d3ca;
   .sky-veil {
-    --veil: #5fc0e8;
+    --veil: #d6e4e6;
   }
 }
 [data-art="paperValley"][data-scene="sunrise"] {
-  --page: #f8eef8;
-  --surface: #fffdff;
-  --sunken: #faf3fa;
-  --ink: #3a2360;
-  --ink-soft: #6d5590;
-  --line: #e8d6ea;
-  --accent: #7a48bd;
+  --page: #f5eff0;
+  --surface: #fffdfc;
+  --sunken: #f9f5f5;
+  --ink: #41364a;
+  --ink-soft: #6f6278;
+  --line: #e3d7db;
+  --accent: #7d5675;
   --on-accent: #ffffff;
-  --sky-ink: #2c1c58;
-  --shelf: #dcc4e6;
+  --sky-ink: #382d46;
+  --shelf: #dacbd2;
   .sky-veil {
-    --veil: #cdaeea;
+    --veil: #ecdcdd;
   }
 }
 [data-art="paperValley"][data-scene="sunset"] {
-  --page: #1f2c56;
-  --surface: #2d3b6c;
-  --sunken: #263360;
-  --ink: #fff1e4;
-  --ink-soft: #c9c6e2;
-  --line: #43528a;
-  --accent: #ffb45c;
-  --on-accent: #3a1c40;
+  --page: #3f3b56;
+  --surface: #4d4866;
+  --sunken: #46415e;
+  --ink: #fdf0e6;
+  --ink-soft: #d3c6d4;
+  --line: #686080;
+  --accent: #efb184;
+  --on-accent: #30233c;
   --sky-ink: #ffffff;
-  --shelf: #5a5a98;
-  --sky-shadow: 0 2px 0 rgb(70 20 80 / 0.55);
+  --shelf: #746a8a;
+  --sky-shadow: 0 2px 0 rgb(50 34 70 / 0.45);
   --light: brightness(0.97);
   .sky-veil {
-    --veil: #a0458f;
+    --veil: #6f5e80;
   }
 }
 [data-art="paperValley"][data-scene="night"] {
-  --page: #10274a;
-  --surface: #1b365f;
-  --sunken: #162e54;
-  --ink: #eef4ff;
-  --ink-soft: #aebfe0;
-  --line: #305080;
-  --accent: #ffd76a;
-  --on-accent: #1c2648;
-  --sky-ink: #f6f9ff;
-  --shelf: #365a8c;
-  --sky-shadow: 0 2px 0 rgb(8 14 50 / 0.6);
+  --page: #1f2c40;
+  --surface: #2b394f;
+  --sunken: #253347;
+  --ink: #eef3f8;
+  --ink-soft: #b1bfce;
+  --line: #3f5168;
+  --accent: #e6cf98;
+  --on-accent: #1f2a3a;
+  --sky-ink: #f6f9fd;
+  --shelf: #485971;
+  --sky-shadow: 0 2px 0 rgb(10 16 34 / 0.55);
   --light: brightness(0.93);
   .sky-veil {
-    --veil: #26398a;
+    --veil: #28334f;
   }
 }
