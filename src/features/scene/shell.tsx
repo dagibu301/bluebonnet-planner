@@ -53,6 +53,18 @@ const SCENE_ICONS: Record<Scene, typeof Sun> = {
   night: Moon,
 };
 
+/**
+ * Hovering paints each icon in its own color. Only the shape that reads as solid is filled, not the rays or the hands:
+ * M16 is how the half sun starts in both of its icons.
+ */
+const SCENE_FILLS: Record<Scene | "auto", string> = {
+  auto: "group-hover:[&_circle]:fill-[#64a9c8]",
+  sunrise: "group-hover:[&_path[d^=M16]]:fill-[#ffb3a0]",
+  day: "group-hover:[&_circle]:fill-[#ffd95a]",
+  sunset: "group-hover:[&_path[d^=M16]]:fill-[#ff9d5c]",
+  night: "group-hover:[&_path]:fill-[#b7bff2]",
+};
+
 /** Habits are flowers in the meadows; the other styles have their own icon. */
 const HABIT_ICONS: Partial<Record<ArtStyle, typeof Sun>> = { gridCity: Bot, paperValley: Origami, deepReef: Fish, littleCosmos: Orbit, lanternAlley: Store, gionStreet: MountainSnow };
 const linkIcon = (link: (typeof LINKS)[number], style: ArtStyle) =>
@@ -152,9 +164,12 @@ export function Shell({ children }: { children: ReactNode }) {
               aria-label={t.nav.settings}
               title={t.nav.settings}
               aria-current={pathname === "/settings" ? "page" : undefined}
-              className="grid size-11 place-items-center rounded-2xl border border-line bg-surface text-ink hover:bg-sunken aria-[current=page]:bg-accent aria-[current=page]:text-on-accent"
+              className="group grid size-11 place-items-center rounded-2xl border border-line bg-surface text-ink hover:bg-sunken aria-[current=page]:bg-accent aria-[current=page]:text-on-accent"
             >
-              <Settings size={20} />
+              <Settings
+                size={20}
+                className={cx(pathname !== "/settings" && "group-hover:[&_circle]:fill-surface group-hover:[&_path]:fill-[#a9d3b4]")}
+              />
             </Link>
           </div>
         </div>
@@ -228,9 +243,9 @@ export function SceneSwitch({ className }: { className?: string }) {
         change({ scene: value });
         track("scene_chosen", { scene: value });
       }}
-      className="grid size-10 place-items-center rounded-xl text-soft hover:text-ink aria-pressed:bg-accent aria-pressed:text-on-accent"
+      className="group grid size-10 place-items-center rounded-xl text-soft hover:text-ink aria-pressed:bg-accent aria-pressed:text-on-accent"
     >
-      <Icon size={19} aria-hidden />
+      <Icon size={19} aria-hidden className={cx(settings.scene !== value && SCENE_FILLS[value])} />
     </button>
   );
   return (
