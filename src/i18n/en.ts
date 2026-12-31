@@ -12,6 +12,10 @@ export const en = {
     books: "Books",
     notes: "Notes",
     settings: "Settings",
+    support: "Buy me a coffee",
+  },
+  footer: {
+    rights: (year: number, maker: string) => `© ${year} ${maker}. All rights reserved.`,
   },
   common: {
     save: "Save",

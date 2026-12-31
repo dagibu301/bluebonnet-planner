@@ -14,6 +14,10 @@ export const es: Messages = {
     books: "Libros",
     notes: "Notas",
     settings: "Ajustes",
+    support: "Invítame un café",
+  },
+  footer: {
+    rights: (year, maker) => `© ${year} ${maker}. Todos los derechos reservados.`,
   },
   common: {
     save: "Guardar",

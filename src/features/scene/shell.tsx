@@ -5,6 +5,7 @@ import {
   Bot,
   CalendarDays,
   Clock,
+  Coffee,
   Fish,
   Flower2,
   House,
@@ -23,7 +24,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, type ReactNode } from "react";
-import { APP_NAME } from "@/app-info";
+import { APP_NAME, MAKER, SUPPORT_URL } from "@/app-info";
 import { useAnalytics } from "@/application/analytics";
 import { useSettings } from "@/application/planner-provider";
 import { useI18n } from "@/application/use-i18n";
@@ -57,6 +58,9 @@ const HABIT_ICONS: Partial<Record<ArtStyle, typeof Sun>> = { gridCity: Bot, pape
 const linkIcon = (link: (typeof LINKS)[number], style: ArtStyle) =>
   (link.key === "habits" && HABIT_ICONS[style]) || link.icon;
 
+/** Same yellow in every style and time of day, so the cup is easy to recognize. */
+const CUP = "fill-[#ffd95a]";
+
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { t, language } = useI18n();
@@ -80,7 +84,7 @@ export function Shell({ children }: { children: ReactNode }) {
   }, [language]);
 
   return (
-    <div className="frame relative">
+    <div className="frame relative flex min-h-dvh flex-col">
       <a
         href="#content"
         className="absolute top-2 left-2 z-50 -translate-y-20 rounded-xl bg-surface px-4 py-3 font-semibold focus:translate-y-0"
@@ -133,21 +137,51 @@ export function Shell({ children }: { children: ReactNode }) {
               ))}
             </ul>
           </nav>
-          <Link
-            href="/settings"
-            aria-label={t.nav.settings}
-            title={t.nav.settings}
-            aria-current={pathname === "/settings" ? "page" : undefined}
-            className="ml-auto grid size-11 place-items-center rounded-2xl border border-line bg-surface text-ink hover:bg-sunken aria-[current=page]:bg-accent aria-[current=page]:text-on-accent md:ml-0"
-          >
-            <Settings size={20} />
-          </Link>
+          <div className="ml-auto flex gap-2 md:ml-0">
+            <a
+              href={SUPPORT_URL}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={t.nav.support}
+              title={t.nav.support}
+              data-track="support_header"
+              className="grid size-11 place-items-center rounded-2xl border border-line bg-surface text-ink hover:bg-sunken"
+            >
+              <Coffee size={20} className={CUP} />
+            </a>
+            <Link
+              href="/settings"
+              aria-label={t.nav.settings}
+              title={t.nav.settings}
+              aria-current={pathname === "/settings" ? "page" : undefined}
+              className="grid size-11 place-items-center rounded-2xl border border-line bg-surface text-ink hover:bg-sunken aria-[current=page]:bg-accent aria-[current=page]:text-on-accent"
+            >
+              <Settings size={20} />
+            </Link>
+          </div>
         </div>
       </header>
 
-      <main id="content" className="relative z-10 px-4 pb-32 sm:px-8 md:pb-16">
+      <main id="content" className="relative z-10 flex-1 px-4 sm:px-8">
         <div className="mx-auto max-w-[1240px]">{children}</div>
       </main>
+
+      {/* On phones it ends above the fixed navigation. */}
+      <footer className="relative z-10 mt-16 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-8 md:pb-6">
+        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-6 border-t border-line pt-4 text-sm text-soft">
+          <p>{t.footer.rights(now.getFullYear(), MAKER)}</p>
+          <a
+            href={SUPPORT_URL}
+            target="_blank"
+            rel="noreferrer"
+            data-track="support_footer"
+            className="inline-flex min-h-11 items-center gap-2 font-semibold hover:text-ink"
+          >
+            <Coffee size={18} aria-hidden className={CUP} />
+            {t.nav.support}
+          </a>
+        </div>
+      </footer>
 
       <nav
         aria-label={t.nav.main}

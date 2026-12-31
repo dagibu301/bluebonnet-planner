@@ -135,6 +135,11 @@ and, with write access, create the custom dimensions. Its README has the current
 - Texts are in `src/i18n/en.ts` and `src/i18n/es.ts`. If one is missing in Spanish, TypeScript flags it.
 - The app's name is only in `src/app-info.ts`.
 
+## Tips
+
+The coffee cup in the header and the footer opens the Buy Me a Coffee page. The address and the name in the footer
+are in `src/app-info.ts`. It is only a link: nothing in the app depends on it.
+
 ## Illustrations
 
 Styles are chosen in Settings. In some of them habits aren't plants. Each folder in `public/art` has the same files:
