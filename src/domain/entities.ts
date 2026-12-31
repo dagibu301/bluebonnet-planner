@@ -154,8 +154,8 @@ export const settingsSchema = z.object({
   googleCalendars: z.array(z.string()).nullable(),
   /** Whether the "Today" panel over the scenery is open; null = wherever it fits. */
   todayOpen: z.boolean().nullable(),
-  /** Whether usage statistics are sent. */
-  shareUsage: z.boolean(),
+  /** Whether usage statistics are sent; null = not decided (see usage.ts). */
+  shareUsage: z.boolean().nullable(),
   onboarded: z.boolean(),
 });
 export type Settings = z.infer<typeof settingsSchema>;
@@ -169,6 +169,6 @@ export const DEFAULT_SETTINGS: Settings = {
   calendarView: "month",
   googleCalendars: null,
   todayOpen: null,
-  shareUsage: true,
+  shareUsage: null,
   onboarded: false,
 };

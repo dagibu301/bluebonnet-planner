@@ -121,11 +121,14 @@ Screens never touch `localStorage`: ESLint reports an error if they try.
 - The privacy policy and the terms are in `src/i18n/legal`. They describe what the code does, so update both languages
   and the date if that changes.
 
-### Before opening it to everyone
+### The public pages
 
-- Remove `robots` from `src/app/layout.tsx`: today it asks search engines not to list the app.
-- If it is offered in Europe, ask for consent before measuring: today statistics are on until someone turns them off
-  (`shareUsage` in `src/domain/entities.ts`).
+- Newcomers see the landing page at `/` (`/es` in Spanish); whoever already has a planner goes straight in. Its texts
+  are in `src/i18n/landing` and its pictures in `public/landing`. The server draws it whole, so search engines and
+  assistants can read it.
+- Only the landing page, the privacy policy and the terms are listed (`src/app/robots.ts`, `src/app/sitemap.ts`).
+- If the site moves to its own domain, change `SITE_URL` in `src/app-info.ts` and the redirect address in Google.
+- In Europe, usage statistics are off until the person turns them on (`src/domain/usage.ts`).
 - There are no accounts yet. Each visitor only sees the data in their own browser.
 
 ---

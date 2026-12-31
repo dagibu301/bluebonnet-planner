@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { APP_NAME } from "@/app-info";
+import { APP_NAME, SITE_URL } from "@/app-info";
+import { watchEarlyDraft } from "@/features/landing/early-draft";
 import { firstPaint } from "@/infrastructure/local-storage/first-paint";
 import "./globals.css";
 import "./styles/painted-meadow.css";
@@ -49,10 +50,9 @@ const caveat = localFont({ src: "./fonts/caveat-brush.woff2", weight: "400", var
 const zen = localFont({ src: "./fonts/zen-antique.woff2", weight: "400", variable: "--font-zen", preload: false });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: APP_NAME, template: `%s | ${APP_NAME}` },
   description: "Your day, habits, goals and books in one calm place.",
-  // Private for now. Remove this line the day you open it to the public.
-  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -63,7 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: firstPaint }} />
+        <script dangerouslySetInnerHTML={{ __html: `${firstPaint};${watchEarlyDraft}` }} />
       </head>
       <body className="min-h-dvh font-sans">{children}</body>
     </html>

@@ -57,7 +57,8 @@ export const es: LegalTexts = {
             "Datos técnicos como tu tipo de dispositivo, tu navegador y tu ubicación aproximada.",
           ],
           "Usa cookies para distinguir una visita de otra. Nunca recibe tu nombre, lo que escribes ni los eventos de tu calendario, y sus funciones de publicidad están apagadas.",
-          "Puedes desactivarlo en Ajustes, en “Tus datos”. Eso también borra sus cookies. Más sobre cómo usa Google esta información: https://policies.google.com/technologies/partner-sites",
+          "En Europa está apagado hasta que tú lo actives.",
+          "Puedes activarlo o desactivarlo en Ajustes, en “Tus datos”. Al desactivarlo también se borran sus cookies. Más sobre cómo usa Google esta información: https://policies.google.com/technologies/partner-sites",
         ],
       },
       {

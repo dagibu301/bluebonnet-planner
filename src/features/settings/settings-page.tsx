@@ -1,10 +1,10 @@
 "use client";
 
 import { Download, Upload } from "lucide-react";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { APP_NAME } from "@/app-info";
-import { useAnalytics } from "@/application/analytics";
-import { parseBackup, type Backup } from "@/application/backup";
+import { useAnalytics, useSharesUsage } from "@/application/analytics";
+import type { Backup } from "@/application/backup";
 import { useBackup, useSettings } from "@/application/planner-provider";
 import { useI18n } from "@/application/use-i18n";
 import { useToast } from "@/components/toaster";
@@ -15,6 +15,7 @@ import { LANGUAGE_NAMES } from "@/i18n";
 import { PageHeader } from "@/features/scene/shell";
 import { ArtStylePicker } from "./art-style-picker";
 import { GoogleSection } from "./google-section";
+import { RestoreCopy } from "./restore-copy";
 
 const EMPTY: Omit<Backup, "exportedAt"> = {
   app: "planner",
@@ -29,13 +30,12 @@ const EMPTY: Omit<Backup, "exportedAt"> = {
 };
 
 export function SettingsPage() {
-  const { t, f } = useI18n();
+  const { t } = useI18n();
   const [settings, change] = useSettings();
   const { available, track } = useAnalytics();
   const backup = useBackup();
   const toast = useToast();
-  const file = useRef<HTMLInputElement>(null);
-  const [incoming, setIncoming] = useState<Backup | null>(null);
+  const shareUsage = useSharesUsage();
   const [erasing, setErasing] = useState(false);
 
   const download = () => {
@@ -49,11 +49,15 @@ export function SettingsPage() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  const restore = async (data: Backup, message: string) => {
+  const erase = async () => {
     try {
-      // Sharing statistics is decided here, not in the copy: restoring an old one must not turn it back on.
-      await backup.restore({ ...data, settings: { ...data.settings, shareUsage: settings.shareUsage } });
-      toast(message);
+      const { language, shareUsage } = settings;
+      await backup.restore({
+        ...EMPTY,
+        settings: { ...DEFAULT_SETTINGS, language, shareUsage },
+        exportedAt: new Date().toISOString(),
+      });
+      toast(t.settings.erased);
     } catch {
       // The reason was already shown in a toast.
     }
@@ -121,33 +125,17 @@ export function SettingsPage() {
               <Button tone="primary" data-track="download_copy" onClick={download}>
                 <Download size={18} aria-hidden /> {t.settings.download}
               </Button>
-              <Button data-track="restore_copy" onClick={() => file.current?.click()}>
-                <Upload size={18} aria-hidden /> {t.settings.restore}
-              </Button>
+              <RestoreCopy button={RestoreButton} />
               <Button tone="danger" data-track="erase_everything" onClick={() => setErasing(true)}>
                 {t.settings.erase}
               </Button>
             </div>
-            <input
-              ref={file}
-              type="file"
-              accept="application/json,.json"
-              hidden
-              onChange={async (event) => {
-                const chosen = event.target.files?.[0];
-                event.target.value = "";
-                if (!chosen) return;
-                const data = parseBackup(await chosen.text());
-                if (data) setIncoming(data);
-                else toast(t.settings.badFile);
-              }}
-            />
             {available && (
               <label className="mt-6 flex cursor-pointer items-start gap-3">
                 <input
                   type="checkbox"
                   className="mt-0.5 size-5 shrink-0 accent-(--accent)"
-                  checked={settings.shareUsage}
+                  checked={shareUsage}
                   onChange={(e) => change({ shareUsage: e.target.checked })}
                 />
                 <span>
@@ -160,32 +148,6 @@ export function SettingsPage() {
         </div>
       </div>
 
-      {incoming && (
-        <Dialog title={t.settings.restoreTitle} onClose={() => setIncoming(null)}>
-          <p className="mb-5">
-            {t.settings.restoreText(
-              f.fullDate(toDateKey(new Date(incoming.exportedAt))),
-              incoming.habits.length,
-              incoming.calendar.length,
-              incoming.goals.length,
-              incoming.books.length,
-              incoming.notes.length,
-            )}
-          </p>
-          <div className="flex justify-end gap-2">
-            <Button onClick={() => setIncoming(null)}>{t.common.cancel}</Button>
-            <Button
-              tone="primary"
-              onClick={() => {
-                void restore(incoming, t.settings.restored);
-                setIncoming(null);
-              }}
-            >
-              {t.settings.restoreAction}
-            </Button>
-          </div>
-        </Dialog>
-      )}
       {erasing && (
         <Dialog title={t.settings.eraseTitle} onClose={() => setErasing(false)}>
           <p className="mb-5">
@@ -196,10 +158,7 @@ export function SettingsPage() {
             <Button
               tone="danger"
               onClick={() => {
-                void restore({
-                    ...EMPTY,
-                    settings: { ...DEFAULT_SETTINGS, language: settings.language },
-                    exportedAt: new Date().toISOString() }, t.settings.erased);
+                void erase();
                 setErasing(false);
               }}
             >
@@ -209,5 +168,14 @@ export function SettingsPage() {
         </Dialog>
       )}
     </>
+  );
+}
+
+function RestoreButton({ onClick }: { onClick: () => void }) {
+  const { t } = useI18n();
+  return (
+    <Button data-track="restore_copy" onClick={onClick}>
+      <Upload size={18} aria-hidden /> {t.settings.restore}
+    </Button>
   );
 }

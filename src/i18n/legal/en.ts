@@ -58,7 +58,8 @@ export const en: LegalTexts = {
             "Technical details such as your type of device, browser and approximate location.",
           ],
           "It uses cookies to tell one visit from another. It never receives your name, what you write or your calendar events, and its advertising features are off.",
-          "You can turn it off in Settings, under “Your data”. That also deletes its cookies. More about how Google uses this information: https://policies.google.com/technologies/partner-sites",
+          "In Europe it stays off until you turn it on.",
+          "You can turn it on or off in Settings, under “Your data”. Turning it off also deletes its cookies. More about how Google uses this information: https://policies.google.com/technologies/partner-sites",
         ],
       },
       {

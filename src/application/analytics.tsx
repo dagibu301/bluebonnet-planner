@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useLayoutEffect, type ReactNode } from "react";
 import type { UsageAnalytics } from "@/domain/analytics";
+import { sharesUsage } from "@/domain/usage";
 import { useSettings } from "./planner-provider";
 
 const AnalyticsContext = createContext<UsageAnalytics | null>(null);
@@ -10,7 +11,8 @@ const AnalyticsContext = createContext<UsageAnalytics | null>(null);
 /** Measures pages and clicks. Screens report the rest with useAnalytics().track. */
 export function AnalyticsProvider({ analytics, children }: { analytics: UsageAnalytics; children: ReactNode }) {
   const pathname = usePathname();
-  const [{ shareUsage, artStyle, language }] = useSettings();
+  const [{ artStyle, language }] = useSettings();
+  const shareUsage = useSharesUsage();
 
   // In this order: permission, who, where. As layout effects, they run before anything a screen reports on arrival.
   useLayoutEffect(() => analytics.allow(shareUsage), [analytics, shareUsage]);
@@ -32,6 +34,11 @@ export function AnalyticsProvider({ analytics, children }: { analytics: UsageAna
   }, [analytics]);
 
   return <AnalyticsContext value={analytics}>{children}</AnalyticsContext>;
+}
+
+export function useSharesUsage() {
+  const [{ shareUsage }] = useSettings();
+  return sharesUsage(shareUsage, Intl.DateTimeFormat().resolvedOptions().timeZone);
 }
 
 export function useAnalytics() {

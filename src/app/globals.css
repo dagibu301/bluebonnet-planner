@@ -324,6 +324,37 @@
 .sky-text {
   text-shadow: var(--sky-shadow, none);
 }
+/* The landing page. The script in the head knows who already has a planner, before anything is drawn. */
+[data-planner] .landing {
+  display: none;
+}
+.landing-hero {
+  min-height: max(780px, 100svh);
+  padding-bottom: 72px;
+  /* As a background, only the picture of the current hour is downloaded. The windmill stays to the right of the form. */
+  background: var(--landing, url("/landing/day.webp")) 22% 100% / cover no-repeat;
+}
+[data-scene="sunrise"] {
+  --landing: url("/landing/sunrise.webp");
+}
+[data-scene="sunset"] {
+  --landing: url("/landing/sunset.webp");
+}
+[data-scene="night"] {
+  --landing: url("/landing/night.webp");
+}
+@media (min-width: 100rem) {
+  .landing-hero {
+    background-position-x: 12%;
+  }
+}
+@media (max-width: 40rem) {
+  /* Room below the form for the house and the flowers. */
+  .landing-hero {
+    padding-bottom: 210px;
+    background-position: 69% 100%;
+  }
+}
 /* The plants on the home page take the light of the hour. */
 .garden img {
   filter: var(--light, brightness(1)) drop-shadow(var(--plant-shadow, 0 4px 8px rgb(10 40 26 / 0.45)));

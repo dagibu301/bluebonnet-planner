@@ -24,7 +24,6 @@ import { SceneSwitch } from "@/features/scene/shell";
 import { Garden } from "./garden";
 import { Heading } from "./heading";
 import { Agenda, TodayPanel } from "./today";
-import { Welcome } from "./welcome";
 
 const columnsFor = (habits: number) => (habits <= 5 ? Math.max(3, habits) : habits === 6 ? 3 : habits <= 8 ? 4 : 5);
 
@@ -111,7 +110,6 @@ export function Home() {
           onClose={() => setPlanting(false)}
         />
       )}
-      {!settings.onboarded && <Welcome today={today} />}
     </>
   );
 }
