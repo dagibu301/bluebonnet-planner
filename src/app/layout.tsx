@@ -51,6 +51,8 @@ const zen = localFont({ src: "./fonts/zen-antique.woff2", weight: "400", variabl
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  // Proves to Google Search Console that the site is ours. It has to stay.
+  verification: { google: "PcojlvDszkyVUEw8iRjrqgO85YGrwnDBENuzfeEbZIU" },
   title: { default: APP_NAME, template: `%s | ${APP_NAME}` },
   description: "Your day, habits, goals and books in one calm place.",
 };
