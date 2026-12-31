@@ -33,6 +33,7 @@ import { useNow } from "@/application/use-now";
 import { cx } from "@/components/ui";
 import { toDateKey } from "@/domain/dates";
 import { SCENES, type ArtStyle, type Scene } from "@/domain/entities";
+import { legalPath } from "@/features/legal/paths";
 import { bloomsFor, todaysGarden } from "./garden";
 import { Landscape } from "./landscape";
 import { useScene } from "./use-scene";
@@ -183,16 +184,24 @@ export function Shell({ children }: { children: ReactNode }) {
       <footer className="relative z-10 mt-16 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-8 md:pb-6">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-6 border-t border-line pt-4 text-sm text-soft">
           <p>{t.footer.rights(now.getFullYear(), MAKER)}</p>
-          <a
-            href={SUPPORT_URL}
-            target="_blank"
-            rel="noreferrer"
-            data-track="support_footer"
-            className="inline-flex min-h-11 items-center gap-2 font-semibold hover:text-ink"
-          >
-            <Coffee size={18} aria-hidden className="fill-[#ffd95a]" />
-            {t.nav.support}
-          </a>
+          <div className="flex flex-wrap items-center gap-x-6 font-semibold">
+            <Link href={legalPath("privacy", settings.language)} className="inline-flex min-h-11 items-center hover:text-ink">
+              {t.footer.privacy}
+            </Link>
+            <Link href={legalPath("terms", settings.language)} className="inline-flex min-h-11 items-center hover:text-ink">
+              {t.footer.terms}
+            </Link>
+            <a
+              href={SUPPORT_URL}
+              target="_blank"
+              rel="noreferrer"
+              data-track="support_footer"
+              className="inline-flex min-h-11 items-center gap-2 hover:text-ink"
+            >
+              <Coffee size={18} aria-hidden className="fill-[#ffd95a]" />
+              {t.nav.support}
+            </a>
+          </div>
         </div>
       </footer>
 

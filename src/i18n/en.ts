@@ -15,6 +15,8 @@ export const en = {
     support: "Buy me a coffee",
   },
   footer: {
+    privacy: "Privacy",
+    terms: "Terms",
     rights: (year: number, maker: string) => `© ${year} ${maker}. All rights reserved.`,
   },
   common: {

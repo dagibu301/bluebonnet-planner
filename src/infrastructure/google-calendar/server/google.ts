@@ -17,6 +17,11 @@ export const SCOPES = [
   "https://www.googleapis.com/auth/calendar.events.readonly",
 ];
 
+/** Google only sends what is listed here. The privacy policy promises nothing else is read, so keep them in step. */
+const CALENDAR_FIELDS = "nextPageToken,items(id,summary,summaryOverride,backgroundColor,selected,primary)";
+const EVENT_FIELDS =
+  "nextPageToken,items(id,status,eventType,summary,location,htmlLink,start(date,dateTime),end(date,dateTime),attendees(self,responseStatus))";
+
 export interface GoogleApp {
   id: string;
   secret: string;
@@ -133,7 +138,7 @@ export async function listCalendars(app: GoogleApp, refreshToken: string): Promi
   const found: z.infer<typeof calendarsPage>["items"] = [];
   let pageToken: string | undefined;
   for (let page = 0; page < MAX_PAGES; page++) {
-    const params = { maxResults: "250", ...(pageToken && { pageToken }) };
+    const params = { maxResults: "250", fields: CALENDAR_FIELDS, ...(pageToken && { pageToken }) };
     const result = await get(app, refreshToken, "/users/me/calendarList", params, calendarsPage);
     found.push(...result.items);
     pageToken = result.nextPageToken;
@@ -178,7 +183,8 @@ export async function listEvents(app: GoogleApp, refreshToken: string, calendarI
       refreshToken,
       `/calendars/${encodeURIComponent(calendarId)}/events`,
       // singleEvents: Google expands the recurrences for us.
-      { timeMin: from, timeMax: to, singleEvents: "true", maxResults: "2500", ...(pageToken && { pageToken }) },
+      // maxAttendees: only the person connected, to know whether they declined.
+      { timeMin: from, timeMax: to, singleEvents: "true", maxResults: "2500", maxAttendees: "1", fields: EVENT_FIELDS, ...(pageToken && { pageToken }) },
       eventsPage,
     );
     for (const item of result.items) {

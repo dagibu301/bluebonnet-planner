@@ -19,8 +19,8 @@ the app with Google **once**:
 
 While the app is in **Testing**, only the listed accounts can connect, and each connection expires after 7 days.
 
-**Publish app** removes both limits. If the button is disabled, complete the **Branding** page; it may need public
-home and privacy pages. Until Google verifies the app, people see a warning they can continue past, and the limit
+**Publish app** removes both limits. If the button is disabled, complete the **Branding** page with the home page,
+`/privacy` and `/terms`. Until Google verifies the app, people see a warning they can continue past, and the limit
 is 100 users.
 
 ## How it works

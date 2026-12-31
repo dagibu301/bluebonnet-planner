@@ -113,11 +113,13 @@ Screens never touch `localStorage`: ESLint reports an error if they try.
 
 ### Good to know
 
-- Code, comments and docs are in English. The only Spanish is the translation in `src/i18n/es.ts` and the old names
+- Code, comments and docs are in English. The only Spanish is the translation in `src/i18n` and the old names
   in `src/domain/legacy.ts` and `src/infrastructure/local-storage/envelope.ts`, needed to open data saved by the
   first versions.
 - If a text is missing in Spanish, TypeScript flags it.
-- The app's name, the footer's name and the Buy Me a Coffee address are in `src/app-info.ts`.
+- The app's name, the footer's name, the contact email and the Buy Me a Coffee address are in `src/app-info.ts`.
+- The privacy policy and the terms are in `src/i18n/legal`. They describe what the code does, so update both languages
+  and the date if that changes.
 
 ### Before opening it to everyone
 

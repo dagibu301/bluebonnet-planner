@@ -17,6 +17,8 @@ export const es: Messages = {
     support: "Invítame un café",
   },
   footer: {
+    privacy: "Privacidad",
+    terms: "Términos",
     rights: (year, maker) => `© ${year} ${maker}. Todos los derechos reservados.`,
   },
   common: {
