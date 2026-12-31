@@ -1,18 +1,18 @@
 /* Deep Reef: grainy light through the water, soft corners like pebbles. */
 [data-art="deepReef"] {
   --title-font: var(--font-baloo);
-  --bluebonnet: #6f8cff;
-  --bluebonnet-petal: #b9c8ff;
-  --paintbrush: #ff7a5e;
-  --paintbrush-petal: #ffb8a4;
-  --sunflower: #ffc83a;
-  --sunflower-petal: #ffe39a;
-  --coneflower: #a884ff;
-  --coneflower-petal: #d6c6ff;
-  --primrose: #ff86b8;
-  --primrose-petal: #ffc6dd;
-  --prickly-pear: #3fc491;
-  --prickly-pear-petal: #a6ecce;
+  --bluebonnet: #6f8fcb;
+  --bluebonnet-petal: #bccbe8;
+  --paintbrush: #cf6f60;
+  --paintbrush-petal: #ecc0b8;
+  --sunflower: #dcae55;
+  --sunflower-petal: #f0dba8;
+  --coneflower: #9684c2;
+  --coneflower-petal: #cfc5e4;
+  --primrose: #dc8fa8;
+  --primrose-petal: #f1cbd6;
+  --prickly-pear: #6fa57f;
+  --prickly-pear-petal: #bfdac6;
   --round-card: 22px;
   --round-field: 12px;
   --plant-shadow: 0 3px 5px rgb(12 20 80 / 0.28);
@@ -26,8 +26,8 @@
   }
   /* Plankton. */
   .firefly {
-    background: #b8fff0;
-    box-shadow: 0 0 10px 3px rgb(90 240 220 / 0.6);
+    background: #dcf5ee;
+    box-shadow: 0 0 10px 3px rgb(170 225 215 / 0.45);
   }
   /* Bubbles. */
   .petals i {
@@ -50,66 +50,66 @@
   }
 }
 [data-art="deepReef"][data-scene="day"] {
-  --page: #e4f4fb;
-  --surface: #fbfeff;
-  --sunken: #eef8fd;
-  --ink: #123a63;
-  --ink-soft: #44658a;
-  --line: #c8e1ee;
-  --accent: #0f62a8;
+  --page: #e6f1f1;
+  --surface: #fdfffe;
+  --sunken: #eff6f6;
+  --ink: #1f3f4e;
+  --ink-soft: #4d6975;
+  --line: #cadddf;
+  --accent: #2c6a7c;
   --on-accent: #ffffff;
-  --sky-ink: #0c3156;
-  --shelf: #b8d6ea;
+  --sky-ink: #17394a;
+  --shelf: #bcd6d9;
   .sky-veil {
-    --veil: #7fdcea;
+    --veil: #cfe9e5;
   }
 }
 [data-art="deepReef"][data-scene="sunrise"] {
-  --page: #eeedfc;
-  --surface: #fdfcff;
-  --sunken: #f4f3fe;
-  --ink: #2c2a66;
-  --ink-soft: #5e5c94;
-  --line: #d8d6f2;
-  --accent: #5a4bc0;
+  --page: #eff0f4;
+  --surface: #fefdfd;
+  --sunken: #f5f5f8;
+  --ink: #333a55;
+  --ink-soft: #5f6680;
+  --line: #d8dae4;
+  --accent: #4f5f92;
   --on-accent: #ffffff;
-  --sky-ink: #241f5c;
-  --shelf: #cfcaf0;
+  --sky-ink: #2c3350;
+  --shelf: #c9cddb;
   .sky-veil {
-    --veil: #cdb6ee;
+    --veil: #f2dcd4;
   }
 }
 [data-art="deepReef"][data-scene="sunset"] {
-  --page: #2a1a5c;
-  --surface: #3a2874;
-  --sunken: #321f68;
-  --ink: #fff0e6;
-  --ink-soft: #d4bfe6;
-  --line: #574494;
-  --accent: #ffb066;
-  --on-accent: #36163e;
-  --sky-ink: #ffffff;
-  --shelf: #6a50a4;
-  --sky-shadow: 0 1px 12px rgb(60 14 80 / 0.55);
-  --light: brightness(0.98);
+  --page: #3a3560;
+  --surface: #48426f;
+  --sunken: #403b67;
+  --ink: #fdf0e8;
+  --ink-soft: #cdc3dc;
+  --line: #5f5888;
+  --accent: #f0ae8c;
+  --on-accent: #2e2448;
+  --sky-ink: #2a2547;
+  --shelf: #6b6394;
+  --sky-shadow: 0 1px 10px rgb(255 232 214 / 0.4);
+  --light: brightness(0.95);
   .sky-veil {
-    --veil: #c8607a;
+    --veil: #e0ae9c;
   }
 }
 [data-art="deepReef"][data-scene="night"] {
-  --page: #0c1f58;
-  --surface: #172d70;
-  --sunken: #11265f;
-  --ink: #ecf4ff;
-  --ink-soft: #aabfe8;
-  --line: #2f4a94;
-  --accent: #8fe8e0;
-  --on-accent: #0a2450;
+  --page: #17294a;
+  --surface: #22365b;
+  --sunken: #1c3052;
+  --ink: #eef4fa;
+  --ink-soft: #a9bad2;
+  --line: #375077;
+  --accent: #9fd0d0;
+  --on-accent: #14293f;
   --sky-ink: #f4f9ff;
-  --shelf: #30509a;
-  --sky-shadow: 0 1px 12px rgb(6 14 60 / 0.6);
-  --light: brightness(0.95);
+  --shelf: #3b567f;
+  --sky-shadow: 0 1px 10px rgb(10 24 50 / 0.55);
+  --light: brightness(0.9);
   .sky-veil {
-    --veil: #1c4694;
+    --veil: #416084;
   }
 }

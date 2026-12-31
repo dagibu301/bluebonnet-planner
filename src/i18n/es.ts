@@ -55,7 +55,7 @@ export const es: Messages = {
     paintedMeadow: { name: "Pradera pintada", text: "Hojas con textura y trazos de pincel, llena de detalle." },
     gridCity: { name: "Grid City", text: "Una ciudad soleada en pixel art. Tus hábitos son máquinas que la encienden." },
     paperValley: { name: "Valle de papel", text: "Capas de papel recortado. Tus hábitos son figuras de origami que se despliegan." },
-    deepReef: { name: "Arrecife", text: "Luz que atraviesa el agua. Tus hábitos son criaturas que dan vida al arrecife." },
+    deepReef: { name: "Arrecife", text: "Una ballena y su cría en agua tranquila. Tus hábitos son criaturas que dan vida al arrecife." },
     littleCosmos: { name: "Pequeño cosmos", text: "Un planeta con anillo sobre dunas tranquilas. Tus hábitos son mundos que nacen del polvo de estrellas." },
     lanternAlley: { name: "Callejón de faroles", text: "Una calle acogedora en acuarela y tinta. Tus hábitos son tienditas que abren." },
     gionStreet: { name: "Calle de Gion", text: "Una calle antigua de Kioto en tinta y color plano. El árbol cambia de estación con la hora." },

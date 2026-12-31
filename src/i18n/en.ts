@@ -53,7 +53,7 @@ export const en = {
     paintedMeadow: { name: "Painted meadow", text: "Textured leaves and brushwork, full of detail." },
     gridCity: { name: "Grid City", text: "A sunny pixel-art city. Your habits are machines that light it up." },
     paperValley: { name: "Paper Valley", text: "Layers of cut paper. Your habits are origami figures that unfold." },
-    deepReef: { name: "Deep Reef", text: "Light through the water. Your habits are creatures that bring the reef to life." },
+    deepReef: { name: "Deep Reef", text: "A whale and her calf in still water. Your habits are creatures that bring the reef to life." },
     littleCosmos: { name: "Little Cosmos", text: "A ringed planet over quiet dunes. Your habits are worlds that grow out of stardust." },
     lanternAlley: { name: "Lantern Alley", text: "A cozy street in watercolor and ink. Your habits are little shops that open." },
     gionStreet: { name: "Gion Street", text: "An old Kyoto street in ink and flat color. The tree changes season with the time of day." },
