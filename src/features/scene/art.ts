@@ -19,7 +19,7 @@ export const ART: Record<ArtStyle, Art> = {
   paperValley: { folder: "paper-valley", widths: [1600, 2400, 3200], framing: "23% 100%" },
   deepReef: { folder: "deep-reef", widths: [1600, 2400, 3200], framing: "27% 100%" },
   littleCosmos: { folder: "little-cosmos", widths: [1600, 2400, 3200], framing: "17% 100%" },
-  lanternAlley: { folder: "lantern-alley", widths: [1600, 2400, 3200], framing: "28% 100%" },
+  lanternAlley: { folder: "lantern-alley", widths: [1600, 2400, 3200], framing: "42% 100%" },
   gionStreet: { folder: "gion-street", widths: [1600, 2400, 3200], framing: "44% 100%" },
 };
 
