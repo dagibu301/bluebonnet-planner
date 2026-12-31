@@ -1,6 +1,6 @@
 import { addDays, toDateKey } from "./dates";
 import { DAY_MINUTES, SNAP } from "./calendar";
-import type { DateKey } from "./entities";
+import type { CalendarItem, DateKey } from "./entities";
 import type { CalendarEntry } from "./repeat";
 
 /** A calendar from another service, Google for now. Read-only: none of this is stored in the app. */
@@ -39,7 +39,7 @@ export interface Connection {
   calendars: ExternalCalendar[];
 }
 
-/** Contract for reading an external calendar. Google implements it today. */
+/** Contract with an external calendar. It is only read; to add something, the person does it there. Google implements it today. */
 export interface ExternalCalendarSource {
   /** Where the person is sent to give permission. */
   connectUrl: string;
@@ -47,6 +47,8 @@ export interface ExternalCalendarSource {
   /** Events that touch any day between `from` and `to`, both included. */
   events(calendarIds: string[], from: DateKey, to: DateKey): Promise<{ events: ExternalEvent[]; failed: string[] }>;
   disconnect(): Promise<void>;
+  /** Address that opens the service with a new event filled in. It needs no connection. The task must have a date. */
+  newEventUrl(item: CalendarItem): string;
 }
 
 /** The grant stopped being valid: the person has to connect again. */
@@ -94,4 +96,20 @@ export function externalEntries(
     }
     return entries;
   });
+}
+
+/**
+ * Joins your tasks with the external events. A task that was also added to the other calendar is the same
+ * plan, so it is drawn once: same title, day, time and length.
+ */
+export function joinEntries(own: readonly CalendarEntry[], external: readonly CalendarEntry[]): CalendarEntry[] {
+  const same = (a: CalendarEntry, b: CalendarEntry) =>
+    a.date === b.date && a.start === b.start && a.title.trim() === b.title.trim() && (a.start === null || a.duration === b.duration);
+  return [
+    ...own.map((entry) => {
+      const copy = external.find((other) => same(entry, other))?.external?.event;
+      return copy ? { ...entry, copy } : entry;
+    }),
+    ...external.filter((other) => !own.some((entry) => same(entry, other))),
+  ];
 }

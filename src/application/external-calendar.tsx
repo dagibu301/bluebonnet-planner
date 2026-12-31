@@ -7,7 +7,7 @@ import type { CalendarEntry } from "@/domain/repeat";
 import { activeCalendars, createExternalCalendarStore, SYNC_EVERY, type ExternalCalendarStore } from "./external-calendar-store";
 import { useSettings } from "./planner-provider";
 
-const ExternalContext = createContext<{ store: ExternalCalendarStore; connectUrl: string } | null>(null);
+const ExternalContext = createContext<{ store: ExternalCalendarStore; source: ExternalCalendarSource } | null>(null);
 
 /** Keeps external events up to date while the app is visible. */
 export function ExternalCalendarProvider({ source, children }: { source: ExternalCalendarSource; children: ReactNode }) {
@@ -30,18 +30,26 @@ export function ExternalCalendarProvider({ source, children }: { source: Externa
     };
   }, [store]);
 
-  const value = useMemo(() => ({ store, connectUrl: source.connectUrl }), [store, source]);
+  const value = useMemo(() => ({ store, source }), [store, source]);
   return <ExternalContext value={value}>{children}</ExternalContext>;
 }
 
 export function useExternalCalendar() {
   const context = useContext(ExternalContext);
   if (!context) throw new Error("Falta <ExternalCalendarProvider>.");
-  const { store, connectUrl } = context;
+  const { store, source } = context;
   const state = useSyncExternalStore(store.subscribe, store.getState, store.getState);
   const [{ googleCalendars }] = useSettings();
   const active = activeCalendars(state.calendars, googleCalendars);
-  return { ...state, active, connectUrl, sync: store.sync, disconnect: store.disconnect };
+  return {
+    ...state,
+    active,
+    connectUrl: source.connectUrl,
+    newEventUrl: source.newEventUrl,
+    expectChange: store.expectChange,
+    sync: store.sync,
+    disconnect: store.disconnect,
+  };
 }
 
 /** External events between two dates, ready to be drawn next to the tasks. */

@@ -128,6 +128,10 @@ export function createExternalCalendarStore(source: ExternalCalendarSource, now 
       loadedAt.clear();
       void load([...watching.keys()]);
     },
+    /** The person went to change something there: on the way back, don't trust what was loaded. */
+    expectChange() {
+      loadedAt.clear();
+    },
     /** Keeps a range up to date while it is on screen. */
     watch(from: DateKey, to: DateKey) {
       const key = `${from}|${to}`;

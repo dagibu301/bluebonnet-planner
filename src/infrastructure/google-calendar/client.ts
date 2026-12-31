@@ -6,6 +6,7 @@ import {
 } from "@/domain/external-calendar";
 import { addDays, fromDateKey } from "@/domain/dates";
 import type { DateKey } from "@/domain/entities";
+import { newEventUrl } from "./new-event";
 
 /** Local midnight of that day, as an instant. */
 const midnight = (key: DateKey) => {
@@ -46,4 +47,5 @@ export const googleCalendar: ExternalCalendarSource = {
   async disconnect() {
     await call("disconnect", {});
   },
+  newEventUrl: (item) => newEventUrl(item, Intl.DateTimeFormat().resolvedOptions().timeZone),
 };

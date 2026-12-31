@@ -25,7 +25,10 @@ is 100 users.
 
 ## How it works
 
-- The app only asks for read permission.
+- The app only asks for read permission. **Add to Google Calendar** opens Google with the task filled in, and the
+  person saves it there (`src/infrastructure/google-calendar/new-event.ts`). It works without connecting.
+- A task and its copy in Google are drawn once if the title, day, time and length match (`joinEntries` in
+  `src/domain/external-calendar.ts`).
 - The grant is stored encrypted in a cookie that only the server can read. There is no database.
 - If you change the Client secret, everyone has to connect again.
 - Events are not stored in the browser or in backups.

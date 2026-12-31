@@ -13,7 +13,8 @@ function setup(patch: Partial<ExternalCalendarSource> = {}) {
   let time = 1_000_000;
   const events = vi.fn<ExternalCalendarSource["events"]>(async () => ({ events: [ev("1")], failed: [] }));
   const source: ExternalCalendarSource = {
-    connectUrl: "/", connection: async () => ({ status: "connected", calendars }), events, disconnect: async () => {}, ...patch,
+    connectUrl: "/",
+    newEventUrl: () => "", connection: async () => ({ status: "connected", calendars }), events, disconnect: async () => {}, ...patch,
   };
   return { store: createExternalCalendarStore(source, () => time), events, pass: (ms: number) => (time += ms) };
 }

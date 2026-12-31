@@ -209,6 +209,8 @@ export const en = {
     unscheduledLabel: "Add a task without a date",
     allDay: "All day",
     more: (n: number) => `${n} more`,
+    moreOn: (n: number, day: string) => `${n} more on ${day}`,
+    dayView: "Day view",
     see: (day: string) => `Open ${day}`,
     done: "Done",
     item: (title: string, day: string, from: string, to: string, done: boolean, repeats: boolean) =>
@@ -231,7 +233,7 @@ export const en = {
     connect: "Connect Google Calendar",
     reconnect: "Connect again",
     text: "See your Google events next to your tasks. It’s read-only: Bluebonnet can’t change anything in your Google Calendar.",
-    connectedText: "Your events update by themselves every couple of minutes while the app is open. To change one, open it in Google.",
+    connectedText: "Your events update by themselves every couple of minutes while the app is open. To change one, open it in Google. To take a task there, open it here and choose “Add to Google Calendar”.",
     unavailable: "This copy of the app isn’t registered with Google yet. The steps are in the README, under “Google Calendar”.",
     expired: "Google is no longer giving access. Connect again to keep seeing your events.",
     which: "Calendars to show",
@@ -253,6 +255,10 @@ export const en = {
     where: "Where",
     calendar: "Calendar",
     open: "Open in Google Calendar",
+    add: "Add to Google Calendar",
+    addText: "Google opens with everything filled in, and you save it there.",
+    mine: (app: string) => `From ${app}`,
+    both: "Also in Google Calendar",
     from: (calendar: string) => `Google, ${calendar}`,
   },
   goals: {

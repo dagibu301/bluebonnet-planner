@@ -3,6 +3,7 @@
 import { useI18n } from "@/application/use-i18n";
 import { cx } from "@/components/ui";
 import { byTime } from "@/domain/calendar";
+import type { DateKey } from "@/domain/entities";
 import { Chip, type CalendarViewProps } from "./time-grid";
 
 const MAX = 3;
@@ -16,7 +17,8 @@ export function MonthGrid({
   onOpen,
   onCreate,
   onPickDay,
-}: Omit<CalendarViewProps, "onChange"> & { month: string }) {
+  onSeeAll,
+}: Omit<CalendarViewProps, "onChange"> & { month: string; onSeeAll: (day: DateKey) => void }) {
   const { t, f } = useI18n();
   const { drag, begin, click } = dragging;
   const shown = drag ? [...items.filter((i) => i.id !== drag.item.id), drag.preview] : items;
@@ -71,7 +73,10 @@ export function MonthGrid({
               {list.length > visible.length && (
                 <button
                   type="button"
-                  onClick={() => onPickDay(day)}
+                  onClick={() => onSeeAll(day)}
+                  aria-haspopup="dialog"
+                  aria-label={t.calendar.moreOn(list.length - visible.length, f.longDate(day))}
+                  data-track="calendar_more"
                   className="min-h-7 truncate rounded-md px-2 text-left text-[13px] font-semibold text-soft hover:text-ink"
                 >
                   {t.calendar.more(list.length - visible.length)}

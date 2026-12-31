@@ -8,6 +8,8 @@ export type CalendarEntry = CalendarItem & {
   series?: { id: string; date: DateKey };
   /** Comes from another calendar: it is shown, but not edited or saved. */
   external?: { event: ExternalEvent; calendar: ExternalCalendar };
+  /** The same task in another calendar, when the person added it there. */
+  copy?: ExternalEvent;
 };
 
 /** "one": only this day. "later": this one and the following; earlier ones stay as they were. */
@@ -71,9 +73,12 @@ export function entriesBetween(items: readonly CalendarItem[], from: DateKey, to
   });
 }
 
-const plain = (entry: CalendarEntry): CalendarItem => {
+/** Only what is stored, without what was worked out to draw it. */
+export const plain = (entry: CalendarEntry): CalendarItem => {
   const item = { ...entry };
   delete item.series;
+  delete item.external;
+  delete item.copy;
   return item;
 };
 

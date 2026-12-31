@@ -12,9 +12,12 @@ import { COLOR_VALUES } from "@/components/colors";
 import { useToast } from "@/components/toaster";
 import { Button, cx, IconButton, Segmented } from "@/components/ui";
 import { addDays, addMonths, monthGrid, toDateKey, weekOf } from "@/domain/dates";
+import { byTime } from "@/domain/calendar";
 import type { CalendarView, DateKey } from "@/domain/entities";
+import { joinEntries } from "@/domain/external-calendar";
 import type { CalendarEntry } from "@/domain/repeat";
 import { PageHeader } from "@/features/scene/shell";
+import { DayEventsDialog } from "./day-events";
 import { ExternalEventDialog } from "./external-event";
 import { GoogleSync } from "./google-sync";
 import { ItemEditor, newItem } from "./item-editor";
@@ -40,6 +43,7 @@ export function CalendarPage() {
   };
   const [cursor, setCursor] = useState<DateKey>(today);
   const [editing, setEditing] = useState<{ item: CalendarEntry; isNew: boolean } | null>(null);
+  const [listed, setListed] = useState<DateKey | null>(null);
   const [quick, setQuick] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
   // Moving a repeating one changes only that day; the toast offers to extend it to the later ones.
@@ -75,7 +79,7 @@ export function CalendarPage() {
     setEditing({ item: newItem({ date, start }), isNew: true });
   const views = {
     days,
-    items: [...calendar.between(days[0], days[days.length - 1]), ...external],
+    items: joinEntries(calendar.between(days[0], days[days.length - 1]), external),
     today,
     dragging,
     onOpen: (item: CalendarEntry) => setEditing({ item, isNew: false }),
@@ -126,7 +130,7 @@ export function CalendarPage() {
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
         <div className={cx("min-w-0", view !== "month" && "max-lg:order-2")}>
           {view === "month" ? (
-            <MonthGrid {...views} month={cursor.slice(0, 7)} />
+            <MonthGrid {...views} month={cursor.slice(0, 7)} onSeeAll={setListed} />
           ) : (
             <TimeGrid
               {...views}
@@ -192,6 +196,22 @@ export function CalendarPage() {
         >
           {drag.item.title}
         </div>
+      )}
+
+      {/* Before the editor, so that one opens on top. */}
+      {listed && (
+        <DayEventsDialog
+          day={listed}
+          items={views.items.filter((item) => item.date === listed).sort(byTime)}
+          onOpen={views.onOpen}
+          onToggle={(item) => calendar.setDone(item, !item.done)}
+          onAdd={() => create(listed, 9 * 60)}
+          onDayView={() => {
+            setListed(null);
+            views.onPickDay(listed);
+          }}
+          onClose={() => setListed(null)}
+        />
       )}
 
       {editing &&

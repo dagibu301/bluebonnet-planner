@@ -26,6 +26,7 @@ export const en: LegalTexts = {
         title: "What you write",
         body: [
           "Your name, habits, tasks, goals, books, notes and settings are saved in your browser's storage, on your device. They are not sent to us, so we can't see them or recover them.",
+          "If you choose “Add to Google Calendar” on a task, your browser opens Google with the details of that task so you can save it there.",
           "Clearing your browser's data deletes them. In Settings you can download a copy, restore it, or delete everything.",
         ],
       },

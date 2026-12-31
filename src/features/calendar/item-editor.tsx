@@ -1,6 +1,8 @@
 "use client";
 
+import { ExternalLink } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { useExternalCalendar } from "@/application/external-calendar";
 import { useSettings } from "@/application/planner-provider";
 import { useCalendar } from "@/application/use-calendar";
 import { useI18n } from "@/application/use-i18n";
@@ -10,7 +12,8 @@ import { Button, ColorPicker, cx, Dialog, Field, newId } from "@/components/ui";
 import { DAY_MINUTES } from "@/domain/calendar";
 import { fromTimeInput, toTimeInput, weekday } from "@/domain/dates";
 import type { CalendarItem, DateKey, Repeat } from "@/domain/entities";
-import { sameContent, sameRule, type CalendarEntry, type Scope } from "@/domain/repeat";
+import { sameContent, sameRule, tidy, type CalendarEntry, type Scope } from "@/domain/repeat";
+import { GoogleMark } from "./marks";
 
 export const newItem = (patch: Partial<CalendarItem> = {}): CalendarItem => ({
   id: newId(),
@@ -219,6 +222,7 @@ export function ItemEditor({
           <input type="checkbox" className="size-5 accent-(--accent)" checked={draft.done} onChange={(e) => set({ done: e.target.checked })} />
           {t.calendar.done}
         </label>
+        {draft.date && draft.title.trim() && <GoogleLink draft={{ ...draft, duration: Math.min(draft.duration, room) }} added={!changed} />}
         <div className="sticky bottom-0 -mx-5 -mb-5 border-t border-line bg-surface px-5 py-4 sm:-mx-7 sm:-mb-7 sm:px-7">
         {removing ? (
           <div className="grid gap-2 sm:flex sm:flex-wrap sm:justify-end">
@@ -252,5 +256,27 @@ export function ItemEditor({
         </div>
       </form>
     </Dialog>
+  );
+}
+
+/** Takes the task to Google with everything filled in, or to its copy if it was already added. */
+function GoogleLink({ draft, added }: { draft: CalendarEntry; added: boolean }) {
+  const { t } = useI18n();
+  const { newEventUrl, expectChange } = useExternalCalendar();
+  const copy = added && draft.copy?.url;
+  return (
+    <div>
+      <a
+        href={copy || newEventUrl(tidy({ ...draft, title: draft.title.trim() }))}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-track={copy ? "open_in_google" : "add_to_google"}
+        onClick={expectChange}
+        className="inline-flex min-h-11 items-center gap-2.5 rounded-xl border border-line px-4 font-semibold hover:bg-sunken"
+      >
+        <GoogleMark /> {copy ? t.google.open : t.google.add} <ExternalLink size={16} aria-hidden className="text-soft" />
+      </a>
+      {!copy && <p className="mt-1.5 text-sm text-soft">{t.google.addText}</p>}
+    </div>
   );
 }

@@ -25,6 +25,7 @@ export const es: LegalTexts = {
         title: "Lo que escribes",
         body: [
           "Tu nombre, hábitos, tareas, metas, libros, notas y ajustes se guardan en el almacenamiento de tu navegador, en tu dispositivo. No se nos envían, así que no podemos verlos ni recuperarlos.",
+          "Si eliges “Agregar a Google Calendar” en una tarea, tu navegador abre Google con los datos de esa tarea para que la guardes ahí.",
           "Si borras los datos del navegador, se eliminan. En Ajustes puedes descargar una copia, restaurarla o borrar todo.",
         ],
       },

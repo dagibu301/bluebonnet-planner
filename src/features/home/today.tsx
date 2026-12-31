@@ -10,6 +10,7 @@ import { useMedia } from "@/application/use-media";
 import { COLOR_VALUES } from "@/components/colors";
 import { cx, IconButton } from "@/components/ui";
 import { byTime } from "@/domain/calendar";
+import { joinEntries } from "@/domain/external-calendar";
 import type { CalendarEntry } from "@/domain/repeat";
 import { mostUseful } from "@/domain/today";
 import { ExternalEventDialog } from "@/features/calendar/external-event";
@@ -29,7 +30,7 @@ const colorOf = (item: CalendarEntry) => item.external?.calendar.color ?? COLOR_
 function useToday({ today, nowMinutes }: Props) {
   const calendar = useCalendar();
   const [editing, setEditing] = useState<{ item: CalendarEntry; isNew: boolean } | null>(null);
-  const items = [...calendar.between(today, today), ...useExternalEntries(today, today)].sort(byTime);
+  const items = joinEntries(calendar.between(today, today), useExternalEntries(today, today)).sort(byTime);
   const close = () => setEditing(null);
   return {
     items,

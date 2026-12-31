@@ -10,6 +10,7 @@ import { addDays } from "@/domain/dates";
 import type { DateKey } from "@/domain/entities";
 import type { CalendarEntry } from "@/domain/repeat";
 import type { Format, Messages } from "@/i18n";
+import { SourceMarks } from "./marks";
 import type { useItemDrag } from "./use-item-drag";
 
 const HOUR = 56;
@@ -160,7 +161,7 @@ export function TimeGrid({
               return (
                 <div
                   key={item.id}
-                  className={cx("group absolute p-px", active ? "z-10" : "z-0")}
+                  className={cx("group @container absolute p-px", active ? "z-10" : "z-0")}
                   style={{
                     top: (item.start / 60) * HOUR,
                     height: height + 2,
@@ -190,9 +191,12 @@ export function TimeGrid({
                     )}
                     style={blockStyle(item)}
                   >
-                    <span className={cx("max-w-full font-semibold", height < 60 ? "truncate" : "line-clamp-3", item.done && "line-through")}>
-                      {item.series && <RepeatMark />}
-                      {item.title || t.google.busy}
+                    <span className="flex w-full items-start gap-1">
+                      <span className={cx("min-w-0 flex-1 font-semibold", height < 60 ? "truncate" : "line-clamp-3", item.done && "line-through")}>
+                        {item.series && <RepeatMark />}
+                        {item.title || t.google.busy}
+                      </span>
+                      <SourceMarks item={item} className="@max-[5.5rem]:hidden" />
                     </span>
                     {(height >= 34 || active) && (
                       <span className="max-w-full truncate">
@@ -289,6 +293,7 @@ export function Chip({
         {time && item.start !== null && <span className="font-normal max-sm:hidden">{f.time(item.start)} </span>}
         {item.title || t.google.busy}
       </span>
+      <SourceMarks item={item} className={cx("ml-auto", time && "max-md:hidden")} />
     </button>
   );
 }

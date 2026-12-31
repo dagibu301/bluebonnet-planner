@@ -4,6 +4,7 @@ import type { DateKey } from "@/domain/entities";
 import {
   changeEntry,
   entriesBetween,
+  plain,
   removeEntry,
   setDone,
   tidy,
@@ -52,7 +53,7 @@ export function useCalendar() {
       if (done) track("item_completed", { item: "task" });
       const series = seriesOf(entry);
       return apply(
-        series && entry.series ? setDone(series, entry.series.date, done) : { save: [{ ...entry, done }], remove: [] },
+        series && entry.series ? setDone(series, entry.series.date, done) : { save: [{ ...plain(entry), done }], remove: [] },
       );
     },
     remove(entry: CalendarEntry, scope: Scope = "one") {
