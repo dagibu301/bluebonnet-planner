@@ -58,9 +58,6 @@ const HABIT_ICONS: Partial<Record<ArtStyle, typeof Sun>> = { gridCity: Bot, pape
 const linkIcon = (link: (typeof LINKS)[number], style: ArtStyle) =>
   (link.key === "habits" && HABIT_ICONS[style]) || link.icon;
 
-/** Same yellow in every style and time of day, so the cup is easy to recognize. */
-const CUP = "fill-[#ffd95a]";
-
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { t, language } = useI18n();
@@ -145,9 +142,10 @@ export function Shell({ children }: { children: ReactNode }) {
               aria-label={t.nav.support}
               title={t.nav.support}
               data-track="support_header"
-              className="grid size-11 place-items-center rounded-2xl border border-line bg-surface text-ink hover:bg-sunken"
+              className="group grid size-11 place-items-center rounded-2xl border border-line bg-surface text-ink hover:bg-sunken"
             >
-              <Coffee size={20} className={CUP} />
+              {/* Plain like its neighbor, so it doesn't compete with the scenery. The one in the footer is always yellow. */}
+              <Coffee size={20} className="group-hover:fill-[#ffd95a] group-focus-visible:fill-[#ffd95a]" />
             </a>
             <Link
               href="/settings"
@@ -177,7 +175,7 @@ export function Shell({ children }: { children: ReactNode }) {
             data-track="support_footer"
             className="inline-flex min-h-11 items-center gap-2 font-semibold hover:text-ink"
           >
-            <Coffee size={18} aria-hidden className={CUP} />
+            <Coffee size={18} aria-hidden className="fill-[#ffd95a]" />
             {t.nav.support}
           </a>
         </div>
