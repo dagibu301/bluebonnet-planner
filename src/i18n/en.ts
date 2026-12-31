@@ -50,7 +50,7 @@ export const en = {
   },
   art: {
     softLight: { name: "Soft light", text: "Clean shapes, glowing skies and calm colors." },
-    paintedMeadow: { name: "Painted meadow", text: "Textured leaves and brushwork, full of detail." },
+    paintedMeadow: { name: "Painted meadow", text: "One oak and a drift of bluebonnets, in soft brushstrokes." },
     gridCity: { name: "Grid City", text: "A sunny pixel-art city. Your habits are machines that light it up." },
     paperValley: { name: "Paper Valley", text: "Layers of cut paper. Your habits are origami figures that unfold." },
     deepReef: { name: "Deep Reef", text: "A whale and her calf in still water. Your habits are creatures that bring the reef to life." },

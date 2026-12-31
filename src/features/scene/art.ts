@@ -11,8 +11,7 @@ interface Art {
 
 export const ART: Record<ArtStyle, Art> = {
   softLight: { folder: "soft-light", widths: [1600, 2400, 3200] },
-  // At sunset, a bit further right so the sun doesn't cover the date.
-  paintedMeadow: { folder: "painted-meadow", widths: [1600, 2400], framing: { sunset: "76% 100%" } },
+  paintedMeadow: { folder: "painted-meadow", widths: [1600, 2400, 3200], framing: "52% 100%" },
   // Narrow screens show the open sky over the train, so the title stays readable.
   gridCity: { folder: "grid-city", widths: [2400, 3600], framing: "17% 100%" },
   // Same here: further right, the sun or the moon would be behind it.

@@ -52,7 +52,7 @@ export const es: Messages = {
   },
   art: {
     softLight: { name: "Luz suave", text: "Formas limpias, cielos con brillo y colores tranquilos." },
-    paintedMeadow: { name: "Pradera pintada", text: "Hojas con textura y trazos de pincel, llena de detalle." },
+    paintedMeadow: { name: "Pradera pintada", text: "Un roble y una franja de bluebonnets, en pinceladas suaves." },
     gridCity: { name: "Grid City", text: "Una ciudad soleada en pixel art. Tus hábitos son máquinas que la encienden." },
     paperValley: { name: "Valle de papel", text: "Capas de papel recortado. Tus hábitos son figuras de origami que se despliegan." },
     deepReef: { name: "Arrecife", text: "Una ballena y su cría en agua tranquila. Tus hábitos son criaturas que dan vida al arrecife." },

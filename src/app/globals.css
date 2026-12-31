@@ -296,12 +296,6 @@
     var(--edge) repeat-x bottom / auto 100%,
     linear-gradient(#000 0 0) bottom / 100% 3px no-repeat;
 }
-[data-art="paintedMeadow"] .frame {
-  --rise: 44px;
-}
-[data-art="paintedMeadow"] .grass-edge {
-  --edge: url("/art/painted-meadow/edge.svg");
-}
 /* Haze behind the title: on short screens there isn't enough sky and the text would fall on the trees. */
 .sky-veil {
   --veil: #a9d4ee;

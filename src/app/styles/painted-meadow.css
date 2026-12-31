@@ -1,0 +1,95 @@
+/* Painted Meadow: soft bristle strokes, one oak and a drift of bluebonnets. */
+[data-art="paintedMeadow"] {
+  --bluebonnet: #7286c0;
+  --bluebonnet-petal: #b5c1e2;
+  --paintbrush: #cc7258;
+  --paintbrush-petal: #edbba9;
+  --sunflower: #d9ac52;
+  --sunflower-petal: #efd9a2;
+  --coneflower: #a87fb2;
+  --coneflower-petal: #d8c2de;
+  --primrose: #db90a6;
+  --primrose-petal: #f0cad5;
+  --prickly-pear: #7da46c;
+  --prickly-pear-petal: #c6dab9;
+  --plant-shadow: 0 2px 4px rgb(40 60 50 / 0.2);
+  --light: brightness(1);
+  .grass-edge {
+    --edge: url("/art/painted-meadow/edge.svg");
+  }
+}
+/* The sky is already plain behind the title, except on short screens. */
+@media (min-height: 780px) {
+  [data-art="paintedMeadow"] .sky-veil {
+    display: none;
+  }
+}
+@media (min-width: 40rem) {
+  [data-art="paintedMeadow"] .frame {
+    --plant: clamp(132px, var(--scene) * 0.38 - 80px, 350px);
+  }
+}
+[data-art="paintedMeadow"][data-scene="day"] {
+  --page: #edf2ec;
+  --surface: #fefffc;
+  --sunken: #f4f7f2;
+  --ink: #2b3d3a;
+  --ink-soft: #54665f;
+  --line: #d3ddd2;
+  --accent: #55679c;
+  --on-accent: #ffffff;
+  --sky-ink: #22363a;
+  --shelf: #c9d6c8;
+  .sky-veil {
+    --veil: #bfd6de;
+  }
+}
+[data-art="paintedMeadow"][data-scene="sunrise"] {
+  --page: #f4eef1;
+  --surface: #fffdfc;
+  --sunken: #f9f5f6;
+  --ink: #3d3347;
+  --ink-soft: #6a5e75;
+  --line: #e2d8de;
+  --accent: #7d5c86;
+  --on-accent: #ffffff;
+  --sky-ink: #352b42;
+  --shelf: #dacdd6;
+  .sky-veil {
+    --veil: #d2c8dc;
+  }
+}
+[data-art="paintedMeadow"][data-scene="sunset"] {
+  --page: #3c3a4e;
+  --surface: #4a485e;
+  --sunken: #434156;
+  --ink: #fcf0e6;
+  --ink-soft: #d2c8d2;
+  --line: #63607a;
+  --accent: #ecb184;
+  --on-accent: #2c2536;
+  --sky-ink: #ffffff;
+  --shelf: #6f6b86;
+  --sky-shadow: 0 1px 10px rgb(44 32 60 / 0.5);
+  --light: brightness(0.92);
+  .sky-veil {
+    --veil: #6a6488;
+  }
+}
+[data-art="paintedMeadow"][data-scene="night"] {
+  --page: #202c3c;
+  --surface: #2c3a4b;
+  --sunken: #263343;
+  --ink: #eef3f6;
+  --ink-soft: #b2bfca;
+  --line: #405265;
+  --accent: #e4cf9c;
+  --on-accent: #1f2a36;
+  --sky-ink: #f6f9fb;
+  --shelf: #4a5c70;
+  --sky-shadow: 0 1px 10px rgb(12 18 36 / 0.6);
+  --light: brightness(0.8);
+  .sky-veil {
+    --veil: #2a3653;
+  }
+}

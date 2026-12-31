@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { APP_NAME } from "@/app-info";
 import { firstPaint } from "@/infrastructure/local-storage/first-paint";
 import "./globals.css";
+import "./styles/painted-meadow.css";
 import "./styles/grid-city.css";
 import "./styles/paper-valley.css";
 import "./styles/deep-reef.css";
