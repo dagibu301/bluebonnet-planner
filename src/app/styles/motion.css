@@ -80,4 +80,18 @@
       opacity: 0;
     }
   }
+
+  /* Paper Valley */
+  .hanging {
+    transform-origin: 50% -100%;
+    animation: hanging 7s ease-in-out infinite alternate;
+  }
+  @keyframes hanging {
+    from {
+      transform: translateX(-2.5%) rotate(-0.8deg);
+    }
+    to {
+      transform: translateX(2.5%) rotate(0.8deg);
+    }
+  }
 }
