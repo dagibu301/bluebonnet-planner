@@ -134,4 +134,10 @@
     border-radius: 50%;
     background: linear-gradient(90deg, transparent, #fff6e2);
   }
+
+  /* Lantern Alley */
+  .bulb {
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(255 200 116 / 0.75), rgb(243 176 88 / 0.3) 45%, transparent);
+  }
 }

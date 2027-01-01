@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import type { ArtStyle, Scene } from "@/domain/entities";
 import { DeepReef } from "./deep-reef";
 import { GridCity } from "./grid-city";
+import { LanternAlley } from "./lantern-alley";
 import { LittleCosmos } from "./little-cosmos";
 import { PaintedMeadow } from "./painted-meadow";
 import { PaperValley } from "./paper-valley";
@@ -23,4 +24,5 @@ export const MOTION: Partial<Record<ArtStyle, ComponentType<MotionProps>>> = {
   paperValley: PaperValley,
   deepReef: DeepReef,
   littleCosmos: LittleCosmos,
+  lanternAlley: LanternAlley,
 };
