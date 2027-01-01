@@ -2,9 +2,8 @@ import { useRef } from "react";
 import type { Scene } from "@/domain/entities";
 import type { MotionProps } from ".";
 import { useNowAndThen } from "./now-and-then";
-import { place } from "./place";
-
-const piece = (scene: Scene, name: string) => `/art/soft-light/motion/${scene}-${name}.svg`;
+import { Pieces } from "./pieces";
+import { place, steps } from "./place";
 
 /** Center and radius of the sun, or the moon, and the color of the glow around it. At sunrise the mesas hide half of it. */
 const GLOW: Record<Scene, [x: number, y: number, radius: number, color: string]> = {
@@ -22,8 +21,7 @@ const FISH = { width: 40, height: 20 };
 const DEPTH = 30;
 
 /** The leap: a parabola with the fish facing where it goes. Percentages are of its own size, so it works on any screen. */
-const ARC = Array.from({ length: 13 }, (_, i) => {
-  const t = i / 12;
+const ARC = steps(12).map((t) => {
   const x = LEAP.length * t;
   const y = DEPTH - 4 * (LEAP.height + DEPTH) * t * (1 - t);
   const angle = Math.atan2(-4 * (LEAP.height + DEPTH) * (1 - 2 * t), LEAP.length);
@@ -50,19 +48,6 @@ export function SoftLight({ scene, scenes, moving }: MotionProps) {
     back.current?.animate(RIPPLE, { duration: 1900, delay: 950, easing: "ease-out" });
   });
 
-  const pieces = (name: string) =>
-    scenes.map((s) => (
-      // eslint-disable-next-line @next/next/no-img-element -- a small SVG
-      <img
-        key={s}
-        src={piece(s, name)}
-        alt=""
-        draggable={false}
-        className="absolute inset-0 size-full transition-opacity duration-900"
-        style={{ opacity: s === scene ? 1 : 0 }}
-      />
-    ));
-
   return (
     <>
       {scenes.map((s) => {
@@ -74,19 +59,23 @@ export function SoftLight({ scene, scenes, moving }: MotionProps) {
             className="absolute transition-opacity duration-900"
             style={{ ...place(x - GLOW_RADIUS, y - GLOW_RADIUS, 2 * GLOW_RADIUS, 2 * GLOW_RADIUS), opacity: s === scene ? 1 : 0 }}
           >
-            <div className="glow size-full rounded-full" style={{ background: `radial-gradient(closest-side, transparent ${edge - 0.4}%, ${color} ${edge}%, transparent)` }} />
+            <div className="glimmer size-full rounded-full [--most:0.4]" style={{ background: `radial-gradient(closest-side, transparent ${edge - 0.4}%, ${color} ${edge}%, transparent)` }} />
           </div>
         );
       })}
 
       <div className="windmill absolute" style={place(905 - 70, 462 - 70, 140, 140)}>
-        {pieces("wheel")}
+        <Pieces art="soft-light" name="wheel.svg" scene={scene} scenes={scenes} />
       </div>
 
       {/* Two ribbons at different speeds, so it never looks like it repeats. */}
       <div className="smoke absolute" style={place(1487, 356, 82, 158)}>
-        <div>{pieces("smoke")}</div>
-        <div>{pieces("smoke")}</div>
+        <div>
+          <Pieces art="soft-light" name="smoke.svg" scene={scene} scenes={scenes} />
+        </div>
+        <div>
+          <Pieces art="soft-light" name="smoke.svg" scene={scene} scenes={scenes} />
+        </div>
       </div>
 
       {/* Ends at the water, so the fish comes out of it and goes back in. */}
@@ -94,7 +83,7 @@ export function SoftLight({ scene, scenes, moving }: MotionProps) {
         {/* eslint-disable-next-line @next/next/no-img-element -- a small SVG */}
         <img
           ref={fish}
-          src={piece(scene, "fish")}
+          src={`/art/soft-light/motion/${scene}-fish.svg`}
           alt=""
           draggable={false}
           className="absolute opacity-0"

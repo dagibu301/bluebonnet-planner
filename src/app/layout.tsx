@@ -4,6 +4,7 @@ import { APP_NAME, SITE_URL } from "@/app-info";
 import { watchEarlyDraft } from "@/features/landing/early-draft";
 import { firstPaint } from "@/infrastructure/local-storage/first-paint";
 import "./globals.css";
+import "./styles/motion.css";
 import "./styles/painted-meadow.css";
 import "./styles/grid-city.css";
 import "./styles/paper-valley.css";
