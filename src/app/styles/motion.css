@@ -70,4 +70,14 @@
     transform: skewX(-16deg);
     transform-origin: 50% 100%;
   }
+
+  /* Grid City */
+  .blinking {
+    animation: blinking 6s steps(1) infinite;
+  }
+  @keyframes blinking {
+    50% {
+      opacity: 0;
+    }
+  }
 }

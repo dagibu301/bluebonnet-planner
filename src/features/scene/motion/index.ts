@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import type { ArtStyle, Scene } from "@/domain/entities";
+import { GridCity } from "./grid-city";
 import { PaintedMeadow } from "./painted-meadow";
 import { SoftLight } from "./soft-light";
 
@@ -15,4 +16,5 @@ export interface MotionProps {
 export const MOTION: Partial<Record<ArtStyle, ComponentType<MotionProps>>> = {
   softLight: SoftLight,
   paintedMeadow: PaintedMeadow,
+  gridCity: GridCity,
 };
