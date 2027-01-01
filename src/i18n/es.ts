@@ -270,6 +270,8 @@ export const es: Messages = {
     emptyText: "Una meta puede avanzar por pasos, con un número, o sola con tus hábitos y los libros que terminas.",
     allDone: "Cumpliste todas. ¿Cuál sigue?",
     achieved: "Cumplidas",
+    reached: (name) => `Meta cumplida: ${name}`,
+    stepDone: "Paso listo.",
     deleted: "Meta borrada.",
     steps: "pasos",
     due: (day) => `Para el ${day}`,
@@ -298,6 +300,7 @@ export const es: Messages = {
     unitManual: "km",
     unitBooks: "libros",
     unitHabit: "días",
+    amount: "Cada toque suma",
     current: "Voy en",
   },
   books: {

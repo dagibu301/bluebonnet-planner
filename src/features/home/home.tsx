@@ -10,11 +10,13 @@ import { useHabits } from "@/application/use-habits";
 import { useI18n } from "@/application/use-i18n";
 import { useNow } from "@/application/use-now";
 import { useToast } from "@/components/toaster";
-import { Button, Empty, Meter, Segmented } from "@/components/ui";
+import { Button, Empty, Segmented } from "@/components/ui";
 import { partOfDay, toDateKey } from "@/domain/dates";
+import type { Goal } from "@/domain/entities";
 import { countsToday, inBloom, isDue } from "@/domain/habits";
 import { ReadingCard } from "@/features/books/reading-card";
 import { newItem } from "@/features/calendar/item-editor";
+import { GoalLine } from "@/features/goals/goal-line";
 import { useGoals } from "@/features/goals/goals-page";
 import { HabitEditor } from "@/features/habits/habit-editor";
 import { HabitPacket } from "@/features/habits/habit-packet";
@@ -137,8 +139,17 @@ function Reading({ today }: { today: string }) {
 }
 
 function GoalsPeek() {
-  const { t, f } = useI18n();
-  const { active } = useGoals();
+  const { t } = useI18n();
+  const { active, update, restore, progressOf } = useGoals();
+  const toast = useToast();
+  // A finished step or goal leaves this list, so it can be brought back from here.
+  const apply = (goal: Goal, change: (goal: Goal) => Goal) => {
+    const next = change(goal);
+    update(goal.id, change);
+    const undo = { label: t.common.undo, run: () => restore(goal) };
+    if (progressOf(next).ratio >= 1) toast(t.goals.reached(goal.title), undo);
+    else if (next.measure.kind === "steps") toast(t.goals.stepDone, undo);
+  };
   return (
     <section className="min-w-0">
       <Heading href="/goals" link={t.home.seeGoals}>
@@ -150,13 +161,7 @@ function GoalsPeek() {
         <ul className="grid gap-5">
           {active.slice(0, 3).map(({ goal, progress }) => (
             <li key={goal.id}>
-              <div className="mb-1.5 flex items-baseline justify-between gap-4">
-                <span className="min-w-0 font-semibold break-words">{goal.title}</span>
-                <span className="shrink-0 text-sm text-soft">
-                  {t.common.of(f.number(progress.current), f.number(progress.target))}
-                </span>
-              </div>
-              <Meter value={progress.ratio} label={t.common.progress(goal.title)} />
+              <GoalLine goal={goal} progress={progress} onChange={(change) => apply(goal, change)} />
             </li>
           ))}
         </ul>

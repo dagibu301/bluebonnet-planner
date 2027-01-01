@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { moveBookmark, setBookStatus } from "./books";
 import { clampStart, placeDay, type ScheduledItem } from "./calendar";
 import { addDays, addMonths, monthGrid, startOfWeek, weekOf } from "./dates";
-import type { Book, Goal, Habit, HabitLog } from "./entities";
-import { countStep, goalProgress } from "./goals";
+import { goalSchema, type Book, type Goal, type Habit, type HabitLog } from "./entities";
+import { addToGoal, countStep, goalProgress, stepFor, toggleGoalStep } from "./goals";
 import { countsToday, growth, inBloom, indexLogs, logId, streak } from "./habits";
 
 const habit = (patch: Partial<Habit> = {}): Habit => ({
@@ -96,6 +96,30 @@ describe("goals", () => {
     };
     const habitLogs = logs(["2026-11-30", "2026-12-01", "2026-12-02"]);
     expect(goalProgress(goal(measure), { ...none, habits: [habit()], habitLogs }).current).toBe(2);
+  });
+  it("adds and subtracts only what is kept by hand, never below zero", () => {
+    const byHand = goal({ kind: "count", target: 200, unit: "km", source: { type: "manual", current: 10, step: null } });
+    expect(goalProgress(addToGoal(byHand, 10), none).current).toBe(20);
+    expect(goalProgress(addToGoal(byHand, -30), none).current).toBe(0);
+    expect(goalProgress(addToGoal(addToGoal(byHand, 0.1), 0.2), none).current).toBe(10.3);
+    const byBooks = goal({ kind: "count", target: 12, unit: "", source: { type: "books" } });
+    expect(addToGoal(byBooks, 1)).toBe(byBooks);
+  });
+  it("adds the amount chosen for the goal, or one that fits its size", () => {
+    const run = (step: number | null) =>
+      goal({ kind: "count", target: 200, unit: "mi", source: { type: "manual", current: 0, step } });
+    expect([run(null), run(3.5)].map(stepFor)).toEqual([10, 3.5]);
+    expect(stepFor(addToGoal(run(3.5), 3.5))).toBe(3.5);
+  });
+  it("reads goals saved before the amount could be chosen", () => {
+    const source = { type: "manual", current: 10 };
+    const saved = { ...goal({ kind: "steps", steps: [] }), measure: { kind: "count", target: 200, unit: "mi", source } };
+    expect(goalSchema.parse(saved).measure).toMatchObject({ source: { current: 10, step: null } });
+  });
+  it("marks one step and leaves the others", () => {
+    const steps = ["a", "b"].map((id) => ({ id, title: id, done: false }));
+    const marked = toggleGoalStep(goal({ kind: "steps", steps }), "b");
+    expect(marked.measure).toMatchObject({ steps: [{ done: false }, { done: true }] });
   });
 });
 

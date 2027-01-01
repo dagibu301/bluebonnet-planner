@@ -97,7 +97,12 @@ export const goalSchema = z.object({
       unit: z.string(),
       /** Where progress comes from: entered by hand, finished books or a habit. */
       source: z.discriminatedUnion("type", [
-        z.object({ type: z.literal("manual"), current: z.number().min(0) }),
+        z.object({
+          type: z.literal("manual"),
+          current: z.number().min(0),
+          /** How much one tap adds; null = based on the size of the goal. */
+          step: z.number().positive().nullable().default(null),
+        }),
         z.object({ type: z.literal("books") }),
         z.object({ type: z.literal("habit"), habitId: id }),
       ]),

@@ -269,6 +269,8 @@ export const en = {
     emptyText: "A goal can move forward by steps, by a number, or by itself with your habits and the books you finish.",
     allDone: "You reached them all. What’s next?",
     achieved: "Achieved",
+    reached: (name: string) => `Goal reached: ${name}`,
+    stepDone: "Step done.",
     deleted: "Goal deleted.",
     steps: "steps",
     due: (day: string) => `By ${day}`,
@@ -297,6 +299,7 @@ export const en = {
     unitManual: "miles",
     unitBooks: "books",
     unitHabit: "days",
+    amount: "Each tap adds",
     current: "So far",
   },
   books: {

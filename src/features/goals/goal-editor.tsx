@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { useI18n } from "@/application/use-i18n";
 import { Button, ColorPicker, Dialog, Field, IconButton, newId, Segmented } from "@/components/ui";
 import type { Color, DateKey, Goal, Habit } from "@/domain/entities";
+import { countStep } from "@/domain/goals";
 
 type Kind = Goal["measure"]["kind"];
 
@@ -42,6 +43,7 @@ export function GoalEditor({
     count?.source.type === "habit" ? count.source.habitId : (count?.source.type ?? "manual"),
   );
   const [current, setCurrent] = useState(count?.source.type === "manual" ? String(count.source.current) : "0");
+  const [amount, setAmount] = useState(count?.source.type === "manual" ? String(count.source.step ?? "") : "");
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -55,7 +57,11 @@ export function GoalEditor({
             unit: unit.trim(),
             source:
               source === "manual"
-                ? { type: "manual", current: Math.max(0, Number(current) || 0) }
+                ? {
+                    type: "manual",
+                    current: Math.max(0, Number(current) || 0),
+                    step: Number(amount) > 0 ? Number(amount) : null,
+                  }
                 : source === "books"
                   ? { type: "books" }
                   : { type: "habit", habitId: source },
@@ -149,9 +155,23 @@ export function GoalEditor({
                 />
               </Field>
               {source === "manual" && (
-                <Field label={t.goals.current}>
-                  <input className="field" type="number" inputMode="decimal" min={0} step="any" value={current} onChange={(e) => setCurrent(e.target.value)} />
-                </Field>
+                <>
+                  <Field label={t.goals.current}>
+                    <input className="field" type="number" inputMode="decimal" min={0} step="any" value={current} onChange={(e) => setCurrent(e.target.value)} />
+                  </Field>
+                  <Field label={t.goals.amount}>
+                    <input
+                      className="field"
+                      type="number"
+                      inputMode="decimal"
+                      min={0}
+                      step="any"
+                      placeholder={String(countStep(Number(target) || 1))}
+                      value={amount}
+                      onChange={(e) => setAmount(e.target.value)}
+                    />
+                  </Field>
+                </>
               )}
             </div>
           </>

@@ -12,7 +12,7 @@ import { useToast } from "@/components/toaster";
 import { Button, cx, Empty, IconButton, Meter } from "@/components/ui";
 import { toDateKey } from "@/domain/dates";
 import type { DateKey, Goal } from "@/domain/entities";
-import { countStep, goalProgress, type GoalProgress } from "@/domain/goals";
+import { addToGoal, goalProgress, stepFor, toggleGoalStep, type GoalProgress } from "@/domain/goals";
 import { PageHeader } from "@/features/scene/shell";
 import { GoalEditor } from "./goal-editor";
 
@@ -31,7 +31,8 @@ export function useGoals() {
       if (!goals.items.some((g) => g.id === goal.id)) track("item_created", { item: "goal" });
       goals.save(goal);
     },
-    /** Puts back one that was just deleted. */
+    progressOf: (goal: Goal) => goalProgress(goal, context),
+    /** Puts one back as it was. */
     restore: goals.save,
     habits: habits.all,
     active: list.filter((g) => g.progress.ratio < 1),
@@ -117,33 +118,8 @@ function GoalCard({
   const { t, f } = useI18n();
   const { measure } = goal;
   const color = COLOR_VALUES[goal.color];
-  const step = measure.kind === "count" ? countStep(measure.target) : 1;
+  const step = stepFor(goal);
   const late = goal.due !== null && goal.due < today && progress.ratio < 1;
-
-  const add = (amount: number) =>
-    onChange((g) =>
-      g.measure.kind === "count" && g.measure.source.type === "manual"
-        ? {
-            ...g,
-            measure: {
-              ...g.measure,
-              source: { type: "manual", current: Math.max(0, g.measure.source.current + amount) },
-            },
-          }
-        : g,
-    );
-  const toggleStep = (id: string) =>
-    onChange((g) =>
-      g.measure.kind === "steps"
-        ? {
-            ...g,
-            measure: {
-              ...g.measure,
-              steps: g.measure.steps.map((s) => (s.id === id ? { ...s, done: !s.done } : s)),
-            },
-          }
-        : g,
-    );
 
   return (
     <article className="card mb-5 break-inside-avoid p-5">
@@ -176,7 +152,7 @@ function GoalCard({
                   type="checkbox"
                   className="size-5 shrink-0 accent-(--accent)"
                   checked={step.done}
-                  onChange={() => toggleStep(step.id)}
+                  onChange={() => onChange((g) => toggleGoalStep(g, step.id))}
                 />
                 <span className={cx("min-w-0 break-words", step.done && "text-soft line-through")}>{step.title}</span>
               </label>
@@ -187,11 +163,21 @@ function GoalCard({
       {measure.kind === "count" &&
         (measure.source.type === "manual" ? (
           <div className="mt-4 flex gap-2">
-            <Button data-track="goal_subtract" onClick={() => add(-step)} disabled={progress.current === 0} aria-label={t.goals.subtract(f.number(step), goal.title)}>
+            <Button
+              data-track="goal_subtract"
+              onClick={() => onChange((g) => addToGoal(g, -step))}
+              disabled={progress.current === 0}
+              aria-label={t.goals.subtract(f.number(step), goal.title)}
+            >
               −{f.number(step)}
             </Button>
             {[step, step * 5].map((amount) => (
-              <Button key={amount} data-track="goal_add" onClick={() => add(amount)} aria-label={t.goals.sum(f.number(amount), goal.title)}>
+              <Button
+                key={amount}
+                data-track="goal_add"
+                onClick={() => onChange((g) => addToGoal(g, amount))}
+                aria-label={t.goals.sum(f.number(amount), goal.title)}
+              >
                 +{f.number(amount)}
               </Button>
             ))}
