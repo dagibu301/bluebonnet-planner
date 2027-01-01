@@ -112,4 +112,26 @@
     border-radius: 50%;
     background: radial-gradient(circle at 35% 35%, rgb(255 255 255 / 0.8) 18%, transparent 24%);
   }
+
+  /* Little Cosmos. Going around an ellipse is swinging sideways and up and down at once, out of step. */
+  .scenery-motion:has(.moon) {
+    container-type: size;
+  }
+  .moon,
+  .moon > * {
+    position: absolute;
+    animation: swing var(--time) cubic-bezier(0.37, 0, 0.63, 1) var(--start) infinite alternate;
+  }
+  @keyframes swing {
+    from {
+      transform: translate(calc(var(--x, 0) * 100cqw / 2400), calc(var(--y, 0) * 100cqw / 2400));
+    }
+    to {
+      transform: translate(calc(var(--x, 0) * -100cqw / 2400), calc(var(--y, 0) * -100cqw / 2400));
+    }
+  }
+  .shooting-star {
+    border-radius: 50%;
+    background: linear-gradient(90deg, transparent, #fff6e2);
+  }
 }
