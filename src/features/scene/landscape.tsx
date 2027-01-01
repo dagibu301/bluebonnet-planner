@@ -7,13 +7,7 @@ import type { Bloom } from "./garden";
 import { MOTION } from "./motion";
 
 /** Position (%) and delay of each firefly. Fixed, so the drawing is always the same. */
-const FIREFLIES: [number, number, number][] = [
-  [8, 24, 0], [17, 31, 1.4], [26, 20, 2.6], [34, 28, 0.8], [43, 17, 3.2], [51, 30, 2], [58, 21, 1.1],
-  [66, 33, 2.9], [73, 19, 0.4], [81, 27, 1.8], [90, 22, 3.5], [96, 30, 2.3],
-];
-
-/** Enough where other things move too. */
-const FEW_FIREFLIES = FIREFLIES.filter((_, i) => i % 3 === 1 || i === 11);
+const FIREFLIES: [number, number, number][] = [[17, 31, 1.4], [43, 17, 3.2], [66, 33, 2.9], [90, 22, 3.5], [96, 30, 2.3]];
 
 interface LandscapeProps {
   style: ArtStyle;
@@ -74,13 +68,11 @@ export function Landscape({ style, scene, blooms, moving }: LandscapeProps) {
           ))}
         </div>
       ))}
-      {Motion && (
-        <div className="scenery-motion" style={framing(scene)}>
-          <Motion scene={scene} scenes={scenes} moving={moving} />
-        </div>
-      )}
+      <div className="scenery-motion" style={framing(scene)}>
+        <Motion scene={scene} scenes={scenes} moving={moving} />
+      </div>
       <div className="absolute inset-0 transition-opacity duration-900" style={{ opacity: dark ? 1 : 0 }}>
-        {(Motion ? FEW_FIREFLIES : FIREFLIES).map(([left, bottom, delay]) => (
+        {FIREFLIES.map(([left, bottom, delay]) => (
           <span
             key={left}
             className="firefly"

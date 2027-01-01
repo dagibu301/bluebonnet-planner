@@ -140,4 +140,43 @@
     border-radius: 50%;
     background: radial-gradient(closest-side, rgb(255 200 116 / 0.75), rgb(243 176 88 / 0.3) 45%, transparent);
   }
+
+  /* Gion Street. Each one crosses the whole height, swaying, and fades when it reaches the street. */
+  .falling {
+    position: absolute;
+    inset-block: 0;
+    animation: falling var(--time) linear var(--start) infinite;
+  }
+  .falling > * {
+    display: block;
+    animation: drifting calc(var(--time) / 5) ease-in-out var(--start) infinite alternate;
+  }
+  .snowflake {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #f6f8fb;
+  }
+  @keyframes falling {
+    from {
+      transform: translateY(-4%);
+    }
+    72% {
+      opacity: 1;
+    }
+    84%,
+    to {
+      opacity: 0;
+    }
+    to {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes drifting {
+    from {
+      transform: translateX(-90%) rotate(-50deg);
+    }
+    to {
+      transform: translateX(90%) rotate(70deg);
+    }
+  }
 }

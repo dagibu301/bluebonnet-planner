@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import type { ArtStyle, Scene } from "@/domain/entities";
 import { DeepReef } from "./deep-reef";
+import { GionStreet } from "./gion-street";
 import { GridCity } from "./grid-city";
 import { LanternAlley } from "./lantern-alley";
 import { LittleCosmos } from "./little-cosmos";
@@ -16,8 +17,8 @@ export interface MotionProps {
   moving: boolean;
 }
 
-/** What moves in each scenery. The ones that aren't here are still. */
-export const MOTION: Partial<Record<ArtStyle, ComponentType<MotionProps>>> = {
+/** What moves in each scenery. */
+export const MOTION: Record<ArtStyle, ComponentType<MotionProps>> = {
   softLight: SoftLight,
   paintedMeadow: PaintedMeadow,
   gridCity: GridCity,
@@ -25,4 +26,5 @@ export const MOTION: Partial<Record<ArtStyle, ComponentType<MotionProps>>> = {
   deepReef: DeepReef,
   littleCosmos: LittleCosmos,
   lanternAlley: LanternAlley,
+  gionStreet: GionStreet,
 };

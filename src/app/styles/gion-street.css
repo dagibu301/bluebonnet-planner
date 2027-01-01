@@ -27,6 +27,10 @@
   .font-display {
     letter-spacing: 0;
   }
+  /* Snow falls instead. */
+  .firefly {
+    display: none;
+  }
   /* The ink line. */
   .card {
     border-width: 1.5px;
